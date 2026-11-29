@@ -1,0 +1,318 @@
+import { NOT_SURE, type QuestionId } from "./schema";
+
+/**
+ * The questionnaire as data.
+ *
+ * Screens, wording and the "why we ask" notes live here so the wizard component
+ * is navigation and validation only. The order is the order of the survey:
+ * what the house is, what it is made of, how it is heated, what you want, who
+ * lives there.
+ */
+
+export type Option = {
+  value: string;
+  label: string;
+  /** Shown under the label. On "not sure" this is the conservative default. */
+  note?: string;
+};
+
+export type Question = {
+  id: QuestionId;
+  prompt: string;
+  hint?: string;
+  /** One short paragraph, opened by the "why we ask" disclosure. */
+  why: string;
+  options: readonly Option[];
+};
+
+export type Step = {
+  id: string;
+  title: string;
+  questions: readonly Question[];
+};
+
+const homeTypeQuestion: Question = {
+  id: "homeType",
+  prompt: "What kind of house is it?",
+  hint: "Cost ranges differ by house type, mostly because of how much external wall a house has.",
+  why: "A detached bungalow has far more wall and roof to treat than a mid-terrace. Without this the cost range would be a guess.",
+  options: [
+    { value: "detached", label: "Detached" },
+    { value: "semi_detached", label: "Semi-detached" },
+    { value: "mid_terrace", label: "Mid-terrace" },
+    { value: "end_terrace", label: "End of terrace" },
+    { value: "apartment", label: "Apartment or duplex" },
+    {
+      value: "other",
+      label: "Something else",
+      note: "We will use a mid-range cost.",
+    },
+  ],
+};
+
+const buildYearQuestion: Question = {
+  id: "buildYear",
+  prompt: "Roughly when was it built?",
+  hint: "A decade is enough. The exact year is not on most deeds anyway.",
+  why: "Almost every SEAI grant has a construction cut-off, and the cut-off is different for each scheme.",
+  options: [
+    { value: "before_1940", label: "Before 1940" },
+    { value: "1940_1970", label: "1940 to 1970" },
+    { value: "1971_1990", label: "1971 to 1990" },
+    { value: "1991_2005", label: "1991 to 2005" },
+    { value: "2006_2015", label: "2006 to 2015" },
+    { value: "2016_or_later", label: "2016 or later" },
+    {
+      value: NOT_SURE,
+      label: "I am not sure",
+      note: "Grants that depend on the build year are marked unclear, never likely.",
+    },
+  ],
+};
+
+const wallTypeQuestion: Question = {
+  id: "wallType",
+  prompt: "What are the external walls made of?",
+  hint: "A cavity wall is two layers with a gap. A solid wall is a single layer, common in older houses.",
+  why: "Cavity and solid walls need completely different insulation, at very different prices.",
+  options: [
+    { value: "cavity", label: "Cavity, hollow block" },
+    { value: "solid", label: "Solid, one layer" },
+    { value: "timber_frame", label: "Timber frame" },
+    {
+      value: NOT_SURE,
+      label: "I am not sure",
+      note: "We assume solid walls, the more expensive case, so the cost is not understated.",
+    },
+  ],
+};
+
+const atticQuestion: Question = {
+  id: "atticInsulation",
+  prompt: "How much insulation is in the attic?",
+  hint: "If you can see the ceiling joists, there is probably not enough.",
+  why: "The attic is usually the cheapest place to stop heat, and the grant depends on what is already there.",
+  options: [
+    { value: "none", label: "None that I know of" },
+    { value: "some", label: "Some, but thin" },
+    { value: "good", label: "Well insulated" },
+    {
+      value: NOT_SURE,
+      label: "I am not sure",
+      note: "We assume little or no insulation, so the saving is not overstated.",
+    },
+  ],
+};
+
+const windowQuestion: Question = {
+  id: "windowType",
+  prompt: "What kind of windows are in most of the house?",
+  hint: "Modern double glazing has a wide gap between the panes and a warm edge spacer.",
+  why: "Replacing good windows rarely pays back, so this decides whether windows earn a line in your plan.",
+  options: [
+    { value: "single", label: "Single glazed" },
+    { value: "double_old", label: "Double glazed, older" },
+    { value: "double_modern", label: "Double glazed, modern" },
+    {
+      value: NOT_SURE,
+      label: "I am not sure",
+      note: "Replacement stays optional and out of the main plan.",
+    },
+  ],
+};
+
+const heatingQuestion: Question = {
+  id: "heatingFuel",
+  prompt: "What heats the house now?",
+  hint: "The main source, not every appliance.",
+  why: "Boiler scrappage only applies when an oil, gas or solid fuel boiler is replaced by a heat pump.",
+  options: [
+    { value: "oil", label: "Oil" },
+    { value: "gas", label: "Gas" },
+    { value: "solid_fuel", label: "Solid fuel, coal or wood" },
+    { value: "electric", label: "Electric, storage or panel" },
+    { value: "heat_pump", label: "A heat pump" },
+    {
+      value: NOT_SURE,
+      label: "I am not sure",
+      note: "Boiler scrappage is marked unclear rather than assumed.",
+    },
+  ],
+};
+
+const berQuestion: Question = {
+  id: "berRating",
+  prompt: "Do you know the BER?",
+  hint: "It is on the BER certificate, usually near the boiler or the fuse board. The scale runs from A to G.",
+  why: "Several grants depend on the current rating, and it is the baseline the plan is measured against.",
+  options: [
+    { value: "a", label: "A" },
+    { value: "b", label: "B" },
+    { value: "c", label: "C" },
+    { value: "d", label: "D" },
+    { value: "e", label: "E" },
+    { value: "f", label: "F" },
+    { value: "g", label: "G" },
+    {
+      value: "none",
+      label: "There is no BER yet",
+      note: "An assessment is a cost, not a grant, and it stays in your total.",
+    },
+    {
+      value: NOT_SURE,
+      label: "I am not sure of the rating",
+      note: "The improvement is shown as a range and rating dependent grants are marked unclear.",
+    },
+  ],
+};
+
+const solarQuestion: Question = {
+  id: "hasSolarPv",
+  prompt: "Is there already solar PV on the roof?",
+  hint: "Panels that make electricity, not tubes that heat water.",
+  why: "A home that already had a solar PV grant usually cannot claim it a second time.",
+  options: [
+    { value: "yes", label: "Yes" },
+    { value: "no", label: "No" },
+    {
+      value: NOT_SURE,
+      label: "I am not sure",
+      note: "The solar PV grant is marked unclear rather than likely.",
+    },
+  ],
+};
+
+const worksQuestion: Question = {
+  id: "intendedWorks",
+  prompt: "What are you thinking of doing?",
+  hint: "Pick everything you are considering. We will tell you if the order is wrong.",
+  why: "The plan is ordered by building physics, not by what you ticked, but this decides where it starts.",
+  options: [
+    { value: "attic", label: "Attic insulation" },
+    { value: "walls", label: "Wall insulation" },
+    { value: "windows", label: "Windows and doors" },
+    { value: "heat_pump", label: "A heat pump" },
+    { value: "solar_pv", label: "Solar PV" },
+    { value: "solar_thermal", label: "Solar thermal" },
+    { value: "heating_controls", label: "Heating controls" },
+    { value: "ventilation", label: "Ventilation" },
+    {
+      value: NOT_SURE,
+      label: "Not sure yet",
+      note: "We start from the fabric and work outwards, which is the safe order.",
+    },
+  ],
+};
+
+const grantsQuestion: Question = {
+  id: "previousGrants",
+  prompt: "Have you had SEAI grants before?",
+  hint: "Include grants claimed by a previous owner, if you know about them.",
+  why: "Some measures cannot be grant aided twice, and the second measure top up depends on what was claimed before.",
+  options: [
+    { value: "none", label: "No, none" },
+    { value: "wall_insulation", label: "Yes, wall insulation" },
+    { value: "other", label: "Yes, something else" },
+    {
+      value: NOT_SURE,
+      label: "I am not sure",
+      note: "Top up grants are marked unclear.",
+    },
+  ],
+};
+
+const propertyUseQuestion: Question = {
+  id: "propertyUse",
+  prompt: "Who lives in the house?",
+  why: "Owner occupied homes qualify for more schemes than rentals or second homes.",
+  options: [
+    { value: "owner_occupier", label: "I own it and live there" },
+    { value: "landlord", label: "I own it and rent it out" },
+    { value: "tenant", label: "I rent it and live there" },
+    { value: "second_home", label: "It is a second home" },
+    {
+      value: NOT_SURE,
+      label: "I am not sure",
+      note: "Owner only schemes are marked unclear.",
+    },
+  ],
+};
+
+const welfareQuestion: Question = {
+  id: "welfarePayment",
+  prompt: "Does anyone in the house get a qualifying social welfare payment?",
+  hint: "The Fuel Allowance, Jobseeker's, Disability Allowance or the State Pension, for example. We never ask which one.",
+  why: "The Warmer Homes Scheme is free for households on certain payments, and it changes which route we point you towards. The answer is not attached to your name.",
+  options: [
+    { value: "yes", label: "Yes" },
+    { value: "no", label: "No" },
+    {
+      value: NOT_SURE,
+      label: "I am not sure",
+      note: "The Warmer Homes Scheme is marked unclear, not ruled out.",
+    },
+  ],
+};
+
+export const steps: readonly Step[] = [
+  {
+    id: "house",
+    title: "The house",
+    questions: [homeTypeQuestion, buildYearQuestion],
+  },
+  {
+    id: "fabric",
+    title: "Walls and roof",
+    questions: [wallTypeQuestion, atticQuestion, windowQuestion],
+  },
+  {
+    id: "heat",
+    title: "Heat and BER",
+    questions: [heatingQuestion, berQuestion, solarQuestion],
+  },
+  {
+    id: "plans",
+    title: "Your plans",
+    questions: [worksQuestion, grantsQuestion],
+  },
+  {
+    id: "you",
+    title: "You",
+    questions: [propertyUseQuestion, welfareQuestion],
+  },
+];
+
+/** Flat list in survey order, for numbering and for engine work later. */
+export const questions: readonly Question[] = steps.flatMap(
+  (step) => step.questions,
+);
+
+export function questionNumber(id: QuestionId): number {
+  return questions.findIndex((question) => question.id === id) + 1;
+}
+
+function optionLabel(question: Question, value: string): string {
+  return (
+    question.options.find((option) => option.value === value)?.label ?? value
+  );
+}
+
+/** Reads back an answer for the review screen, whatever its shape. */
+export function formatAnswer(question: Question, value: unknown): string {
+  if (Array.isArray(value)) {
+    if (value.length === 0) return "Not answered";
+    return value
+      .map((item) => optionLabel(question, String(item)))
+      .join(", ");
+  }
+
+  if (typeof value !== "string" || value.length === 0) return "Not answered";
+  return optionLabel(question, value);
+}
+
+/** True when an answer, or any part of a multi-select, is "not sure". */
+export function isUnsure(value: unknown): boolean {
+  return Array.isArray(value)
+    ? value.includes(NOT_SURE)
+    : value === NOT_SURE;
+}
