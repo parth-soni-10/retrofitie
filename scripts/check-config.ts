@@ -1,0 +1,306 @@
+/**
+ * Config gate.
+ *
+ * Run with `npm run check:config` in development, and with `--strict` (or
+ * STRICT_CONFIG=1) in a production build. Development warns about entries that
+ * are still unverified; production refuses to build. Stale dates always fail,
+ * because "we haven't looked at this since March" is a correctness problem
+ * whether or not you are shipping.
+ */
+
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import type { ZodType } from "zod";
+import { UNVERIFIED_AMOUNT_COPY } from "../src/lib/config/copy";
+import {
+  berImpactFile,
+  costsFile,
+  eligibilityFile,
+  grantsFile,
+  metaEntry,
+  planFile,
+} from "../src/lib/config/schema";
+
+const configDir = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "config",
+);
+
+const MAX_AGE_DAYS = 90;
+const strict =
+  process.argv.includes("--strict") || process.env.STRICT_CONFIG === "1";
+
+type Problem = { file: string; message: string };
+
+const errors: Problem[] = [];
+const warnings: Problem[] = [];
+
+function fail(file: string, message: string) {
+  errors.push({ file, message });
+}
+
+function warn(file: string, message: string) {
+  warnings.push({ file, message });
+}
+
+function load<T>(file: string, schema: ZodType<T>): T | undefined {
+  let raw: unknown;
+
+  try {
+    raw = JSON.parse(readFileSync(path.join(configDir, file), "utf8"));
+  } catch (error) {
+    fail(file, `Could not be read or parsed as JSON: ${(error as Error).message}`);
+    return undefined;
+  }
+
+  const parsed = schema.safeParse(raw);
+  if (parsed.success) return parsed.data;
+
+  for (const issue of parsed.error.issues) {
+    fail(file, `${issue.path.join(".") || "(root)"}: ${issue.message}`);
+  }
+  return undefined;
+}
+
+/** Whole days between an ISO date and today, or null if the date is unusable. */
+function ageInDays(isoDate: string): number | null {
+  const then = Date.parse(`${isoDate}T00:00:00Z`);
+  if (Number.isNaN(then)) return null;
+  return Math.floor((Date.now() - then) / 86_400_000);
+}
+
+function checkDate(file: string, label: string, isoDate: string) {
+  const age = ageInDays(isoDate);
+
+  if (age === null) {
+    fail(file, `${label}: lastVerified is not a usable date`);
+  } else if (age < -1) {
+    fail(file, `${label}: lastVerified is in the future (${isoDate})`);
+  } else if (age > MAX_AGE_DAYS) {
+    fail(
+      file,
+      `${label}: lastVerified ${isoDate} is ${age} days old (limit ${MAX_AGE_DAYS})`,
+    );
+  }
+}
+
+type ProvenanceEntry = {
+  id?: string;
+  ruleSetId?: string;
+  lastVerified: string;
+  status: "NEEDS_VERIFICATION" | "VERIFIED";
+  amountEur?: number | null;
+  sourceUrl?: string | null;
+};
+
+/**
+ * A verified entry must be complete: a real amount and a source to point at.
+ * Entries without an amountEur (eligibility, meta) skip that half naturally,
+ * because undefined is not null.
+ */
+function checkProvenance(file: string, entry: ProvenanceEntry) {
+  const label = entry.id ?? entry.ruleSetId ?? "(unnamed entry)";
+  checkDate(file, label, entry.lastVerified);
+
+  if (entry.status !== "VERIFIED") return;
+  if (entry.amountEur === null) {
+    fail(file, `${label}: VERIFIED but amountEur is null`);
+  }
+  if (!entry.sourceUrl) {
+    fail(file, `${label}: VERIFIED with no sourceUrl`);
+  }
+}
+
+function checkDuplicates(file: string, ids: string[]) {
+  const seen = new Set<string>();
+  for (const id of ids) {
+    if (seen.has(id)) fail(file, `Duplicate id "${id}"`);
+    seen.add(id);
+  }
+}
+
+const grants = load("grants.json", grantsFile);
+const costs = load("costs.json", costsFile);
+const berImpact = load("ber-impact.json", berImpactFile);
+const eligibility = load("eligibility.json", eligibilityFile);
+const meta = load("meta.json", metaEntry);
+const plan = load("plan.json", planFile);
+
+if (grants) {
+  checkDuplicates("grants.json", grants.map((entry) => entry.id));
+  for (const entry of grants) checkProvenance("grants.json", entry);
+
+  const costIds = new Set((costs ?? []).map((entry) => entry.id));
+  const berIds = new Set((berImpact ?? []).map((entry) => entry.id));
+  const ruleSetIds = new Set((eligibility ?? []).map((entry) => entry.ruleSetId));
+
+  for (const entry of grants) {
+    const isOwnStep = entry.kind === "grant" && entry.standalone;
+
+    if (isOwnStep && !costIds.has(entry.id)) {
+      warn("costs.json", `No cost range for grant "${entry.id}"`);
+    }
+    if (isOwnStep && !berIds.has(entry.id)) {
+      warn("ber-impact.json", `No BER impact entry for "${entry.id}"`);
+    }
+    if (!ruleSetIds.has(entry.eligibility.ruleSetId)) {
+      fail(
+        "eligibility.json",
+        `Grant "${entry.id}" points at rule set "${entry.eligibility.ruleSetId}", which does not exist`,
+      );
+    }
+  }
+}
+
+if (costs) {
+  checkDuplicates("costs.json", costs.map((entry) => entry.id));
+  for (const entry of costs) checkProvenance("costs.json", entry);
+}
+
+if (berImpact) {
+  checkDuplicates("ber-impact.json", berImpact.map((entry) => entry.id));
+  for (const entry of berImpact) checkProvenance("ber-impact.json", entry);
+}
+
+if (eligibility) {
+  checkDuplicates(
+    "eligibility.json",
+    eligibility.map((entry) => entry.ruleSetId),
+  );
+  for (const entry of eligibility) checkProvenance("eligibility.json", entry);
+
+  const grantIds = new Set((grants ?? []).map((entry) => entry.id));
+
+  for (const entry of eligibility) {
+    if (grants && !grantIds.has(entry.grantId)) {
+      fail(
+        "eligibility.json",
+        `Rule set "${entry.ruleSetId}" points at grant "${entry.grantId}", which does not exist`,
+      );
+    }
+
+    for (const rule of entry.rules) {
+      // Unverified thresholds are the expected state until the real SEAI
+      // values are filled in. They still have to be visible.
+      if (rule.type !== "always" && rule.value === null) {
+        warn(
+          "eligibility.json",
+          `${entry.ruleSetId}/${rule.id}: threshold value is still null`,
+        );
+      }
+    }
+  }
+}
+
+if (plan && grants) {
+  const grantIds = new Set(grants.map((entry) => entry.id));
+  const placed = new Set<string>();
+
+  for (const step of plan.steps) {
+    if (!grantIds.has(step.grantId)) {
+      fail("plan.json", `Step "${step.grantId}" is not a grant id`);
+    }
+    if (placed.has(step.grantId)) {
+      fail("plan.json", `"${step.grantId}" appears more than once in the order`);
+    }
+    placed.add(step.grantId);
+  }
+
+  for (const [work, ids] of Object.entries(plan.works)) {
+    for (const id of ids) {
+      if (!grantIds.has(id)) {
+        fail("plan.json", `Work "${work}" points at "${id}", which does not exist`);
+      }
+    }
+  }
+
+  for (const id of plan.alwaysInclude) {
+    if (!grantIds.has(id)) {
+      fail("plan.json", `alwaysInclude points at "${id}", which does not exist`);
+    }
+    if (!placed.has(id)) {
+      fail("plan.json", `"${id}" is always included but has no order`);
+    }
+  }
+
+  for (const grant of grants) {
+    if (grant.kind === "grant" && grant.standalone && !placed.has(grant.id)) {
+      warn(
+        "plan.json",
+        `"${grant.id}" is a standalone measure with no plan position, so it can never be recommended`,
+      );
+    }
+  }
+}
+
+if (meta) {
+  checkDate("meta.json", "meta.json", meta.lastVerified);
+
+  if (meta.contactEmail === null) {
+    warn("meta.json", "contactEmail is null — required before launch (GDPR contact)");
+  }
+}
+
+const unverified = [
+  ...(grants ?? []),
+  ...(costs ?? []),
+  ...(berImpact ?? []),
+  ...(eligibility ?? []),
+].filter((entry) => entry.status === "NEEDS_VERIFICATION").length;
+
+if (unverified > 0) {
+  const message = `${unverified} config entries are still NEEDS_VERIFICATION`;
+
+  if (strict) {
+    fail("config", `${message}. Production builds require verified data.`);
+  } else {
+    warn("config", message);
+  }
+}
+
+const nullAmounts = (grants ?? []).filter((entry) => entry.amountEur === null).length;
+
+if (nullAmounts > 0) {
+  warn(
+    "grants.json",
+    `${nullAmounts} of ${(grants ?? []).length} grant amounts are null, so the UI will say "${UNVERIFIED_AMOUNT_COPY}"`,
+  );
+}
+
+function report(problems: Problem[]) {
+  for (const problem of problems) {
+    console.log(`  ${problem.file}: ${problem.message}`);
+  }
+}
+
+console.log("\nConfig check\n");
+
+if (errors.length > 0) {
+  console.log(`FAIL — ${errors.length} error(s):\n`);
+  report(errors);
+}
+
+if (warnings.length > 0) {
+  console.log(`WARN — ${warnings.length} warning(s):\n`);
+  report(warnings);
+}
+
+if (errors.length > 0) {
+  console.log(
+    `\n${errors.length} error(s) must be fixed. TODO_VERIFY.md lists the values still needed.`,
+  );
+  process.exitCode = 1;
+} else {
+  console.log(
+    `OK — ${grants?.length ?? 0} grants, ${costs?.length ?? 0} cost entries, ` +
+      `${berImpact?.length ?? 0} BER impact entries, ${eligibility?.length ?? 0} rule sets.`,
+  );
+  console.log(
+    warnings.length === 0
+      ? "All entries verified and in date."
+      : "Warnings do not fail this check. Use --strict before a production build.",
+  );
+  process.exitCode = 0;
+}

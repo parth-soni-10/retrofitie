@@ -1,0 +1,188 @@
+import { z } from "zod";
+
+/**
+ * Schemas for every file in /config.
+ *
+ * These are the contract between the data files and the app. The same schemas
+ * are used by the `check:config` script and by the runtime loader, so a bad
+ * config edit fails the same way in both places.
+ */
+
+/** Dates are always ISO calendar dates, never timestamps. */
+const isoDate = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Must be a date in YYYY-MM-DD form");
+
+/** Deliberately avoids z.url() so this keeps working across Zod majors. */
+const httpUrl = z
+  .string()
+  .regex(/^https?:\/\//, "Must start with http:// or https://");
+
+export const configStatus = z.enum(["NEEDS_VERIFICATION", "VERIFIED"]);
+export type ConfigStatus = z.infer<typeof configStatus>;
+
+export const amountType = z.enum(["fixed", "per_unit", "percentage", "cap"]);
+export type AmountType = z.infer<typeof amountType>;
+
+export const homeType = z.enum([
+  "detached",
+  "semi_detached",
+  "mid_terrace",
+  "end_terrace",
+  "apartment",
+  "other",
+]);
+export type HomeType = z.infer<typeof homeType>;
+
+/** [low, high] in euro. Both null until the figure is verified. */
+export const eurRange = z.tuple([z.number().nullable(), z.number().nullable()]);
+export type EurRange = z.infer<typeof eurRange>;
+
+/** Fields every config entry carries so the UI can always show provenance. */
+const provenance = {
+  sourceUrl: httpUrl.nullable(),
+  lastVerified: isoDate,
+  status: configStatus,
+  effectiveFrom: isoDate.nullable().default(null),
+  validUntil: isoDate.nullable().default(null),
+};
+
+export const grantEntry = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  description: z.string().min(1),
+  /**
+   * grant        — money paid to the homeowner
+   * scheme       — a route through the process, possibly funded differently
+   * finance      — repayable support, not a grant
+   * cost_only    — something you pay for (a BER assessment)
+   */
+  kind: z.enum(["grant", "scheme", "finance", "cost_only"]),
+  amountEur: z.number().nonnegative().nullable(),
+  amountType: amountType.nullable(),
+  unit: z.string().nullable(),
+  /**
+   * False for top-up measures: money off a job you are already doing, rather
+   * than a project step of their own. Those carry no standalone cost range.
+   */
+  standalone: z.boolean().default(true),
+  eligibility: z.object({
+    ruleSetId: z.string().min(1),
+    summary: z.string().min(1),
+  }),
+  ...provenance,
+});
+export type GrantEntry = z.infer<typeof grantEntry>;
+
+export const costEntry = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  description: z.string().min(1),
+  amountEur: z.number().nonnegative().nullable(),
+  amountType: amountType.nullable(),
+  unit: z.string().nullable(),
+  /** Typical installed cost before any grant, per home type. */
+  costRangeEur: z.record(homeType, eurRange),
+  ...provenance,
+});
+export type CostEntry = z.infer<typeof costEntry>;
+
+export const berImpactEntry = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  description: z.string().min(1),
+  /** How many BER bands this measure typically moves, as [low, high]. */
+  bandSteps: z.tuple([z.number().nullable(), z.number().nullable()]),
+  /** Rough share of the annual bill saved, as [low, high] percentages. */
+  annualSavingPercent: z.tuple([z.number().nullable(), z.number().nullable()]),
+  method: z.string().min(1),
+  ...provenance,
+});
+export type BerImpactEntry = z.infer<typeof berImpactEntry>;
+
+export const ruleType = z.enum([
+  "always",
+  "yearBuiltBefore",
+  "yearBuiltAfter",
+  "propertyUseIn",
+  "berAtOrWorseThan",
+  "berTargetReachable",
+  "minFloorAreaM2",
+  "maxFloorAreaM2",
+  "wallTypeIn",
+  "atticInsulationIn",
+  "windowTypeIn",
+  "mainHeatingFuelIn",
+  "noSolarPvInstalled",
+  "previousGrantNotReceivedSince",
+  "receivesQualifyingWelfarePayment",
+  "requiresMeasure",
+  "requiresAnyMeasure",
+]);
+export type RuleType = z.infer<typeof ruleType>;
+
+export const eligibilityRule = z.object({
+  id: z.string().min(1),
+  type: ruleType,
+  /** null means "threshold not verified yet" — never treated as a pass. */
+  value: z.union([z.string(), z.number(), z.array(z.string())]).nullable(),
+  note: z.string().min(1),
+});
+export type EligibilityRule = z.infer<typeof eligibilityRule>;
+
+export const eligibilityEntry = z.object({
+  ruleSetId: z.string().min(1),
+  grantId: z.string().min(1),
+  rules: z.array(eligibilityRule).min(1),
+  /** What to report when a rule depends on an answer the user was unsure about. */
+  unknownAnswerBehaviour: z.enum(["eligible", "likely", "unclear", "not_eligible"]),
+  ...provenance,
+});
+export type EligibilityEntry = z.infer<typeof eligibilityEntry>;
+
+export const metaEntry = z.object({
+  configVersion: z.string().min(1),
+  lastVerified: isoDate,
+  disclaimerVersion: z.string().min(1),
+  retentionMonths: z.number().int().positive(),
+  contactEmail: z
+    .string()
+    .regex(/^[^@\s]+@[^@\s]+\.[^@\s]+$/, "Must look like an email address")
+    .nullable(),
+  sources: z
+    .array(
+      z.object({
+        label: z.string().min(1),
+        url: httpUrl,
+      }),
+    )
+    .min(1),
+});
+export type MetaEntry = z.infer<typeof metaEntry>;
+
+/**
+ * Plan ordering and the works-to-grants mapping.
+ *
+ * This file carries no provenance on purpose: it encodes structure (which step
+ * follows which), not a claim about what SEAI offers, so it cannot go stale the
+ * way an amount or a threshold can.
+ */
+export const planStep = z.object({
+  grantId: z.string().min(1),
+  order: z.number().int().positive(),
+});
+export type PlanStepConfig = z.infer<typeof planStep>;
+
+export const planFile = z.object({
+  /** Questionnaire work values, mapped to the grants each one covers. */
+  works: z.record(z.string().min(1), z.array(z.string().min(1)).min(1)),
+  /** Steps every project needs, whatever was selected. */
+  alwaysInclude: z.array(z.string().min(1)),
+  steps: z.array(planStep).min(1),
+});
+export type PlanConfig = z.infer<typeof planFile>;
+
+export const grantsFile = z.array(grantEntry);
+export const costsFile = z.array(costEntry);
+export const berImpactFile = z.array(berImpactEntry);
+export const eligibilityFile = z.array(eligibilityEntry);

@@ -1,0 +1,254 @@
+[
+  {
+    "id": "attic_insulation",
+    "name": "Attic / roof insulation",
+    "description": "Typical installed cost of insulating an attic floor or roof, before any grant.",
+    "amountEur": null,
+    "amountType": null,
+    "unit": "per home",
+    "costRangeEur": {
+      "detached": [null, null],
+      "semi_detached": [null, null],
+      "mid_terrace": [null, null],
+      "end_terrace": [null, null],
+      "apartment": [null, null],
+      "other": [null, null]
+    },
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION",
+    "effectiveFrom": null,
+    "validUntil": null
+  },
+  {
+    "id": "cavity_wall_insulation",
+    "name": "Cavity wall insulation",
+    "description": "Typical installed cost of pumping insulation into an existing cavity, before any grant.",
+    "amountEur": null,
+    "amountType": null,
+    "unit": "per home",
+    "costRangeEur": {
+      "detached": [null, null],
+      "semi_detached": [null, null],
+      "mid_terrace": [null, null],
+      "end_terrace": [null, null],
+      "apartment": [null, null],
+      "other": [null, null]
+    },
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION",
+    "effectiveFrom": null,
+    "validUntil": null
+  },
+  {
+    "id": "wall_insulation_internal_external",
+    "name": "Internal / external wall insulation",
+    "description": "Typical installed cost of dry-lining internally or wrapping the walls externally, before any grant.",
+    "amountEur": null,
+    "amountType": null,
+    "unit": "per home",
+    "costRangeEur": {
+      "detached": [null, null],
+      "semi_detached": [null, null],
+      "mid_terrace": [null, null],
+      "end_terrace": [null, null],
+      "apartment": [null, null],
+      "other": [null, null]
+    },
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION",
+    "effectiveFrom": null,
+    "validUntil": null
+  },
+  {
+    "id": "wall_insulation_second_measure",
+    "name": "Second wall insulation measure",
+    "description": "Typical installed cost of a further wall insulation improvement, before any grant.",
+    "amountEur": null,
+    "amountType": null,
+    "unit": "per home",
+    "costRangeEur": {
+      "detached": [null, null],
+      "semi_detached": [null, null],
+      "mid_terrace": [null, null],
+      "end_terrace": [null, null],
+      "apartment": [null, null],
+      "other": [null, null]
+    },
+    "sourceUrl": "https://www.gov.ie/en/department-of-climate-energy-and-the-environment/publications/energy-upgrades",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION",
+    "effectiveFrom": null,
+    "validUntil": null
+  },
+  {
+    "id": "heat_pump_system",
+    "name": "Heat pump system",
+    "description": "Typical installed cost of a heat pump including radiator and cylinder upgrades where needed, before any grant.",
+    "amountEur": null,
+    "amountType": null,
+    "unit": "per home",
+    "costRangeEur": {
+      "detached": [null, null],
+      "semi_detached": [null, null],
+      "mid_terrace": [null, null],
+      "end_terrace": [null, null],
+      "apartment": [null, null],
+      "other": [null, null]
+    },
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION",
+    "effectiveFrom": null,
+    "validUntil": null
+  },
+  {
+    "id": "heating_controls_upgrade",
+    "name": "Heating controls upgrade",
+    "description": "Typical installed cost of zoned heating controls, before any grant.",
+    "amountEur": null,
+    "amountType": null,
+    "unit": "per home",
+    "costRangeEur": {
+      "detached": [null, null],
+      "semi_detached": [null, null],
+      "mid_terrace": [null, null],
+      "end_terrace": [null, null],
+      "apartment": [null, null],
+      "other": [null, null]
+    },
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION",
+    "effectiveFrom": null,
+    "validUntil": null
+  },
+  {
+    "id": "solar_pv",
+    "name": "Solar PV",
+    "description": "Typical installed cost of a rooftop solar PV system, before any grant.",
+    "amountEur": null,
+    "amountType": null,
+    "unit": "per home",
+    "costRangeEur": {
+      "detached": [null, null],
+      "semi_detached": [null, null],
+      "mid_terrace": [null, null],
+      "end_terrace": [null, null],
+      "apartment": [null, null],
+      "other": [null, null]
+    },
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION",
+    "effectiveFrom": null,
+    "validUntil": null
+  },
+  {
+    "id": "solar_thermal",
+    "name": "Solar thermal (solar water heating)",
+    "description": "Typical installed cost of a solar water heating system, before any grant.",
+    "amountEur": null,
+    "amountType": null,
+    "unit": "per home",
+    "costRangeEur": {
+      "detached": [null, null],
+      "semi_detached": [null, null],
+      "mid_terrace": [null, null],
+      "end_terrace": [null, null],
+      "apartment": [null, null],
+      "other": [null, null]
+    },
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION",
+    "effectiveFrom": null,
+    "validUntil": null
+  },
+  {
+    "id": "windows_and_external_doors",
+    "name": "Windows and external doors",
+    "description": "Typical installed cost of replacing windows and external doors, before any grant.",
+    "amountEur": null,
+    "amountType": null,
+    "unit": "per home",
+    "costRangeEur": {
+      "detached": [null, null],
+      "semi_detached": [null, null],
+      "mid_terrace": [null, null],
+      "end_terrace": [null, null],
+      "apartment": [null, null],
+      "other": [null, null]
+    },
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION",
+    "effectiveFrom": null,
+    "validUntil": null
+  },
+  {
+    "id": "ventilation",
+    "name": "Ventilation",
+    "description": "Typical installed cost of a mechanical ventilation system, before any grant.",
+    "amountEur": null,
+    "amountType": null,
+    "unit": "per home",
+    "costRangeEur": {
+      "detached": [null, null],
+      "semi_detached": [null, null],
+      "mid_terrace": [null, null],
+      "end_terrace": [null, null],
+      "apartment": [null, null],
+      "other": [null, null]
+    },
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/one-stop-shop",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION",
+    "effectiveFrom": null,
+    "validUntil": null
+  },
+  {
+    "id": "ber_assessment",
+    "name": "BER assessment",
+    "description": "Typical cost of a domestic BER assessment. Two are usually needed: one before the works and one after.",
+    "amountEur": null,
+    "amountType": null,
+    "unit": "per assessment",
+    "costRangeEur": {
+      "detached": [null, null],
+      "semi_detached": [null, null],
+      "mid_terrace": [null, null],
+      "end_terrace": [null, null],
+      "apartment": [null, null],
+      "other": [null, null]
+    },
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION",
+    "effectiveFrom": null,
+    "validUntil": null
+  },
+  {
+    "id": "one_stop_shop",
+    "name": "One-stop-shop bundled works",
+    "description": "Typical full-project cost when a One Stop Shop manages the works, before grant deduction.",
+    "amountEur": null,
+    "amountType": null,
+    "unit": "per home",
+    "costRangeEur": {
+      "detached": [null, null],
+      "semi_detached": [null, null],
+      "mid_terrace": [null, null],
+      "end_terrace": [null, null],
+      "apartment": [null, null],
+      "other": [null, null]
+    },
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/one-stop-shop",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION",
+    "effectiveFrom": null,
+    "validUntil": null
+  }
+]

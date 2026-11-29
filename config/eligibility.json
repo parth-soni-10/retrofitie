@@ -1,0 +1,362 @@
+[
+  {
+    "ruleSetId": "attic_insulation",
+    "grantId": "attic_insulation",
+    "rules": [
+      {
+        "id": "built_before",
+        "type": "yearBuiltBefore",
+        "value": null,
+        "note": "Set the latest year of construction SEAI allows for this grant."
+      },
+      {
+        "id": "property_use",
+        "type": "propertyUseIn",
+        "value": null,
+        "note": "Set which of owner_occupier / landlord / second_home are allowed."
+      },
+      {
+        "id": "no_attic_insulation",
+        "type": "atticInsulationIn",
+        "value": null,
+        "note": "Set which current attic states (none, some, unknown) can still qualify."
+      }
+    ],
+    "unknownAnswerBehaviour": "likely",
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION"
+  },
+  {
+    "ruleSetId": "cavity_wall_insulation",
+    "grantId": "cavity_wall_insulation",
+    "rules": [
+      {
+        "id": "built_before",
+        "type": "yearBuiltBefore",
+        "value": null,
+        "note": "Set the latest year of construction SEAI allows for this grant."
+      },
+      {
+        "id": "property_use",
+        "type": "propertyUseIn",
+        "value": null,
+        "note": "Set which of owner_occupier / landlord / second_home are allowed."
+      },
+      {
+        "id": "cavity_present",
+        "type": "wallTypeIn",
+        "value": null,
+        "note": "Only homes with an unfilled cavity can qualify. Set allowed wall types."
+      }
+    ],
+    "unknownAnswerBehaviour": "unclear",
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION"
+  },
+  {
+    "ruleSetId": "wall_insulation_internal_external",
+    "grantId": "wall_insulation_internal_external",
+    "rules": [
+      {
+        "id": "built_before",
+        "type": "yearBuiltBefore",
+        "value": null,
+        "note": "Set the latest year of construction SEAI allows for this grant."
+      },
+      {
+        "id": "property_use",
+        "type": "propertyUseIn",
+        "value": null,
+        "note": "Set which of owner_occupier / landlord / second_home are allowed."
+      },
+      {
+        "id": "solid_wall",
+        "type": "wallTypeIn",
+        "value": null,
+        "note": "Set allowed wall types. Solid walls usually qualify; filled cavities usually do not."
+      }
+    ],
+    "unknownAnswerBehaviour": "unclear",
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION"
+  },
+  {
+    "ruleSetId": "wall_insulation_second_measure",
+    "grantId": "wall_insulation_second_measure",
+    "rules": [
+      {
+        "id": "previous_grant",
+        "type": "previousGrantNotReceivedSince",
+        "value": null,
+        "note": "This measure only applies to homes that already had a wall insulation grant. Set the look-back window."
+      },
+      {
+        "id": "property_use",
+        "type": "propertyUseIn",
+        "value": null,
+        "note": "Set which of owner_occupier / landlord / second_home are allowed."
+      }
+    ],
+    "unknownAnswerBehaviour": "unclear",
+    "sourceUrl": "https://www.gov.ie/en/department-of-climate-energy-and-the-environment/publications/energy-upgrades",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION"
+  },
+  {
+    "ruleSetId": "heat_pump_system",
+    "grantId": "heat_pump_system",
+    "rules": [
+      {
+        "id": "built_before",
+        "type": "yearBuiltBefore",
+        "value": null,
+        "note": "Set the latest year of construction SEAI allows for this grant."
+      },
+      {
+        "id": "property_use",
+        "type": "propertyUseIn",
+        "value": null,
+        "note": "Set which of owner_occupier / landlord / second_home are allowed."
+      },
+      {
+        "id": "fabric_standard",
+        "type": "requiresAnyMeasure",
+        "value": null,
+        "note": "Heat pumps normally require a minimum fabric/heat-loss standard. Set which measures satisfy it."
+      }
+    ],
+    "unknownAnswerBehaviour": "unclear",
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION"
+  },
+  {
+    "ruleSetId": "boiler_scrappage",
+    "grantId": "boiler_scrappage",
+    "rules": [
+      {
+        "id": "has_fossil_boiler",
+        "type": "mainHeatingFuelIn",
+        "value": null,
+        "note": "Only replacing an existing oil, gas or solid-fuel boiler qualifies. Set allowed current fuels."
+      },
+      {
+        "id": "installs_heat_pump",
+        "type": "requiresMeasure",
+        "value": null,
+        "note": "Tied to a heat pump installation. Set the required measure id."
+      }
+    ],
+    "unknownAnswerBehaviour": "unclear",
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants/support-for-individual-grants",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION"
+  },
+  {
+    "ruleSetId": "heating_controls_upgrade",
+    "grantId": "heating_controls_upgrade",
+    "rules": [
+      {
+        "id": "property_use",
+        "type": "propertyUseIn",
+        "value": null,
+        "note": "Set which of owner_occupier / landlord / second_home are allowed."
+      },
+      {
+        "id": "ber_worse_than",
+        "type": "berAtOrWorseThan",
+        "value": null,
+        "note": "Set the BER band at or below which this grant applies, if any."
+      }
+    ],
+    "unknownAnswerBehaviour": "likely",
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION"
+  },
+  {
+    "ruleSetId": "solar_pv",
+    "grantId": "solar_pv",
+    "rules": [
+      {
+        "id": "built_before",
+        "type": "yearBuiltBefore",
+        "value": null,
+        "note": "SEAI has changed this cut-off more than once. Set the year that applies now."
+      },
+      {
+        "id": "property_use",
+        "type": "propertyUseIn",
+        "value": null,
+        "note": "Set which of owner_occupier / landlord / second_home are allowed."
+      },
+      {
+        "id": "no_existing_pv",
+        "type": "noSolarPvInstalled",
+        "value": null,
+        "note": "Homes that already received a solar PV grant are normally excluded."
+      }
+    ],
+    "unknownAnswerBehaviour": "likely",
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION"
+  },
+  {
+    "ruleSetId": "solar_thermal",
+    "grantId": "solar_thermal",
+    "rules": [
+      {
+        "id": "built_before",
+        "type": "yearBuiltBefore",
+        "value": null,
+        "note": "Set the latest year of construction SEAI allows for this grant."
+      },
+      {
+        "id": "property_use",
+        "type": "propertyUseIn",
+        "value": null,
+        "note": "Set which of owner_occupier / landlord / second_home are allowed."
+      }
+    ],
+    "unknownAnswerBehaviour": "unclear",
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION"
+  },
+  {
+    "ruleSetId": "windows_and_external_doors",
+    "grantId": "windows_and_external_doors",
+    "rules": [
+      {
+        "id": "built_before",
+        "type": "yearBuiltBefore",
+        "value": null,
+        "note": "Set the latest year of construction SEAI allows for this grant."
+      },
+      {
+        "id": "property_use",
+        "type": "propertyUseIn",
+        "value": null,
+        "note": "Set which of owner_occupier / landlord / second_home are allowed."
+      },
+      {
+        "id": "window_standard",
+        "type": "windowTypeIn",
+        "value": null,
+        "note": "Set which existing window types are worth replacing under the scheme."
+      }
+    ],
+    "unknownAnswerBehaviour": "likely",
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION"
+  },
+  {
+    "ruleSetId": "ventilation",
+    "grantId": "ventilation",
+    "rules": [
+      {
+        "id": "airtightness_work",
+        "type": "requiresAnyMeasure",
+        "value": null,
+        "note": "Ventilation is normally only supported as part of a wider airtightness upgrade."
+      }
+    ],
+    "unknownAnswerBehaviour": "unclear",
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/one-stop-shop",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION"
+  },
+  {
+    "ruleSetId": "ber_assessment",
+    "grantId": "ber_assessment",
+    "rules": [
+      {
+        "id": "always_required",
+        "type": "always",
+        "value": null,
+        "note": "A BER assessment is a cost, not a grant. No eligibility rules apply."
+      }
+    ],
+    "unknownAnswerBehaviour": "likely",
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION"
+  },
+  {
+    "ruleSetId": "warmer_homes_scheme",
+    "grantId": "warmer_homes_scheme",
+    "rules": [
+      {
+        "id": "owner_occupied",
+        "type": "propertyUseIn",
+        "value": null,
+        "note": "This scheme is for owner-occupied homes only. Rentals and second homes do not qualify."
+      },
+      {
+        "id": "qualifying_payment",
+        "type": "receivesQualifyingWelfarePayment",
+        "value": null,
+        "note": "Set the qualifying payment types. Do not guess them."
+      },
+      {
+        "id": "built_before",
+        "type": "yearBuiltBefore",
+        "value": null,
+        "note": "Set the latest year of construction SEAI allows for this scheme."
+      }
+    ],
+    "unknownAnswerBehaviour": "unclear",
+    "sourceUrl": "https://www.citizensinformation.ie/en/housing/housing-grants-and-schemes/grants-for-home-renovations-and-improvements/warmer-homes-scheme",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION"
+  },
+  {
+    "ruleSetId": "one_stop_shop",
+    "grantId": "one_stop_shop",
+    "rules": [
+      {
+        "id": "property_use",
+        "type": "propertyUseIn",
+        "value": null,
+        "note": "Set which of owner_occupier / landlord are allowed. Second homes normally are not."
+      },
+      {
+        "id": "ber_target",
+        "type": "berTargetReachable",
+        "value": null,
+        "note": "The scheme requires a finished BER of B2 or better. Set the target band."
+      }
+    ],
+    "unknownAnswerBehaviour": "unclear",
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/one-stop-shop",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION"
+  },
+  {
+    "ruleSetId": "low_cost_home_upgrade_loan",
+    "grantId": "low_cost_home_upgrade_loan",
+    "rules": [
+      {
+        "id": "property_use",
+        "type": "propertyUseIn",
+        "value": null,
+        "note": "Set which of owner_occupier / landlord are allowed."
+      },
+      {
+        "id": "project_scope",
+        "type": "requiresAnyMeasure",
+        "value": null,
+        "note": "Set the minimum works value or minimum BER improvement a lender requires."
+      }
+    ],
+    "unknownAnswerBehaviour": "unclear",
+    "sourceUrl": "https://www.gov.ie/en/department-of-climate-energy-and-the-environment/publications/energy-upgrades",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION"
+  }
+]

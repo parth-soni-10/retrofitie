@@ -1,0 +1,31 @@
+{
+  "works": {
+    "attic": ["attic_insulation"],
+    "walls": [
+      "cavity_wall_insulation",
+      "wall_insulation_internal_external",
+      "wall_insulation_second_measure"
+    ],
+    "windows": ["windows_and_external_doors"],
+    "heat_pump": ["heat_pump_system", "boiler_scrappage"],
+    "solar_pv": ["solar_pv"],
+    "solar_thermal": ["solar_thermal"],
+    "heating_controls": ["heating_controls_upgrade"],
+    "ventilation": ["ventilation"]
+  },
+  "alwaysInclude": ["ber_assessment"],
+  "steps": [
+    { "grantId": "ber_assessment", "order": 1 },
+    { "grantId": "attic_insulation", "order": 2 },
+    { "grantId": "cavity_wall_insulation", "order": 3 },
+    { "grantId": "wall_insulation_internal_external", "order": 4 },
+    { "grantId": "wall_insulation_second_measure", "order": 5 },
+    { "grantId": "windows_and_external_doors", "order": 6 },
+    { "grantId": "heating_controls_upgrade", "order": 7 },
+    { "grantId": "ventilation", "order": 8 },
+    { "grantId": "heat_pump_system", "order": 9 },
+    { "grantId": "boiler_scrappage", "order": 10 },
+    { "grantId": "solar_thermal", "order": 11 },
+    { "grantId": "solar_pv", "order": 12 }
+  ]
+}

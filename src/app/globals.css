@@ -1,26 +1,172 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Thermal survey system.
+ *
+ * The palette is borrowed from a thermal camera: cold blue and hot orange on a
+ * near-black ground. It is the subject's own visual language, not a trend.
+ * Contrast ratios at body size: ink/ground 16.9:1, muted/ground 7.7:1,
+ * heat/ground 6.7:1. Dark text on heat is 6.7:1.
+ */
+@theme {
+  --color-ground: #0b0e10;
+  --color-raised: #12171a;
+  --color-ink: #f4f1ea;
+  --color-muted: #9aa5a9;
+  --color-line: #263035;
+  --color-heat: #ff6a1a;
+  --color-cold: #63c6de;
+
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  --ease-seal: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    /* Native scrollbars and form controls follow the dark ground. */
+    color-scheme: dark;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  body {
+    background-color: var(--color-ground);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 0.98;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-heat);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: var(--color-heat);
+    color: var(--color-ground);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Technical annotation type. Used for labels, figures and metadata only. */
+@utility label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+/* ------------------------------------------------------------------------- *
+ * Signature figure: the heat-loss section.
+ *
+ * One state variable (data-stage) drives every visual, so the plumes, the
+ * insulation layers and the readout can never disagree.
+ * ------------------------------------------------------------------------- */
+
+/*
+ * The drift animates transform only. Animating opacity here would win the
+ * cascade over the stage rules below and the plumes would never close.
+ */
+.heat-diagram [data-zone] {
+  opacity: 1;
+  animation: heat-drift 2.8s ease-in-out infinite alternate;
+  transition: opacity 520ms var(--ease-seal);
+}
+
+.heat-diagram [data-layer] {
+  opacity: 0;
+  transition: opacity 520ms var(--ease-seal);
+}
+
+.heat-diagram[data-stage="1"] [data-zone="roof"],
+.heat-diagram[data-stage="2"] [data-zone="roof"],
+.heat-diagram[data-stage="3"] [data-zone="roof"] {
+  opacity: 0;
+}
+
+.heat-diagram[data-stage="2"] [data-zone="wall"],
+.heat-diagram[data-stage="3"] [data-zone="wall"] {
+  opacity: 0;
+}
+
+.heat-diagram[data-stage="3"] [data-zone="window"] {
+  opacity: 0;
+}
+
+.heat-diagram[data-stage="1"] [data-layer="roof"],
+.heat-diagram[data-stage="2"] [data-layer="roof"],
+.heat-diagram[data-stage="3"] [data-layer="roof"] {
+  opacity: 1;
+}
+
+.heat-diagram[data-stage="2"] [data-layer="wall"],
+.heat-diagram[data-stage="3"] [data-layer="wall"] {
+  opacity: 1;
+}
+
+.heat-diagram[data-stage="3"] [data-layer="window"] {
+  opacity: 1;
+}
+
+/* fill-opacity, not opacity: no cascade ambiguity on an SVG fill. */
+.heat-diagram [data-glow] {
+  fill-opacity: 0.03;
+  transition: fill-opacity 520ms var(--ease-seal);
+}
+
+.heat-diagram[data-stage="1"] [data-glow] {
+  fill-opacity: 0.07;
+}
+
+.heat-diagram[data-stage="2"] [data-glow] {
+  fill-opacity: 0.11;
+}
+
+.heat-diagram[data-stage="3"] [data-glow] {
+  fill-opacity: 0.16;
+}
+
+@keyframes heat-drift {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-3.5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .heat-diagram [data-zone] {
+    animation: none;
+    opacity: 1;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

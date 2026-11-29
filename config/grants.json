@@ -1,0 +1,274 @@
+[
+  {
+    "id": "attic_insulation",
+    "name": "Attic / roof insulation",
+    "description": "Insulating the attic or roof space. Usually the cheapest first step, and the one most homes benefit from most.",
+    "kind": "grant",
+    "amountEur": null,
+    "amountType": null,
+    "unit": "per home",
+    "eligibility": {
+      "ruleSetId": "attic_insulation",
+      "summary": "Home built and occupied before a set year, and owned by an owner-occupier or private landlord."
+    },
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION",
+    "effectiveFrom": null,
+    "validUntil": null
+  },
+  {
+    "id": "cavity_wall_insulation",
+    "name": "Cavity wall insulation",
+    "description": "Filling the gap between the two layers of an external wall. Only possible if your walls actually have a cavity.",
+    "kind": "grant",
+    "amountEur": null,
+    "amountType": null,
+    "unit": "per home",
+    "eligibility": {
+      "ruleSetId": "cavity_wall_insulation",
+      "summary": "Home with unfilled cavity walls, built before a set year."
+    },
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION",
+    "effectiveFrom": null,
+    "validUntil": null
+  },
+  {
+    "id": "wall_insulation_internal_external",
+    "name": "Internal / external wall insulation",
+    "description": "Adding insulation to the inside or outside of solid walls. The biggest job, and the biggest comfort gain in older homes.",
+    "kind": "grant",
+    "amountEur": null,
+    "amountType": null,
+    "unit": "per home",
+    "eligibility": {
+      "ruleSetId": "wall_insulation_internal_external",
+      "summary": "Home with solid or unfillable walls, built before a set year."
+    },
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION",
+    "effectiveFrom": null,
+    "validUntil": null
+  },
+  {
+    "id": "wall_insulation_second_measure",
+    "name": "Second wall insulation measure",
+    "description": "A further grant if you already had cavity or internal wall insulation and want to improve it again.",
+    "kind": "grant",
+    "standalone": false,
+    "amountEur": null,
+    "amountType": null,
+    "unit": "per home",
+    "eligibility": {
+      "ruleSetId": "wall_insulation_second_measure",
+      "summary": "Home that has already received an SEAI grant for cavity or internal wall insulation."
+    },
+    "sourceUrl": "https://www.gov.ie/en/department-of-climate-energy-and-the-environment/publications/energy-upgrades",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION",
+    "effectiveFrom": null,
+    "validUntil": null
+  },
+  {
+    "id": "heat_pump_system",
+    "name": "Heat pump system",
+    "description": "A heat pump replaces your boiler. It works best, and costs least to run, in a well-insulated and draught-free home.",
+    "kind": "grant",
+    "amountEur": null,
+    "amountType": null,
+    "unit": "per home",
+    "eligibility": {
+      "ruleSetId": "heat_pump_system",
+      "summary": "Home meeting a minimum heat-loss and insulation standard, installed by a registered contractor."
+    },
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION",
+    "effectiveFrom": null,
+    "validUntil": null
+  },
+  {
+    "id": "boiler_scrappage",
+    "name": "Boiler Scrappage Grant",
+    "description": "An extra payment when you replace an old oil, gas or solid-fuel boiler with a heat pump.",
+    "kind": "grant",
+    "standalone": false,
+    "amountEur": null,
+    "amountType": null,
+    "unit": "per home",
+    "eligibility": {
+      "ruleSetId": "boiler_scrappage",
+      "summary": "Home replacing a fossil-fuel boiler with a heat pump, subject to scheme terms."
+    },
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants/support-for-individual-grants",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION",
+    "effectiveFrom": null,
+    "validUntil": null
+  },
+  {
+    "id": "heating_controls_upgrade",
+    "name": "Heating controls upgrade",
+    "description": "Zoning and controls so you heat the rooms you are in, when you are in them.",
+    "kind": "grant",
+    "amountEur": null,
+    "amountType": null,
+    "unit": "per home",
+    "eligibility": {
+      "ruleSetId": "heating_controls_upgrade",
+      "summary": "Home with a heating system that can be improved with zoned controls."
+    },
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION",
+    "effectiveFrom": null,
+    "validUntil": null
+  },
+  {
+    "id": "solar_pv",
+    "name": "Solar PV",
+    "description": "Solar panels that generate electricity for your home. Pairs well with a heat pump or an electric car.",
+    "kind": "grant",
+    "amountEur": null,
+    "amountType": null,
+    "unit": "per home",
+    "eligibility": {
+      "ruleSetId": "solar_pv",
+      "summary": "Home built and occupied before a set year, with no existing SEAI-funded solar PV."
+    },
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION",
+    "effectiveFrom": null,
+    "validUntil": null
+  },
+  {
+    "id": "solar_thermal",
+    "name": "Solar thermal (solar water heating)",
+    "description": "Panels on the roof that heat your water directly, rather than generating electricity.",
+    "kind": "grant",
+    "amountEur": null,
+    "amountType": null,
+    "unit": "per home",
+    "eligibility": {
+      "ruleSetId": "solar_thermal",
+      "summary": "Home built and occupied before a set year, with no existing solar water heating."
+    },
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION",
+    "effectiveFrom": null,
+    "validUntil": null
+  },
+  {
+    "id": "windows_and_external_doors",
+    "name": "Windows and external doors",
+    "description": "Replacing single-glazed or old windows and doors. Do the attic and walls first, because they lose more heat.",
+    "kind": "grant",
+    "amountEur": null,
+    "amountType": null,
+    "unit": "per home",
+    "eligibility": {
+      "ruleSetId": "windows_and_external_doors",
+      "summary": "Home built and occupied before a set year, upgrading to a minimum window U-value."
+    },
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION",
+    "effectiveFrom": null,
+    "validUntil": null
+  },
+  {
+    "id": "ventilation",
+    "name": "Ventilation",
+    "description": "Controlled ventilation. You need it once a home is sealed up, so moisture does not turn into damp and mould.",
+    "kind": "grant",
+    "amountEur": null,
+    "amountType": null,
+    "unit": "per home",
+    "eligibility": {
+      "ruleSetId": "ventilation",
+      "summary": "Home being sealed as part of a wider upgrade, needing mechanical ventilation."
+    },
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/one-stop-shop",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION",
+    "effectiveFrom": null,
+    "validUntil": null
+  },
+  {
+    "id": "ber_assessment",
+    "name": "BER assessment",
+    "description": "A BER assessor grades your home from A to G. You need one before and after the works to claim most grants. This is a cost, not a grant.",
+    "kind": "cost_only",
+    "amountEur": null,
+    "amountType": null,
+    "unit": "per assessment",
+    "eligibility": {
+      "ruleSetId": "ber_assessment",
+      "summary": "Required for grant applications and for confirming the improvement afterwards."
+    },
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION",
+    "effectiveFrom": null,
+    "validUntil": null
+  },
+  {
+    "id": "warmer_homes_scheme",
+    "name": "Fully-funded upgrade (Warmer Homes Scheme)",
+    "description": "Free energy upgrades for homeowners on certain social welfare payments. Homes with the poorest BER ratings are prioritised.",
+    "kind": "scheme",
+    "amountEur": null,
+    "amountType": null,
+    "unit": "per home",
+    "eligibility": {
+      "ruleSetId": "warmer_homes_scheme",
+      "summary": "Owner-occupied home, in receipt of a qualifying Department of Social Protection payment, built and occupied before a set year."
+    },
+    "sourceUrl": "https://www.citizensinformation.ie/en/housing/housing-grants-and-schemes/grants-for-home-renovations-and-improvements/warmer-homes-scheme",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION",
+    "effectiveFrom": null,
+    "validUntil": null
+  },
+  {
+    "id": "one_stop_shop",
+    "name": "One-stop-shop bundled works (National Home Energy Upgrade Scheme)",
+    "description": "One company manages the whole project, brings the home to BER B2 or better, and deducts the grant from the cost up front.",
+    "kind": "scheme",
+    "amountEur": null,
+    "amountType": "percentage",
+    "unit": "per home",
+    "eligibility": {
+      "ruleSetId": "one_stop_shop",
+      "summary": "Home upgrading to a minimum BER B2 through a registered One Stop Shop."
+    },
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/one-stop-shop",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION",
+    "effectiveFrom": null,
+    "validUntil": null
+  },
+  {
+    "id": "low_cost_home_upgrade_loan",
+    "name": "Low-cost home energy upgrade loan",
+    "description": "Low-cost borrowing for energy upgrades, repaid over several years. This is a loan, not a grant: you pay it back.",
+    "kind": "finance",
+    "amountEur": null,
+    "amountType": "percentage",
+    "unit": "per project",
+    "eligibility": {
+      "ruleSetId": "low_cost_home_upgrade_loan",
+      "summary": "Homeowner borrowing for a qualifying energy upgrade through a participating lender."
+    },
+    "sourceUrl": "https://www.gov.ie/en/department-of-climate-energy-and-the-environment/publications/energy-upgrades",
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION",
+    "effectiveFrom": null,
+    "validUntil": null
+  }
+]

@@ -1,0 +1,33 @@
+{
+  "configVersion": "0.1.0",
+  "lastVerified": "2026-11-29",
+  "disclaimerVersion": "DRAFT-0.1.0",
+  "retentionMonths": 12,
+  "contactEmail": null,
+  "sources": [
+    {
+      "label": "SEAI — Home energy grants",
+      "url": "https://www.seai.ie/grants/home-energy-grants"
+    },
+    {
+      "label": "SEAI — Individual energy upgrade grants",
+      "url": "https://www.seai.ie/grants/home-energy-grants/individual-grants"
+    },
+    {
+      "label": "SEAI — One Stop Shop (National Home Energy Upgrade Scheme)",
+      "url": "https://www.seai.ie/grants/home-energy-grants/one-stop-shop"
+    },
+    {
+      "label": "Citizens Information — Warmer Homes Scheme",
+      "url": "https://www.citizensinformation.ie/en/housing/housing-grants-and-schemes/grants-for-home-renovations-and-improvements/warmer-homes-scheme"
+    },
+    {
+      "label": "Citizens Information — National Home Energy Upgrade Scheme",
+      "url": "https://www.citizensinformation.ie/en/housing/housing-grants-and-schemes/grants-for-home-renovations-and-improvements/grants-for-a-home-energy-upgrade"
+    },
+    {
+      "label": "gov.ie — Energy Upgrades: grants and supports",
+      "url": "https://www.gov.ie/en/department-of-climate-energy-and-the-environment/publications/energy-upgrades"
+    }
+  ]
+}
