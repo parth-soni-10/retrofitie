@@ -1,9 +1,9 @@
 {
-  "configVersion": "0.3.0",
+  "configVersion": "0.3.1",
   "lastVerified": "2026-11-30",
   "disclaimerVersion": "DRAFT-0.2.0",
   "retentionMonths": 12,
-  "contactEmail": null,
+  "contactEmail": "soni.soni.parth@gmail.com",
   "sources": [
     {
       "label": "SEAI: Home energy grants",

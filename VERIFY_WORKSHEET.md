@@ -17,7 +17,7 @@ afterwards.
 | `ber-impact.json` | 10 | 10 | 10 of 10 entries |
 | `eligibility.json` | 15 | 12 | 29 thresholds |
 | `stacking.json` | 1 | 1 | 2 fields |
-| `meta.json` | 1 | n/a | contactEmail null |
+| `meta.json` | 1 | n/a | contactEmail set |
 
 ## 1. Grants, schemes, finance and costs
 
@@ -212,7 +212,7 @@ Grants: `boiler_scrappage` and `heat_pump_system`.
 
 ## 6. Meta and legal
 
-- [ ] `contactEmail`: **null**. Required before launch.
+- [x] `contactEmail`: soni.soni.parth@gmail.com. Required before launch.
 - [ ] `retentionMonths`: 12. Confirm it, then make the Supabase deletion job match.
 - [ ] `disclaimerVersion`: `DRAFT-0.2.0`. Bump after legal review.
 - [ ] `lastVerified`: `2026-11-30`. Update in the same pass as the data.

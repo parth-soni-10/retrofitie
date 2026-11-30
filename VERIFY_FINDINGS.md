@@ -150,7 +150,7 @@ survey does not ask for them:
 - Step 13 needs your sign-off.
 - Step 14 cannot pass while 42 entries remain `NEEDS_VERIFICATION`.
 - Step 16 has config version 0.3.0 but is not committed.
-- Step 17 still needs `contactEmail`.
+- Step 17 is done: `contactEmail` is set to the launch address.
 
 ## Sources
 
