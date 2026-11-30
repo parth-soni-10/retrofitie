@@ -214,10 +214,11 @@ euro amounts, and `VerifiedFigure` renders that checked label.
   grant page. The home page publishes its visible FAQ as `FAQPage`.
 - Set `NEXT_PUBLIC_SITE_URL` to the exact public origin. Do not include a path.
 
-`src/app/opengraph-image.tsx` generates the 1200 by 630 share image from the
-same thermal palette as the site. A page that sets its own `openGraph` object
-replaces the layout's instead of merging with it, so it must include `OG_IMAGE`
-from `src/lib/site.ts` to keep the image. `/`, `/grants` and every grant page do.
+`src/app/opengraph-image.png` is the 1200 by 630 share image, using the same
+thermal palette as the site. It is a static asset so the Worker does not need
+the dynamic image runtime. A page that sets its own `openGraph` object replaces
+the layout's instead of merging with it, so it must include `OG_IMAGE` from
+`src/lib/site.ts` to keep the image. `/`, `/grants` and every grant page do.
 
 ## Measurement
 

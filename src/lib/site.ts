@@ -20,7 +20,7 @@ export const SITE = {
  * merging with it.
  */
 export const OG_IMAGE = {
-  url: "/opengraph-image",
+  url: "/opengraph-image.png",
   width: 1200,
   height: 630,
   alt: "RetrofitIE, an Irish home retrofit planner",
