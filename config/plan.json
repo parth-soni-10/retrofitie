@@ -28,7 +28,11 @@
     { "grantId": "heating_controls_upgrade", "order": 7 },
     { "grantId": "ventilation", "order": 8 },
     { "grantId": "heat_pump_system", "order": 9 },
-    { "grantId": "boiler_scrappage", "order": 10 },
+    {
+      "grantId": "boiler_scrappage",
+      "order": 10,
+      "when": { "heatingFuel": ["oil", "gas", "solid_fuel"] }
+    },
     { "grantId": "solar_thermal", "order": 11 },
     { "grantId": "solar_pv", "order": 12 }
   ]

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import planConfig from "../../../config/plan.json";
 import { planFile } from "./schema";
 
 const WALL_PLAN = {
@@ -10,6 +11,15 @@ const WALL_PLAN = {
 describe("planFile", () => {
   it("accepts the wall step without a wall-type condition", () => {
     expect(planFile.safeParse(WALL_PLAN).success).toBe(true);
+  });
+
+  it("keeps the boiler scrappage fuel rule in plan.json", () => {
+    const plan = planFile.parse(planConfig);
+    const boiler = plan.steps.find(
+      (step) => step.grantId === "boiler_scrappage",
+    );
+
+    expect(boiler?.when?.heatingFuel).toEqual(["oil", "gas", "solid_fuel"]);
   });
 
   it("does not accept a wall-type condition", () => {

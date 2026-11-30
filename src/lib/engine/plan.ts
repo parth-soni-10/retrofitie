@@ -18,14 +18,22 @@ function answerFits(
  *
  * Wall-type fit is not checked here. eligibility.json owns that fact, and the
  * engine turns its `wallTypeIn` rules into a verdict before the plan is built,
- * so the plan does not keep a second copy that could drift. Only a definite
- * answer can rule a condition out; "not sure" leaves the step in place.
+ * so the plan does not keep a second copy that could drift. The heating-fuel
+ * condition is a routing hint for boiler scrappage. Only a definite answer can
+ * rule a condition out; "not sure" leaves the step in place.
  */
 function whenMatches(
   when: PlanStepConfig["when"],
   answers: DraftAnswers,
 ): boolean {
   if (!when) return true;
+
+  if (
+    when.heatingFuel &&
+    !answerFits(answers.heatingFuel, when.heatingFuel)
+  ) {
+    return false;
+  }
 
   if (
     when.previousGrants &&

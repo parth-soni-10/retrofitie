@@ -156,6 +156,82 @@ function wallData() {
   });
 }
 
+/** Boiler scrappage rides with the heat pump, but only off a fossil-fuel boiler. */
+const BOILER_PLAN: PlanConfig = {
+  works: { heat_pump: ["heat_pump", "boiler_scrappage"] },
+  alwaysInclude: [],
+  steps: [
+    { grantId: "heat_pump", order: 1 },
+    {
+      grantId: "boiler_scrappage",
+      order: 2,
+      when: { heatingFuel: ["oil", "gas", "solid_fuel"] },
+    },
+  ],
+};
+
+const BOILER_RESULTS = results({
+  heat_pump: "eligible",
+  boiler_scrappage: "eligible",
+});
+
+function boilerData() {
+  return makeData({
+    grants: [
+      makeGrant({ id: "heat_pump" }),
+      makeGrant({ id: "boiler_scrappage", standalone: false }),
+    ],
+    plan: BOILER_PLAN,
+  });
+}
+
+describe("buildPlan boiler scrappage", () => {
+  it.each(["oil", "gas", "solid_fuel"] as const)(
+    "offers boiler scrappage for %s",
+    (heatingFuel) => {
+      const plan = buildPlan(
+        boilerData(),
+        BOILER_RESULTS,
+        answers({ intendedWorks: ["heat_pump"], heatingFuel }),
+      );
+
+      expect(plan.map((step) => step.grantId)).toEqual([
+        "heat_pump",
+        "boiler_scrappage",
+      ]);
+    },
+  );
+
+  it.each(["electric", "heat_pump"] as const)(
+    "hides boiler scrappage for %s",
+    (heatingFuel) => {
+      const plan = buildPlan(
+        boilerData(),
+        BOILER_RESULTS,
+        answers({ intendedWorks: ["heat_pump"], heatingFuel }),
+      );
+
+      expect(plan.map((step) => step.grantId)).toEqual(["heat_pump"]);
+    },
+  );
+
+  it.each([undefined, "not_sure"] as const)(
+    "keeps boiler scrappage as a candidate when the fuel is %s",
+    (heatingFuel) => {
+      const plan = buildPlan(
+        boilerData(),
+        BOILER_RESULTS,
+        answers({ intendedWorks: ["heat_pump"], heatingFuel }),
+      );
+
+      expect(plan.map((step) => step.grantId)).toEqual([
+        "heat_pump",
+        "boiler_scrappage",
+      ]);
+    },
+  );
+});
+
 describe("buildPlan wall steps", () => {
   it("keeps both wall candidates for a cavity-walled house", () => {
     const plan = buildPlan(
