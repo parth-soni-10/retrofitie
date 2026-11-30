@@ -198,7 +198,34 @@ function Checklist() {
         list, write the date beside each step, and keep the paperwork.
       </p>
 
-      <table className="mt-6 w-full border-collapse text-left">
+      <ul className="mt-6 border-t border-line sm:hidden">
+        {CHECKLIST.map((item) => (
+          <li key={item.step} className="border-b border-line py-4">
+            <div className="flex items-start gap-3">
+              <input
+                type="checkbox"
+                aria-label={`Done: ${item.step}`}
+                className="mt-1 size-4 shrink-0 accent-heat"
+              />
+              <div className="min-w-0">
+                <p className="text-sm leading-relaxed text-ink">{item.step}</p>
+                <dl className="mt-3 grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-2">
+                  <dt className="label">Evidence</dt>
+                  <dd className="text-sm leading-relaxed text-muted">
+                    {item.evidence}
+                  </dd>
+                  <dt className="label">Date</dt>
+                  <dd>
+                    <span className="block h-5 w-40 max-w-full border-b border-line" />
+                  </dd>
+                </dl>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <table className="mt-6 hidden w-full border-collapse text-left sm:table">
         <caption className="sr-only">
           Application checklist with dates and evidence
         </caption>
@@ -335,7 +362,9 @@ export function ResultView() {
       <dl className="grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-4">
         {stats.map(([label, value]) => (
           <div key={label} className="bg-ground px-4 py-4">
-            <dt className="label">{label}</dt>
+            <dt className="label tracking-[0.08em] sm:tracking-[0.14em]">
+              {label}
+            </dt>
             <dd className="mt-2 font-mono text-xl tabular-nums text-ink">
               {value}
             </dd>
@@ -418,7 +447,7 @@ export function ResultView() {
                     </p>
                   </div>
 
-                  <div className="col-span-12 sm:col-span-4 sm:text-right">
+                  <div className="col-span-10 col-start-3 sm:col-span-4 sm:col-start-auto sm:text-right">
                     {step.cost.status === "range" ? (
                       <>
                         <p className="font-mono text-sm tabular-nums text-ink">
@@ -490,7 +519,9 @@ export function ResultView() {
                           className="text-xs leading-relaxed text-muted"
                         >
                           {detail.note}{" "}
-                          <span className="label text-heat">{detail.why}</span>
+                          <span className="label whitespace-nowrap text-heat">
+                            {detail.why}
+                          </span>
                         </li>
                       ))}
                     </ul>
@@ -509,7 +540,7 @@ export function ResultView() {
                 </div>
                 <span
                   className={cn(
-                    "label col-span-12 sm:col-span-4 sm:text-right",
+                    "label col-span-10 col-start-3 sm:col-span-4 sm:col-start-auto sm:text-right",
                     verdict.tone,
                   )}
                 >
