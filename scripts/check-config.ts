@@ -22,6 +22,7 @@ import {
   grantsFile,
   metaEntry,
   planFile,
+  ruleNeedsThreshold,
   stackingFile,
   wallRouteMismatch,
 } from "../src/lib/config/schema";
@@ -96,6 +97,7 @@ type ProvenanceEntry = {
   lastVerified: string;
   status: "NEEDS_VERIFICATION" | "VERIFIED";
   amountEur?: number | null;
+  amountByHomeType?: Record<string, number | null> | null;
   sourceUrl?: string | null;
   sourceQuote?: string | null;
 };
@@ -105,13 +107,24 @@ type ProvenanceEntry = {
  * Entries without an amountEur (eligibility, meta) skip that half naturally,
  * because undefined is not null.
  */
+function amountRecorded(entry: ProvenanceEntry): boolean {
+  if (entry.amountEur !== undefined && entry.amountEur !== null) return true;
+
+  return Object.values(entry.amountByHomeType ?? {}).some(
+    (amount) => amount !== null && amount !== undefined,
+  );
+}
+
 function checkProvenance(file: string, entry: ProvenanceEntry) {
   const label = entry.id ?? entry.ruleSetId ?? "(unnamed entry)";
   checkDate(file, label, entry.lastVerified);
 
   if (entry.status !== "VERIFIED") return;
-  if (entry.amountEur === null) {
-    fail(file, `${label}: VERIFIED but amountEur is null`);
+
+  const hasAmountField =
+    entry.amountEur !== undefined || entry.amountByHomeType !== undefined;
+  if (hasAmountField && !amountRecorded(entry)) {
+    fail(file, `${label}: VERIFIED with no checked amount`);
   }
   if (!entry.sourceUrl) {
     fail(file, `${label}: VERIFIED with no sourceUrl`);
@@ -193,7 +206,7 @@ if (eligibility) {
     for (const rule of entry.rules) {
       // Unverified thresholds are the expected state until the real SEAI
       // values are filled in. They still have to be visible.
-      if (rule.type !== "always" && rule.value === null) {
+      if (ruleNeedsThreshold(rule) && rule.value === null) {
         warn(
           "eligibility.json",
           `${entry.ruleSetId}/${rule.id}: threshold value is still null`,
@@ -398,12 +411,14 @@ if (unverified > 0) {
   }
 }
 
-const nullAmounts = (grants ?? []).filter((entry) => entry.amountEur === null).length;
+const nullAmounts = (grants ?? []).filter(
+  (entry) => !amountRecorded(entry),
+).length;
 
 if (nullAmounts > 0) {
   warn(
     "grants.json",
-    `${nullAmounts} of ${(grants ?? []).length} grant amounts are null, so the UI will say "${UNVERIFIED_AMOUNT_COPY}"`,
+    `${nullAmounts} of ${(grants ?? []).length} grant amounts have no checked figure, so the UI will say "${UNVERIFIED_AMOUNT_COPY}"`,
   );
 }
 

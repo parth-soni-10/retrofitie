@@ -154,7 +154,13 @@ async function saveGrant(
   entry.unit = unit || null;
   entry.sourceQuote = quote;
 
-  markChecked(entry, entry.amountEur !== null);
+  markChecked(
+    entry,
+    entry.amountEur !== null ||
+      Object.values(entry.amountByHomeType ?? {}).some(
+        (amount) => amount !== null && amount !== undefined,
+      ),
+  );
 
   await writeJson(dir, "grants.json", grantsFile.parse(grants));
   await record(dir, "grant", id, before, entry, quote);

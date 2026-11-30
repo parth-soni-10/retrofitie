@@ -49,6 +49,18 @@ const provenance = {
   validUntil: isoDate.nullable().default(null),
 };
 
+/** Amounts the source publishes separately for each home type. */
+const homeTypeAmounts = z
+  .object({
+    detached: z.number().nonnegative().nullable(),
+    semi_detached: z.number().nonnegative().nullable(),
+    mid_terrace: z.number().nonnegative().nullable(),
+    end_terrace: z.number().nonnegative().nullable(),
+    apartment: z.number().nonnegative().nullable(),
+    other: z.number().nonnegative().nullable(),
+  })
+  .partial();
+
 export const grantEntry = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
@@ -62,6 +74,8 @@ export const grantEntry = z.object({
   kind: z.enum(["grant", "scheme", "finance", "cost_only"]),
   amountEur: z.number().nonnegative().nullable(),
   amountType: amountType.nullable(),
+  /** Set when the source gives a different figure for each home type. */
+  amountByHomeType: homeTypeAmounts.nullable().optional(),
   unit: z.string().nullable(),
   /**
    * False for top-up measures: money off a job you are already doing, rather
@@ -134,6 +148,20 @@ export const eligibilityRule = z.object({
   note: z.string().min(1),
 });
 export type EligibilityRule = z.infer<typeof eligibilityRule>;
+
+/**
+ * Rules whose condition comes from an answer, not from a threshold in config.
+ * They never need a value, so they must not be reported as pending.
+ */
+const ANSWER_ONLY_RULE_TYPES = new Set<RuleType>([
+  "noSolarPvInstalled",
+  "receivesQualifyingWelfarePayment",
+]);
+
+/** True when this rule still needs a value before it can be evaluated. */
+export function ruleNeedsThreshold(rule: EligibilityRule): boolean {
+  return rule.type !== "always" && !ANSWER_ONLY_RULE_TYPES.has(rule.type);
+}
 
 export const eligibilityEntry = z.object({
   ruleSetId: z.string().min(1),

@@ -1,5 +1,6 @@
 import {
   config,
+  ruleNeedsThreshold,
   type CostEntry,
   type EligibilityEntry,
   type EligibilityRule,
@@ -54,14 +55,69 @@ export function grantPageTitle(entry: GrantEntry): string {
   return `${entry.name}: eligibility and support`;
 }
 
+/** True when a verified entry has at least one checked euro figure. */
+export function hasVerifiedAmount(entry: GrantEntry): boolean {
+  if (entry.status !== "VERIFIED") return false;
+  if (entry.amountEur !== null) return true;
+
+  return Object.values(entry.amountByHomeType ?? {}).some(
+    (amount) => amount !== null && amount !== undefined,
+  );
+}
+
+/** The checked amount for a home type, falling back to the single figure. */
+export function grantAmountFor(
+  entry: GrantEntry,
+  homeType?: HomeType | null,
+): number | null {
+  if (homeType) {
+    const amount = entry.amountByHomeType?.[homeType];
+    if (amount !== null && amount !== undefined) return amount;
+  }
+
+  return entry.amountEur;
+}
+
 /**
  * The checked figure, or null when the entry is not verified. A percentage
- * grant is not a euro amount, so it is formatted as a percentage.
+ * grant is not a euro amount, so it is formatted as a percentage. Without a
+ * home type, a per-type entry shows its lowest figure so a list row cannot
+ * overstate the grant.
  */
-export function grantAmountLabel(entry: GrantEntry): string | null {
-  if (entry.status !== "VERIFIED" || entry.amountEur === null) return null;
-  if (entry.amountType === "percentage") return `${entry.amountEur}%`;
-  return formatEur(entry.amountEur);
+export function grantAmountLabel(
+  entry: GrantEntry,
+  homeType?: HomeType | null,
+): string | null {
+  if (!hasVerifiedAmount(entry)) return null;
+
+  if (entry.amountType === "percentage") {
+    return entry.amountEur === null ? null : `${entry.amountEur}%`;
+  }
+
+  if (homeType) {
+    const amount = grantAmountFor(entry, homeType);
+    if (amount === null) return null;
+    return entry.amountType === "cap"
+      ? `Up to ${formatEur(amount)}`
+      : formatEur(amount);
+  }
+
+  const perType = HOME_TYPES.flatMap((type) => {
+    const amount = entry.amountByHomeType?.[type];
+    return amount === null || amount === undefined ? [] : [amount];
+  });
+
+  if (perType.length > 0) {
+    const low = Math.min(...perType);
+    const high = Math.max(...perType);
+    if (entry.amountType === "cap") return `Up to ${formatEur(high)}`;
+    return low === high ? formatEur(low) : `From ${formatEur(low)}`;
+  }
+
+  if (entry.amountEur === null) return null;
+  return entry.amountType === "cap"
+    ? `Up to ${formatEur(entry.amountEur)}`
+    : formatEur(entry.amountEur);
 }
 
 /** Long copy for a figure that is still being checked. */
@@ -133,15 +189,39 @@ export function planNeighbours(grantId: string): {
   };
 }
 
-/** A rule with no checked threshold. `always` rules need no threshold. */
+/** A rule with no checked threshold. Answer-only rules need no threshold. */
 export function ruleIsPending(rule: EligibilityRule): boolean {
-  return rule.type !== "always" && rule.value === null;
+  return ruleNeedsThreshold(rule) && rule.value === null;
 }
 
 /** Thresholds that still have no checked value. */
 export function pendingRuleCount(entry: EligibilityEntry | undefined): number {
   if (!entry) return 0;
   return entry.rules.filter(ruleIsPending).length;
+}
+
+type VerifiedAmountRow = {
+  homeType: HomeType;
+  label: string;
+  amountLabel: string;
+};
+
+/** Checked amounts that can be shown as a per-home-type table. */
+export function verifiedAmountRows(entry: GrantEntry): VerifiedAmountRow[] {
+  if (!hasVerifiedAmount(entry) || !entry.amountByHomeType) return [];
+
+  return HOME_TYPES.flatMap((homeType) => {
+    const amountLabel = grantAmountLabel(entry, homeType);
+    if (amountLabel === null) return [];
+
+    return [
+      {
+        homeType,
+        label: HOME_TYPE_LABELS[homeType],
+        amountLabel,
+      },
+    ];
+  });
 }
 
 type VerifiedCostRow = {

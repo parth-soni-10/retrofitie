@@ -51,6 +51,42 @@ describe("grantAmountLabel", () => {
     expect(grantAmountLabel(entry)).toBe(formatEur(1500));
   });
 
+  it("marks a cap as an upper limit", () => {
+    const entry = makeGrant({
+      id: "capped",
+      amountEur: 1800,
+      amountType: "cap",
+    });
+
+    expect(grantAmountLabel(entry)).toBe(`Up to ${formatEur(1800)}`);
+  });
+
+  it("uses the figure for the home type, and a floor without one", () => {
+    const entry = makeGrant({
+      id: "per_type",
+      amountEur: null,
+      amountType: "fixed",
+      amountByHomeType: { detached: 2000, apartment: 1100 },
+    });
+
+    expect(grantAmountLabel(entry, "detached")).toBe(formatEur(2000));
+    expect(grantAmountLabel(entry)).toBe(`From ${formatEur(1100)}`);
+  });
+
+  it("uses the highest cap when no home type is given", () => {
+    const entry = makeGrant({
+      id: "per_type_cap",
+      amountEur: null,
+      amountType: "cap",
+      amountByHomeType: { detached: 14500, apartment: 11500 },
+    });
+
+    expect(grantAmountLabel(entry, "apartment")).toBe(
+      `Up to ${formatEur(11500)}`,
+    );
+    expect(grantAmountLabel(entry)).toBe(`Up to ${formatEur(14500)}`);
+  });
+
   it("hides an amount that is not verified or absent", () => {
     const unverified = makeGrant({
       id: "unverified",

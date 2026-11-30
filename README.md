@@ -54,6 +54,7 @@ Open http://localhost:3000.
 | `npm run check:config` | Validate `/config`; warns about unverified entries |
 | `npm run check:config:strict` | Same, but unverified entries are errors |
 | `npm run check:sources` | Compare every source page with its saved snapshot |
+| `npm run verify:worksheet` | Regenerate `VERIFY_WORKSHEET.md` from the config |
 
 Run `npx playwright install chromium` once on a new machine before the e2e
 suite.
@@ -126,6 +127,18 @@ visible text and compares it with `config/source-snapshots.json`. A change is a
 prompt to re-check the figure; nothing is edited automatically. After reviewing
 the page, `npm run check:sources -- --accept` records the new content.
 
+`npm run verify:worksheet` writes `VERIFY_WORKSHEET.md`: every null value, its
+verifier note and the source page beside it. It is generated from the config, so
+regenerate it after edits rather than editing the file by hand.
+
+`VERIFY_FINDINGS.md` records what the sources currently say, including the
+grant amounts that vary by home type, and why the remaining entries cannot be
+filled without a schema change.
+
+When SEAI publishes a different amount for each home type, the grant stores the
+figures in `amountByHomeType` and leaves `amountEur` null. The grant page shows
+the full table and the totals use the selected house type.
+
 ## Grants pages
 
 `/grants` and `/grants/[grantId]` are generated from `/config`. The list groups
@@ -161,8 +174,10 @@ euro amounts, and `VerifiedFigure` renders that checked label.
   grant page. The home page publishes its visible FAQ as `FAQPage`.
 - Set `NEXT_PUBLIC_SITE_URL` to the exact public origin. Do not include a path.
 
-There is no Open Graph image yet. Add one before promoting the site, because a
-shared link currently falls back to the title and description.
+`src/app/opengraph-image.tsx` generates the 1200 by 630 share image from the
+same thermal palette as the site. A page that sets its own `openGraph` object
+replaces the layout's instead of merging with it, so it must include `OG_IMAGE`
+from `src/lib/site.ts` to keep the image. `/`, `/grants` and every grant page do.
 
 ## Measurement
 
@@ -225,8 +240,13 @@ LEAD_NOTIFICATION_EMAIL=
 
 `NEXT_PUBLIC_SITE_URL` must be the exact origin used in the magic link, the
 canonical tags and the sitemap. In production set it to the public https origin.
-The static result page reads the quote setup state during a build, so rebuild
-after changing these values.
+
+The result page resolves the quote setup state during a build, not on each
+request. A production build therefore needs `SUPABASE_URL`,
+`SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` in the build environment
+(`.env.production.local`, which is gitignored) as well as in the hosted runtime
+secrets. A build without them keeps the setup state even when the runtime
+secrets exist, so rebuild after adding the Supabase values.
 
 ### 4. Check it locally
 

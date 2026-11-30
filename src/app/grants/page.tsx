@@ -10,8 +10,9 @@ import {
   grantAmountLabel,
   grantPath,
   grantPendingShortLabel,
+  hasVerifiedAmount,
 } from "@/lib/grants";
-import { absoluteUrl, SITE, WEBSITE_ID } from "@/lib/site";
+import { absoluteUrl, OG_IMAGE, SITE, WEBSITE_ID } from "@/lib/site";
 
 const frame = "mx-auto w-full max-w-[1240px] px-5 py-10 sm:px-8 sm:py-16";
 
@@ -53,13 +54,12 @@ export const metadata: Metadata = {
     title,
     description,
     url: absoluteUrl("/grants"),
+    images: [OG_IMAGE],
   },
 };
 
 export default function GrantsPage() {
-  const confirmed = config.grants.filter(
-    (entry) => entry.status === "VERIFIED" && entry.amountEur !== null,
-  ).length;
+  const confirmed = config.grants.filter(hasVerifiedAmount).length;
 
   const grouped = groups
     .map((group) => ({

@@ -1,8 +1,9 @@
 name: Source drift
 
-# Weekly check that the pages our figures come from still say what we recorded.
-# It fails rather than opening an issue, so the repository owner is notified by
-# the normal Actions failure. Nothing is ever written by this job.
+# Weekly check that the pages our figures come from still say what we recorded,
+# and that no config entry has passed its 90 day verification limit. It fails
+# rather than opening an issue, so the repository owner is notified by the
+# normal Actions failure. Nothing is ever written by this job.
 
 on:
   schedule:
@@ -24,6 +25,11 @@ jobs:
           cache: npm
 
       - run: npm ci
+
+      # Unverified entries are warnings here, not failures. A stale or malformed
+      # entry fails, which is the monthly check the README asks for.
+      - name: Check config dates and structure
+        run: npm run check:config
 
       # The source pages sit behind a Cloudflare challenge, so the watch reads
       # them with a real browser rather than fetch().

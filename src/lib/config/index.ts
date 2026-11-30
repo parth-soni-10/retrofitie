@@ -33,6 +33,7 @@ export const config = {
 } as const;
 
 export { UNVERIFIED_AMOUNT_COPY } from "./copy";
+export { ruleNeedsThreshold } from "./schema";
 
 export type {
   BerImpactEntry,

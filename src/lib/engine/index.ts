@@ -27,7 +27,12 @@ export function buildResult(
   );
 
   const amountsConfirmed = data.grants.filter(
-    (grant) => grant.status === "VERIFIED" && grant.amountEur !== null,
+    (grant) =>
+      grant.status === "VERIFIED" &&
+      (grant.amountEur !== null ||
+        Object.values(grant.amountByHomeType ?? {}).some(
+          (amount) => amount !== null && amount !== undefined,
+        )),
   ).length;
 
   // Questionnaire order, so the list reads in the order the questions were
@@ -41,7 +46,7 @@ export function buildResult(
   return {
     grants,
     plan,
-    totals: totalsFor(plan, data.grants, data.stacking),
+    totals: totalsFor(plan, data.grants, data.stacking, answers.homeType),
     unsureFields,
     summary: {
       eligible: grants.filter((grant) => grant.verdict === "eligible").length,

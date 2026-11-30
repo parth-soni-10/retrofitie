@@ -3,6 +3,11 @@
 Everything in here is a value **we refused to guess**. Fill these in from SEAI,
 Citizens Information, gov.ie or Revenue, then run `npm run check:config`.
 
+> **30 November 2026:** attic, cavity, heat pump, windows, heating controls,
+> solar PV, solar thermal and boiler scrappage have checked figures.
+> `VERIFY_FINDINGS.md` records the per-home-type table and the model gaps that
+> block the rest.
+
 Nothing below is required for development. The app runs, builds and reads
 correctly with every value `null` — it just says *“Grant amount being updated,
 check SEAI”* instead of showing a number, and leaves that entry out of your
@@ -146,5 +151,5 @@ incomplete rather than deducting both grants blindly.
 - [ ] Add the scheduled deletion job for `retentionMonths`, test it, then update the privacy page so it no longer says deletion is manual.
 - [ ] Validate one grant page and the home page with the Schema Markup Validator or Rich Results Test.
 - [ ] Check `/sitemap.xml` and `/robots.txt` on the deployed origin. The sitemap should list every grant page and no admin or result page.
-- [ ] Add an Open Graph image. Shared links currently fall back to the title and description.
+- [x] Add an Open Graph image. `src/app/opengraph-image.tsx` generates it, and pages that set their own `openGraph` include `OG_IMAGE`.
 - [ ] Re-run `npm run typecheck`, `npm test`, `npm run test:e2e` and `npm run build` after the environment values are set.

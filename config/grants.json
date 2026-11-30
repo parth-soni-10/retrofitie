@@ -5,17 +5,26 @@
     "description": "Insulating the attic or roof space. Usually the cheapest first step, and the one most homes benefit from most.",
     "kind": "grant",
     "amountEur": null,
-    "amountType": null,
+    "amountType": "fixed",
     "unit": "per home",
     "eligibility": {
       "ruleSetId": "attic_insulation",
       "summary": "Home built and occupied before a set year, and owned by an owner-occupier or private landlord."
     },
-    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
-    "lastVerified": "2026-11-29",
-    "status": "NEEDS_VERIFICATION",
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants/attic-insulation",
+    "lastVerified": "2026-11-30",
+    "status": "VERIFIED",
     "effectiveFrom": null,
-    "validUntil": null
+    "validUntil": null,
+    "amountByHomeType": {
+      "detached": 2000,
+      "semi_detached": 1500,
+      "mid_terrace": 1400,
+      "end_terrace": 1500,
+      "apartment": 1100,
+      "other": null
+    },
+    "sourceQuote": "The grant amount is €2,000 for a detached house, €1,500 for a semi-detached or end-of-terrace house, €1,400 for a mid-terrace house and €1,100 for an apartment."
   },
   {
     "id": "cavity_wall_insulation",
@@ -23,17 +32,26 @@
     "description": "Filling the gap between the two layers of an external wall. Only possible if your walls actually have a cavity.",
     "kind": "grant",
     "amountEur": null,
-    "amountType": null,
+    "amountType": "fixed",
     "unit": "per home",
     "eligibility": {
       "ruleSetId": "cavity_wall_insulation",
       "summary": "Home with unfilled cavity walls, built before a set year."
     },
-    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
-    "lastVerified": "2026-11-29",
-    "status": "NEEDS_VERIFICATION",
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants/wall-insulation",
+    "lastVerified": "2026-11-30",
+    "status": "VERIFIED",
     "effectiveFrom": null,
-    "validUntil": null
+    "validUntil": null,
+    "amountByHomeType": {
+      "detached": 1800,
+      "semi_detached": 1300,
+      "mid_terrace": 850,
+      "end_terrace": 1300,
+      "apartment": 700,
+      "other": null
+    },
+    "sourceQuote": "The grant amount is €1,800 for a detached house, €1,300 for a semi-detached or end-of-terrace house, €850 for a mid-terrace house and €700 for an apartment."
   },
   {
     "id": "wall_insulation_internal_external",
@@ -78,17 +96,26 @@
     "description": "A heat pump replaces your boiler. It works best, and costs least to run, in a well-insulated and draught-free home.",
     "kind": "grant",
     "amountEur": null,
-    "amountType": null,
+    "amountType": "cap",
     "unit": "per home",
     "eligibility": {
       "ruleSetId": "heat_pump_system",
       "summary": "Home meeting a minimum heat-loss and insulation standard, installed by a registered contractor."
     },
-    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
-    "lastVerified": "2026-11-29",
-    "status": "NEEDS_VERIFICATION",
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants/heat-pump-systems",
+    "lastVerified": "2026-11-30",
+    "status": "VERIFIED",
     "effectiveFrom": null,
-    "validUntil": null
+    "validUntil": null,
+    "amountByHomeType": {
+      "detached": 14500,
+      "semi_detached": 14500,
+      "mid_terrace": 14500,
+      "end_terrace": 14500,
+      "apartment": 11500,
+      "other": null
+    },
+    "sourceQuote": "The grant amount is up to €14,500 for houses and €11,500 for apartments."
   },
   {
     "id": "boiler_scrappage",
@@ -96,72 +123,77 @@
     "description": "An extra payment when you replace an old oil, gas or solid-fuel boiler with a heat pump.",
     "kind": "grant",
     "standalone": false,
-    "amountEur": null,
-    "amountType": null,
+    "amountEur": 2000,
+    "amountType": "fixed",
     "unit": "per home",
     "eligibility": {
       "ruleSetId": "boiler_scrappage",
       "summary": "Home replacing a fossil-fuel boiler with a heat pump, subject to scheme terms."
     },
-    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants/support-for-individual-grants",
-    "lastVerified": "2026-11-29",
-    "status": "NEEDS_VERIFICATION",
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants/heat-pump-systems",
+    "lastVerified": "2026-11-30",
+    "status": "VERIFIED",
     "effectiveFrom": null,
-    "validUntil": null
+    "validUntil": null,
+    "sourceQuote": "A €2,000 Boiler Scrappage grant where an oil or gas boiler, or an electric storage system, or solid fuel system is being removed."
   },
   {
     "id": "heating_controls_upgrade",
     "name": "Heating controls upgrade",
     "description": "Zoning and controls so you heat the rooms you are in, when you are in them.",
     "kind": "grant",
-    "amountEur": null,
-    "amountType": null,
+    "amountEur": 700,
+    "amountType": "fixed",
     "unit": "per home",
     "eligibility": {
       "ruleSetId": "heating_controls_upgrade",
       "summary": "Home with a heating system that can be improved with zoned controls."
     },
-    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
-    "lastVerified": "2026-11-29",
-    "status": "NEEDS_VERIFICATION",
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants/heating-upgrade-grants",
+    "lastVerified": "2026-11-30",
+    "status": "VERIFIED",
     "effectiveFrom": null,
-    "validUntil": null
+    "validUntil": null,
+    "amountByHomeType": null,
+    "sourceQuote": "The grant amount is €700."
   },
   {
     "id": "solar_pv",
     "name": "Solar PV",
     "description": "Solar panels that generate electricity for your home. Pairs well with a heat pump or an electric car.",
     "kind": "grant",
-    "amountEur": null,
-    "amountType": null,
+    "amountEur": 1800,
+    "amountType": "cap",
     "unit": "per home",
     "eligibility": {
       "ruleSetId": "solar_pv",
       "summary": "Home built and occupied before a set year, with no existing SEAI-funded solar PV."
     },
-    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
-    "lastVerified": "2026-11-29",
-    "status": "NEEDS_VERIFICATION",
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants/solar-electricity-grant",
+    "lastVerified": "2026-11-30",
+    "status": "VERIFIED",
     "effectiveFrom": null,
-    "validUntil": null
+    "validUntil": null,
+    "sourceQuote": "The maximum grant amount you can claim under the domestic solar PV scheme is €1,800."
   },
   {
     "id": "solar_thermal",
     "name": "Solar thermal (solar water heating)",
     "description": "Panels on the roof that heat your water directly, rather than generating electricity.",
     "kind": "grant",
-    "amountEur": null,
-    "amountType": null,
+    "amountEur": 1200,
+    "amountType": "fixed",
     "unit": "per home",
     "eligibility": {
       "ruleSetId": "solar_thermal",
       "summary": "Home built and occupied before a set year, with no existing solar water heating."
     },
-    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
-    "lastVerified": "2026-11-29",
-    "status": "NEEDS_VERIFICATION",
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants/solar-water-heating-grant",
+    "lastVerified": "2026-11-30",
+    "status": "VERIFIED",
     "effectiveFrom": null,
-    "validUntil": null
+    "validUntil": null,
+    "sourceQuote": "The value for solar thermal installation is €1,200 regardless of property type."
   },
   {
     "id": "windows_and_external_doors",
@@ -169,17 +201,26 @@
     "description": "Replacing single-glazed or old windows and doors. Do the attic and walls first, because they lose more heat.",
     "kind": "grant",
     "amountEur": null,
-    "amountType": null,
+    "amountType": "fixed",
     "unit": "per home",
     "eligibility": {
       "ruleSetId": "windows_and_external_doors",
       "summary": "Home built and occupied before a set year, upgrading to a minimum window U-value."
     },
-    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
-    "lastVerified": "2026-11-29",
-    "status": "NEEDS_VERIFICATION",
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants/windows-and-doors",
+    "lastVerified": "2026-11-30",
+    "status": "VERIFIED",
     "effectiveFrom": null,
-    "validUntil": null
+    "validUntil": null,
+    "amountByHomeType": {
+      "detached": 4000,
+      "semi_detached": 3000,
+      "mid_terrace": 1800,
+      "end_terrace": 3000,
+      "apartment": 1500,
+      "other": null
+    },
+    "sourceQuote": "The grant amount is €4,000 for a detached house, €3,000 for a semi-detached or end-of-terrace house, €1,800 for a mid-terrace house and €1,500 for an apartment. You can also get €800 for each external door, up to a maximum of 2 doors."
   },
   {
     "id": "ventilation",

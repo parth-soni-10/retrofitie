@@ -14,6 +14,18 @@ export const SITE = {
     "Answer a dozen questions about your home and see which SEAI grants you may qualify for, what the work could cost after grants, and the order to do it in.",
 } as const;
 
+/**
+ * The generated Open Graph image. Pages that override openGraph have to repeat
+ * it, because a page level openGraph object replaces the layout's instead of
+ * merging with it.
+ */
+export const OG_IMAGE = {
+  url: "/opengraph-image",
+  width: 1200,
+  height: 630,
+  alt: "RetrofitIE, an Irish home retrofit planner",
+} as const;
+
 /** Stable JSON-LD id for the site node emitted by the root layout. */
 export const WEBSITE_ID = `${SITE.url}/#website`;
 

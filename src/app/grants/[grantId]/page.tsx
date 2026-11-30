@@ -24,9 +24,16 @@ import {
   ruleIsPending,
   ruleSetFor,
   stackingFor,
+  verifiedAmountRows,
   verifiedCostRows,
 } from "@/lib/grants";
-import { absoluteUrl, DISCLAIMER, SITE, WEBSITE_ID } from "@/lib/site";
+import {
+  absoluteUrl,
+  DISCLAIMER,
+  OG_IMAGE,
+  SITE,
+  WEBSITE_ID,
+} from "@/lib/site";
 
 const frame = "mx-auto w-full max-w-[1240px] px-5 py-10 sm:px-8 sm:py-16";
 
@@ -103,6 +110,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description: entry.description,
       url: absoluteUrl(grantPath(entry.id)),
+      images: [OG_IMAGE],
     },
   };
 }
@@ -116,6 +124,7 @@ export default async function GrantPage({ params }: Props) {
   const pending = pendingRuleCount(ruleSet);
   const rulesVerified = ruleSet?.status === "VERIFIED" && pending === 0;
   const amount = grantAmountLabel(entry);
+  const amountRows = verifiedAmountRows(entry);
   const amountVerified = amount !== null;
   const step = planStepFor(entry.id);
   const { previous, next } = planNeighbours(entry.id);
@@ -267,6 +276,7 @@ export default async function GrantPage({ params }: Props) {
             <div className="mt-4">
               <VerifiedFigure
                 amountLabel={amount}
+                rows={amountRows}
                 unit={entry.amountType === "percentage" ? null : entry.unit}
                 sourceUrl={entry.sourceUrl}
                 lastVerified={entry.lastVerified}

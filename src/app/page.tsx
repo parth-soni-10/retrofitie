@@ -12,6 +12,7 @@ import {
   GRANT_KIND_LABELS,
   grantAmountLabel,
   grantPath,
+  hasVerifiedAmount,
 } from "@/lib/grants";
 import { SITE } from "@/lib/site";
 
@@ -99,9 +100,7 @@ function SectionRail({ index, title }: { index: string; title: string }) {
 
 export default function HomePage() {
   const { grants, meta } = config;
-  const confirmed = grants.filter(
-    (entry) => entry.status === "VERIFIED" && entry.amountEur !== null,
-  ).length;
+  const confirmed = grants.filter(hasVerifiedAmount).length;
 
   return (
     <div className={frame}>
@@ -284,8 +283,9 @@ export default function HomePage() {
 
           <p className="mt-5 max-w-xl text-[0.95rem] leading-relaxed text-muted">
             Grant amounts are set by SEAI and change without much notice. Each
-            figure here carries the date we last checked it. Right now that is
-            none of them, so every amount reads as pending.
+            figure here carries the date we last checked it. {confirmed} of{" "}
+            {grants.length} figures are checked against their source; the rest
+            read as pending.
           </p>
 
           <ul className="mt-10 border-t border-line">

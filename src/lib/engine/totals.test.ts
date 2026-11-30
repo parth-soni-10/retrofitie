@@ -41,6 +41,23 @@ describe("totalsFor", () => {
     });
   });
 
+  it("deducts the fixed amount for the selected home type", () => {
+    const plan = [step({ grantId: "a", cost: RANGE(1000, 2000) })];
+    const grants = [
+      makeGrant({
+        id: "a",
+        amountEur: null,
+        amountType: "fixed",
+        amountByHomeType: { detached: 300, apartment: 200 },
+      }),
+    ];
+
+    expect(totalsFor(plan, grants, [], "detached")).toEqual({
+      cost: { status: "complete", low: 1000, high: 2000 },
+      net: { status: "complete", low: 700, high: 1700, grants: 300 },
+    });
+  });
+
   it("names the step that keeps the cost incomplete, and blocks the net", () => {
     const plan = [
       step({ grantId: "a", name: "Attic", cost: RANGE(1000, 2000) }),

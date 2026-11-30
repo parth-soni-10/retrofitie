@@ -161,22 +161,30 @@
       {
         "id": "has_fossil_boiler",
         "type": "mainHeatingFuelIn",
-        "value": null,
+        "value": [
+          "oil",
+          "gas",
+          "solid_fuel",
+          "electric"
+        ],
         "explanation": "The fuel your current heating system uses is checked against this support's rules.",
         "note": "Only replacing an existing oil, gas or solid-fuel boiler qualifies. Set allowed current fuels."
       },
       {
         "id": "installs_heat_pump",
         "type": "requiresMeasure",
-        "value": null,
+        "value": [
+          "heat_pump"
+        ],
         "explanation": "This support has to be part of the same project as another eligible measure.",
         "note": "Tied to a heat pump installation. Set the required measure id."
       }
     ],
     "unknownAnswerBehaviour": "unclear",
-    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants/support-for-individual-grants",
-    "lastVerified": "2026-11-29",
-    "status": "NEEDS_VERIFICATION"
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants/heat-pump-systems",
+    "lastVerified": "2026-11-30",
+    "status": "VERIFIED",
+    "sourceQuote": "A €2,000 Boiler Scrappage grant where an oil or gas boiler, or an electric storage system, or solid fuel system is being removed."
   },
   {
     "ruleSetId": "heating_controls_upgrade",
@@ -209,14 +217,18 @@
       {
         "id": "built_before",
         "type": "yearBuiltBefore",
-        "value": null,
+        "value": 2025,
         "explanation": "The age of your home is checked against this support's build-year limit.",
         "note": "SEAI has changed this cut-off more than once. Set the year that applies now."
       },
       {
         "id": "property_use",
         "type": "propertyUseIn",
-        "value": null,
+        "value": [
+          "owner_occupier",
+          "landlord",
+          "second_home"
+        ],
         "explanation": "Who owns and lives in the home is checked against this support's rules.",
         "note": "Set which of owner_occupier / landlord / second_home are allowed."
       },
@@ -228,10 +240,11 @@
         "note": "Homes that already received a solar PV grant are normally excluded."
       }
     ],
-    "unknownAnswerBehaviour": "likely",
-    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
-    "lastVerified": "2026-11-29",
-    "status": "NEEDS_VERIFICATION"
+    "unknownAnswerBehaviour": "unclear",
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants/solar-electricity-grant",
+    "lastVerified": "2026-11-30",
+    "status": "VERIFIED",
+    "sourceQuote": "The house must have been built and occupied before 2025. The grant is not open to homes with previous funding for solar PV at this MPRN."
   },
   {
     "ruleSetId": "solar_thermal",
@@ -240,22 +253,27 @@
       {
         "id": "built_before",
         "type": "yearBuiltBefore",
-        "value": null,
+        "value": 2025,
         "explanation": "The age of your home is checked against this support's build-year limit.",
         "note": "Set the latest year of construction SEAI allows for this grant."
       },
       {
         "id": "property_use",
         "type": "propertyUseIn",
-        "value": null,
+        "value": [
+          "owner_occupier",
+          "landlord",
+          "second_home"
+        ],
         "explanation": "Who owns and lives in the home is checked against this support's rules.",
         "note": "Set which of owner_occupier / landlord / second_home are allowed."
       }
     ],
     "unknownAnswerBehaviour": "unclear",
-    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
-    "lastVerified": "2026-11-29",
-    "status": "NEEDS_VERIFICATION"
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants/solar-water-heating-grant",
+    "lastVerified": "2026-11-30",
+    "status": "VERIFIED",
+    "sourceQuote": "To qualify for the Solar Water Heating grant, the home must have been built and occupied before 2025."
   },
   {
     "ruleSetId": "windows_and_external_doors",

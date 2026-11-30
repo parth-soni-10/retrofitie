@@ -84,17 +84,19 @@ describe("saveEntry", () => {
 
     await saveEntry(
       "grant",
-      "attic_insulation",
+      "wall_insulation_internal_external",
       form,
       "Amount not published on this page.",
       dir,
     );
 
     const grants = await readConfig<Grant[]>("grants.json");
-    const attic = grants.find((entry) => entry.id === "attic_insulation");
+    const wall = grants.find(
+      (entry) => entry.id === "wall_insulation_internal_external",
+    );
 
-    expect(attic?.amountEur).toBeNull();
-    expect(attic?.status).toBe("NEEDS_VERIFICATION");
+    expect(wall?.amountEur).toBeNull();
+    expect(wall?.status).toBe("NEEDS_VERIFICATION");
   });
 
   it("coerces rule values by type and verifies a complete rule set", async () => {

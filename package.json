@@ -14,7 +14,8 @@
     "test:e2e": "playwright test",
     "check:config": "tsx scripts/check-config.ts",
     "check:config:strict": "tsx scripts/check-config.ts --strict",
-    "check:sources": "tsx scripts/check-sources.ts"
+    "check:sources": "tsx scripts/check-sources.ts",
+    "verify:worksheet": "tsx scripts/verify-worksheet.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.9",

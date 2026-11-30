@@ -68,6 +68,11 @@ export const metadata: Metadata = {
     description: SITE.description,
     url: SITE.url,
   },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE.title,
+    description: SITE.description,
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

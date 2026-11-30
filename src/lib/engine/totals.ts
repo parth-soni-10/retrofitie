@@ -1,4 +1,4 @@
-import type { GrantEntry, StackingEntry } from "@/lib/config";
+import type { GrantEntry, HomeType, StackingEntry } from "@/lib/config";
 import type { PlanStep, PlanTotals } from "./types";
 
 /**
@@ -8,10 +8,20 @@ import type { PlanStep, PlanTotals } from "./types";
  * cap needs a basis or a quantity the questionnaire never collects, so treating
  * the stored number as money off would be a guess dressed up as arithmetic.
  */
-function fixedAmount(grant: GrantEntry | undefined): number | null {
-  return grant?.status === "VERIFIED" && grant.amountType === "fixed"
-    ? grant.amountEur
-    : null;
+function fixedAmount(
+  grant: GrantEntry | undefined,
+  homeType: HomeType | null,
+): number | null {
+  if (grant?.status !== "VERIFIED" || grant.amountType !== "fixed") {
+    return null;
+  }
+
+  if (homeType) {
+    const amount = grant.amountByHomeType?.[homeType];
+    if (amount !== null && amount !== undefined) return amount;
+  }
+
+  return grant.amountEur;
 }
 
 /**
@@ -37,6 +47,7 @@ export function totalsFor(
   plan: readonly PlanStep[],
   grants: readonly GrantEntry[],
   stacking: readonly StackingEntry[] = [],
+  homeType: HomeType | null = null,
 ): PlanTotals {
   const byId = new Map(grants.map((grant) => [grant.id, grant]));
 
@@ -60,7 +71,7 @@ export function totalsFor(
     (step) => step.kind === "grant" && step.verdict === "eligible",
   );
   const missingGrants = eligibleGrantSteps
-    .filter((step) => fixedAmount(byId.get(step.grantId)) === null)
+    .filter((step) => fixedAmount(byId.get(step.grantId), homeType) === null)
     .map((step) => step.name);
 
   // A stacking rule only matters if at least two of its eligible grants are in
@@ -90,7 +101,7 @@ export function totalsFor(
   }
 
   let grantTotal = eligibleGrantSteps.reduce(
-    (sum, step) => sum + (fixedAmount(byId.get(step.grantId)) ?? 0),
+    (sum, step) => sum + (fixedAmount(byId.get(step.grantId), homeType) ?? 0),
     0,
   );
 
@@ -99,7 +110,10 @@ export function totalsFor(
 
     const groupTotal = rule.grantIds
       .filter((id) => included.has(id))
-      .reduce((sum, id) => sum + (fixedAmount(byId.get(id)) ?? 0), 0);
+      .reduce(
+        (sum, id) => sum + (fixedAmount(byId.get(id), homeType) ?? 0),
+        0,
+      );
 
     if (groupTotal > rule.capEur) grantTotal -= groupTotal - rule.capEur;
   }
