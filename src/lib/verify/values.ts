@@ -10,8 +10,8 @@ import type { EligibilityRule } from "@/lib/config";
 /** Rules decided entirely by the household's answer need no config value. */
 export const NO_VALUE_RULE_TYPES: ReadonlySet<EligibilityRule["type"]> = new Set([
   "always",
-  "noSolarPvInstalled",
   "receivesQualifyingWelfarePayment",
+  "fabricInsulationGood",
 ]);
 
 const NUMBER_RULE_TYPES: ReadonlySet<EligibilityRule["type"]> = new Set([
@@ -20,6 +20,7 @@ const NUMBER_RULE_TYPES: ReadonlySet<EligibilityRule["type"]> = new Set([
   "minFloorAreaM2",
   "maxFloorAreaM2",
   "heatLossIndicatorAtMost",
+  "berImprovementAtLeast",
 ]);
 
 const LIST_RULE_TYPES: ReadonlySet<EligibilityRule["type"]> = new Set([
@@ -45,15 +46,6 @@ export function parseAmount(raw: string): number | null {
   }
 
   return Number(plain);
-}
-
-/** A percentage, which is an amount that cannot exceed 100. */
-export function parsePercent(raw: string): number | null {
-  const value = parseAmount(raw);
-  if (value !== null && value > 100) {
-    throw new Error(`"${raw.trim()}" is above 100%`);
-  }
-  return value;
 }
 
 export function assertRange(

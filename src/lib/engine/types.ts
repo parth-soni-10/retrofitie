@@ -1,5 +1,4 @@
 import type {
-  BerImpactEntry,
   CostEntry,
   EligibilityEntry,
   GrantEntry,
@@ -17,9 +16,15 @@ export type RuleOutcome = "pass" | "fail" | "unknown";
  *
  * unverified  the threshold in /config is still null, so a number would be a guess
  * unsure      the household said "not sure", or the answer is missing
+ * after_works the answer does not meet the condition now, but planned
+ *             insulation may change the post-works result
  * unsupported the engine has no implementation for this rule type yet
  */
-export type UnknownReason = "unverified" | "unsure" | "unsupported";
+export type UnknownReason =
+  | "unverified"
+  | "unsure"
+  | "after_works"
+  | "unsupported";
 
 export type RuleResult = {
   outcome: RuleOutcome;
@@ -33,23 +38,19 @@ export type GrantResult = {
 };
 
 /**
- * A step's cost, in the only two states that exist: a checked range, or none
- * yet. A half-filled range is not a state the page has to handle.
+ * A step's cost: a checked figure, no entry at all, or an entry whose figure
+ * has not been checked. A median is one checked figure, not a zero-width
+ * range; a half-filled range is not a state the page has to handle.
  */
 export type PlanCost =
-  | { status: "pending" }
-  | { status: "range"; low: number; high: number; checked: string };
-
-/** A checked BER range, an entry still being verified, or no BER entry at all. */
-export type PlanBer =
   | { status: "none" }
   | { status: "pending" }
   | {
-      status: "estimate";
-      bandLow: number;
-      bandHigh: number;
-      savingLow: number;
-      savingHigh: number;
+      status: "checked";
+      low: number;
+      high: number;
+      checked: string;
+      median: boolean;
     };
 
 export type PlanStep = {
@@ -61,19 +62,34 @@ export type PlanStep = {
   /** False for top-ups: money off a job already in the plan, not its own cost. */
   standalone: boolean;
   cost: PlanCost;
-  ber: PlanBer;
 };
 
-/** A sum that either has every figure it needs, or names what is missing. */
+/**
+ * A sum that either has every figure it needs, or names what is missing.
+ *
+ * "median" means every cost is a published median. "range" is any other
+ * combination, including a plan that mixes medians with checked ranges.
+ */
+export type CostBasis = "range" | "median";
+
 export type CostTotal =
-  | { status: "complete"; low: number; high: number }
+  | { status: "complete"; low: number; high: number; basis: CostBasis }
   | { status: "incomplete"; missing: string[] };
 
 export type NetTotal =
-  | { status: "complete"; low: number; high: number; grants: number }
+  | {
+      status: "complete";
+      low: number;
+      high: number;
+      grants: number;
+      basis: CostBasis;
+    }
   | {
       status: "incomplete";
-      /** Missing costs are not repeated here; CostTotal already names them. */
+      /**
+       * Eligible grants with no fixed amount. This includes caps and ranges,
+       * not just amounts that are still unchecked.
+       */
       missingGrants: string[];
       missingStacking: string[];
     };
@@ -88,7 +104,6 @@ export type EngineData = {
   grants: readonly GrantEntry[];
   eligibility: readonly EligibilityEntry[];
   costs: readonly CostEntry[];
-  berImpact: readonly BerImpactEntry[];
   stacking: readonly StackingEntry[];
   plan: PlanConfig;
 };

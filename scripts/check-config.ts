@@ -16,7 +16,6 @@ import { UNVERIFIED_AMOUNT_COPY } from "../src/lib/config/copy";
 import { NOT_SURE } from "../src/lib/questionnaire/schema";
 import { questions } from "../src/lib/questionnaire/questions";
 import {
-  berImpactFile,
   costsFile,
   eligibilityFile,
   grantsFile,
@@ -94,10 +93,14 @@ function checkDate(file: string, label: string, isoDate: string) {
 type ProvenanceEntry = {
   id?: string;
   ruleSetId?: string;
+  kind?: "grant" | "scheme" | "finance" | "cost_only";
   lastVerified: string;
   status: "NEEDS_VERIFICATION" | "VERIFIED";
   amountEur?: number | null;
   amountByHomeType?: Record<string, number | null> | null;
+  amountRangeByHomeType?: Record<string, [number | null, number | null]> | null;
+  costRangeEur?: Record<string, [number | null, number | null]>;
+  medianByHomeType?: Record<string, number | null> | null;
   sourceUrl?: string | null;
   sourceQuote?: string | null;
 };
@@ -110,20 +113,47 @@ type ProvenanceEntry = {
 function amountRecorded(entry: ProvenanceEntry): boolean {
   if (entry.amountEur !== undefined && entry.amountEur !== null) return true;
 
+  if (
+    Object.values(entry.amountRangeByHomeType ?? {}).some(
+      ([low, high]) => low !== null && high !== null,
+    )
+  ) {
+    return true;
+  }
+
   return Object.values(entry.amountByHomeType ?? {}).some(
     (amount) => amount !== null && amount !== undefined,
   );
 }
 
-function checkProvenance(file: string, entry: ProvenanceEntry) {
+/** A cost entry has a usable figure when a range is complete or a median exists. */
+function costFigureRecorded(entry: ProvenanceEntry): boolean {
+  if (
+    Object.values(entry.medianByHomeType ?? {}).some(
+      (amount) => amount !== null && amount !== undefined,
+    )
+  ) {
+    return true;
+  }
+
+  return Object.values(entry.costRangeEur ?? {}).some(
+    ([low, high]) => low !== null && high !== null,
+  );
+}
+
+function checkProvenance(
+  file: string,
+  entry: ProvenanceEntry,
+  options: { requiresAmount?: boolean; hasAmount?: boolean } = {},
+) {
   const label = entry.id ?? entry.ruleSetId ?? "(unnamed entry)";
   checkDate(file, label, entry.lastVerified);
 
   if (entry.status !== "VERIFIED") return;
 
-  const hasAmountField =
-    entry.amountEur !== undefined || entry.amountByHomeType !== undefined;
-  if (hasAmountField && !amountRecorded(entry)) {
+  const requiresAmount = options.requiresAmount ?? false;
+  const hasAmount = options.hasAmount ?? amountRecorded(entry);
+  if (requiresAmount && !hasAmount) {
     fail(file, `${label}: VERIFIED with no checked amount`);
   }
   if (!entry.sourceUrl) {
@@ -144,7 +174,6 @@ function checkDuplicates(file: string, ids: string[]) {
 
 const grants = load("grants.json", grantsFile);
 const costs = load("costs.json", costsFile);
-const berImpact = load("ber-impact.json", berImpactFile);
 const eligibility = load("eligibility.json", eligibilityFile);
 const meta = load("meta.json", metaEntry);
 const plan = load("plan.json", planFile);
@@ -152,20 +181,39 @@ const stacking = load("stacking.json", stackingFile);
 
 if (grants) {
   checkDuplicates("grants.json", grants.map((entry) => entry.id));
-  for (const entry of grants) checkProvenance("grants.json", entry);
+  for (const entry of grants) {
+    checkProvenance("grants.json", entry, {
+      requiresAmount: entry.kind === "grant" || entry.kind === "finance",
+      hasAmount: amountRecorded(entry),
+    });
+
+    if (entry.amountByHomeType && entry.amountRangeByHomeType) {
+      fail(
+        "grants.json",
+        `${entry.id}: has both a single amount and a route range; choose one`,
+      );
+    }
+
+    for (const [homeType, [low, high]] of Object.entries(
+      entry.amountRangeByHomeType ?? {},
+    )) {
+      if (low !== null && high !== null && low > high) {
+        fail(
+          "grants.json",
+          `${entry.id}/${homeType}: range low ${low} is above high ${high}`,
+        );
+      }
+    }
+  }
 
   const costIds = new Set((costs ?? []).map((entry) => entry.id));
-  const berIds = new Set((berImpact ?? []).map((entry) => entry.id));
   const ruleSetIds = new Set((eligibility ?? []).map((entry) => entry.ruleSetId));
 
   for (const entry of grants) {
     const isOwnStep = entry.kind === "grant" && entry.standalone;
 
     if (isOwnStep && !costIds.has(entry.id)) {
-      warn("costs.json", `No cost range for grant "${entry.id}"`);
-    }
-    if (isOwnStep && !berIds.has(entry.id)) {
-      warn("ber-impact.json", `No BER impact entry for "${entry.id}"`);
+      warn("costs.json", `No published cost figure for grant "${entry.id}"`);
     }
     if (!ruleSetIds.has(entry.eligibility.ruleSetId)) {
       fail(
@@ -178,12 +226,12 @@ if (grants) {
 
 if (costs) {
   checkDuplicates("costs.json", costs.map((entry) => entry.id));
-  for (const entry of costs) checkProvenance("costs.json", entry);
-}
-
-if (berImpact) {
-  checkDuplicates("ber-impact.json", berImpact.map((entry) => entry.id));
-  for (const entry of berImpact) checkProvenance("ber-impact.json", entry);
+  for (const entry of costs) {
+    checkProvenance("costs.json", entry, {
+      requiresAmount: true,
+      hasAmount: costFigureRecorded(entry),
+    });
+  }
 }
 
 if (eligibility) {
@@ -232,8 +280,14 @@ if (stacking) {
     if (entry.status !== "VERIFIED") continue;
     if (entry.rule === null) {
       fail("stacking.json", `${entry.id}: VERIFIED with no stacking rule`);
-    } else if (entry.rule === "combined_cap" && entry.capEur === null) {
-      fail("stacking.json", `${entry.id}: combined_cap with no capEur`);
+    } else if (
+      entry.rule === "combined_cap" &&
+      entry.capEur === null &&
+      !Object.values(entry.capByHomeType ?? {}).some(
+        (amount) => amount !== null && amount !== undefined,
+      )
+    ) {
+      fail("stacking.json", `${entry.id}: combined_cap with no cap`);
     } else if (entry.rule === "stackable" && entry.capEur !== null) {
       fail("stacking.json", `${entry.id}: stackable with a cap`);
     }
@@ -396,7 +450,6 @@ if (meta) {
 const unverified = [
   ...(grants ?? []),
   ...(costs ?? []),
-  ...(berImpact ?? []),
   ...(eligibility ?? []),
   ...(stacking ?? []),
 ].filter((entry) => entry.status === "NEEDS_VERIFICATION").length;
@@ -411,14 +464,17 @@ if (unverified > 0) {
   }
 }
 
-const nullAmounts = (grants ?? []).filter(
+const amountGrants = (grants ?? []).filter(
+  (entry) => entry.kind === "grant" || entry.kind === "finance",
+);
+const nullAmounts = amountGrants.filter(
   (entry) => !amountRecorded(entry),
 ).length;
 
 if (nullAmounts > 0) {
   warn(
     "grants.json",
-    `${nullAmounts} of ${(grants ?? []).length} grant amounts have no checked figure, so the UI will say "${UNVERIFIED_AMOUNT_COPY}"`,
+    `${nullAmounts} of ${amountGrants.length} grant or loan amounts have no checked figure, so the UI will say "${UNVERIFIED_AMOUNT_COPY}"`,
   );
 }
 
@@ -448,7 +504,7 @@ if (errors.length > 0) {
 } else {
   console.log(
     `OK — ${grants?.length ?? 0} grants, ${costs?.length ?? 0} cost entries, ` +
-      `${berImpact?.length ?? 0} BER impact entries, ${eligibility?.length ?? 0} rule sets, ` +
+      `${eligibility?.length ?? 0} rule sets, ` +
       `${stacking?.length ?? 0} stacking rules.`,
   );
   console.log(

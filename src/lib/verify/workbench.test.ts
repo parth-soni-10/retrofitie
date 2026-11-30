@@ -84,16 +84,14 @@ describe("saveEntry", () => {
 
     await saveEntry(
       "grant",
-      "wall_insulation_internal_external",
+      "boiler_scrappage",
       form,
       "Amount not published on this page.",
       dir,
     );
 
     const grants = await readConfig<Grant[]>("grants.json");
-    const wall = grants.find(
-      (entry) => entry.id === "wall_insulation_internal_external",
-    );
+    const wall = grants.find((entry) => entry.id === "boiler_scrappage");
 
     expect(wall?.amountEur).toBeNull();
     expect(wall?.status).toBe("NEEDS_VERIFICATION");

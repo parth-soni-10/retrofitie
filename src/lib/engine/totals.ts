@@ -1,12 +1,11 @@
 import type { GrantEntry, HomeType, StackingEntry } from "@/lib/config";
-import type { PlanStep, PlanTotals } from "./types";
+import type { CostBasis, PlanStep, PlanTotals } from "./types";
 
 /**
  * A grant amount we can take off the total.
  *
- * Only a verified fixed euro amount works. A percentage, a per-unit rate or a
- * cap needs a basis or a quantity the questionnaire never collects, so treating
- * the stored number as money off would be a guess dressed up as arithmetic.
+ * Only a verified fixed euro amount works. A cap is a ceiling, not a fixed
+ * payment, so treating it as money off would overstate the grant.
  */
 function fixedAmount(
   grant: GrantEntry | undefined,
@@ -24,15 +23,31 @@ function fixedAmount(
   return grant.amountEur;
 }
 
+/** The ceiling for this home type, or the single ceiling when none is set. */
+function stackingCap(
+  rule: StackingEntry,
+  homeType: HomeType | null,
+): number | null {
+  if (homeType) {
+    const amount = rule.capByHomeType?.[homeType];
+    if (amount !== null && amount !== undefined) return amount;
+  }
+
+  return rule.capEur;
+}
+
 /**
  * A stacking rule is unresolved until its relationship is verified. A combined
- * cap also needs the real ceiling.
+ * cap also needs the real ceiling for the home type in the plan.
  */
-function stackingIsPending(rule: StackingEntry): boolean {
+function stackingIsPending(
+  rule: StackingEntry,
+  homeType: HomeType | null,
+): boolean {
   return (
     rule.status !== "VERIFIED" ||
     rule.rule === null ||
-    (rule.rule === "combined_cap" && rule.capEur === null)
+    (rule.rule === "combined_cap" && stackingCap(rule, homeType) === null)
   );
 }
 
@@ -40,8 +55,8 @@ function stackingIsPending(rule: StackingEntry): boolean {
  * The bottom line for the plan as a whole.
  *
  * Every included figure has to be real before a sum appears: a pending cost or
- * an unverified amount makes the total incomplete and names the step, rather
- * than dropping it and quietly showing a smaller number.
+ * a grant amount that is not fixed makes the total incomplete and names the
+ * step, rather than dropping it and quietly showing a smaller number.
  */
 export function totalsFor(
   plan: readonly PlanStep[],
@@ -54,16 +69,24 @@ export function totalsFor(
   // A top-up is money off a job that is already counted, not another job.
   const costSteps = plan.filter((step) => step.standalone);
   const missingCosts = costSteps
-    .filter((step) => step.cost.status !== "range")
+    .filter((step) => step.cost.status !== "checked")
     .map((step) => step.name);
 
   let low = 0;
   let high = 0;
   for (const step of costSteps) {
-    if (step.cost.status !== "range") continue;
+    if (step.cost.status !== "checked") continue;
     low += step.cost.low;
     high += step.cost.high;
   }
+
+  const basis: CostBasis =
+    costSteps.length > 0 &&
+    costSteps.every(
+      (step) => step.cost.status === "checked" && step.cost.median,
+    )
+      ? "median"
+      : "range";
 
   // Only grants marked Meets the rules are money off the bill. Unclear or
   // likely grants stay in the plan but do not count until they are resolved.
@@ -81,13 +104,13 @@ export function totalsFor(
     (rule) => rule.grantIds.filter((id) => included.has(id)).length >= 2,
   );
   const missingStacking = relevantStacking
-    .filter(stackingIsPending)
+    .filter((rule) => stackingIsPending(rule, homeType))
     .map((rule) => rule.label);
 
   const cost =
     missingCosts.length > 0
       ? { status: "incomplete" as const, missing: missingCosts }
-      : { status: "complete" as const, low, high };
+      : { status: "complete" as const, low, high, basis };
 
   if (
     cost.status === "incomplete" ||
@@ -106,7 +129,9 @@ export function totalsFor(
   );
 
   for (const rule of relevantStacking) {
-    if (rule.rule !== "combined_cap" || rule.capEur === null) continue;
+    if (rule.rule !== "combined_cap") continue;
+    const cap = stackingCap(rule, homeType);
+    if (cap === null) continue;
 
     const groupTotal = rule.grantIds
       .filter((id) => included.has(id))
@@ -115,7 +140,7 @@ export function totalsFor(
         0,
       );
 
-    if (groupTotal > rule.capEur) grantTotal -= groupTotal - rule.capEur;
+    if (groupTotal > cap) grantTotal -= groupTotal - cap;
   }
 
   return {
@@ -125,6 +150,7 @@ export function totalsFor(
       low: low - grantTotal,
       high: high - grantTotal,
       grants: grantTotal,
+      basis,
     },
   };
 }

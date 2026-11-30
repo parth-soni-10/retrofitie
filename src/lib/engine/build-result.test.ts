@@ -31,7 +31,6 @@ const SHIPPED = {
   grants: config.grants,
   eligibility: config.eligibility,
   costs: config.costs,
-  berImpact: config.berImpact,
   stacking: config.stacking,
   plan: config.plan,
 };
@@ -51,11 +50,37 @@ describe("buildResult", () => {
     expect(buildResult(answers(), DATA).summary.amountsConfirmed).toBe(2);
   });
 
-  it("leaves both totals incomplete while the shipped figures are null", () => {
+  it("uses checked medians while an unresolved grant blocks the net", () => {
     const result = buildResult(answers(), SHIPPED);
 
-    expect(result.totals.cost.status).toBe("incomplete");
+    expect(result.totals.cost.status).toBe("complete");
+    if (result.totals.cost.status === "complete") {
+      expect(result.totals.cost.basis).toBe("median");
+    }
     expect(result.totals.net.status).toBe("incomplete");
+  });
+
+  it("counts a published route range as a confirmed amount", () => {
+    const ranged = makeData({
+      grants: [
+        makeGrant({
+          id: "a",
+          amountEur: null,
+          amountType: "cap",
+          amountRangeByHomeType: {
+            detached: [4500, 8000],
+            semi_detached: [null, null],
+            mid_terrace: [null, null],
+            end_terrace: [null, null],
+            apartment: [null, null],
+            other: [null, null],
+          },
+        }),
+      ],
+      eligibility: [makeRuleSet("a", [makeRule("always", null)])],
+    });
+
+    expect(buildResult(answers(), ranged).summary.amountsConfirmed).toBe(1);
   });
 
   it("counts nothing when the amounts are still null", () => {
@@ -103,7 +128,7 @@ describe("buildResult", () => {
     expect(wallSteps.map((step) => step.grantId)).toEqual([
       "wall_insulation_internal_external",
     ]);
-    expect(wallSteps.every((step) => step.verdict === "unclear")).toBe(true);
+    expect(wallSteps.every((step) => step.verdict === "eligible")).toBe(true);
   });
 
   it.each([
@@ -161,17 +186,39 @@ describe("buildResult", () => {
     );
   });
 
-  it("only marks a BER impact as pending when the measure has an entry", () => {
+  it("makes windows eligible when both attic and walls are rated Good or Very Good", () => {
     const result = buildResult(
-      answers({ intendedWorks: ["heat_pump"], heatingFuel: "oil" }),
+      answers({
+        intendedWorks: ["windows"],
+        fabricRating: "both_good",
+        previousGrants: ["none"],
+        heatLossIndicator: "not_assessed",
+      }),
       SHIPPED,
     );
-    const ber = (grantId: string) =>
-      result.plan.find((step) => step.grantId === grantId)?.ber;
 
-    expect(ber("ber_assessment")).toEqual({ status: "none" });
-    expect(ber("boiler_scrappage")).toEqual({ status: "none" });
-    expect(ber("heat_pump_system")).toEqual({ status: "pending" });
+    expect(
+      result.grants.find(
+        (grant) => grant.grantId === "windows_and_external_doors",
+      )?.verdict,
+    ).toBe("eligible");
+  });
+
+  it("does not make windows likely when the fabric rating is missing", () => {
+    const oldAnswers = answers({
+      intendedWorks: ["windows"],
+      previousGrants: ["none"],
+      heatLossIndicator: "not_assessed",
+    });
+    delete oldAnswers.fabricRating;
+
+    const result = buildResult(oldAnswers, SHIPPED);
+
+    expect(
+      result.grants.find(
+        (grant) => grant.grantId === "windows_and_external_doors",
+      )?.verdict,
+    ).toBe("unclear");
   });
 
   it("returns an empty plan for empty answers without throwing", () => {

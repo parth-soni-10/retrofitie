@@ -23,14 +23,22 @@ const BUILD_YEAR_BAND: Record<string, [number, number]> = {
 
 const BER_BANDS = ["a", "b", "c", "d", "e", "f", "g"] as const;
 
+/** Each value already includes the condition that makes the payment qualify. */
+const QUALIFYING_WELFARE_PAYMENTS: ReadonlySet<string> = new Set([
+  "fuel_or_family_payment",
+  "jobseekers_6m_child_under_7",
+  "disability_6m_child_under_7",
+  "carers_living_with_cared_person",
+]);
+
 /**
  * Rules whose condition comes entirely from the answer. There is no threshold
  * in config for them to be missing, so a null value is not a gap.
  */
 const ANSWER_ONLY: ReadonlySet<EligibilityRule["type"]> = new Set([
-  "noSolarPvInstalled",
   "receivesQualifyingWelfarePayment",
   "previousGrantNotReceivedSince",
+  "fabricInsulationGood",
 ]);
 
 function result(outcome: RuleOutcome, reason?: UnknownReason): RuleResult {
@@ -111,6 +119,17 @@ function compareBer(
   return currentIndex >= targetIndex ? result("pass") : result("fail");
 }
 
+function knownPreviousGrants(answers: DraftAnswers): string[] | null {
+  const previous = answers.previousGrants;
+  if (!previous || previous.length === 0 || previous.includes(NOT_SURE)) {
+    return null;
+  }
+  // The UI keeps "none" exclusive. A hand-edited link can still contain both,
+  // and that answer cannot support either a pass or a fail.
+  if (previous.includes("none") && previous.length > 1) return null;
+  return previous;
+}
+
 function compareMeasures(
   rule: EligibilityRule,
   answers: DraftAnswers,
@@ -160,19 +179,12 @@ export function evaluateRule(
       return answerIn(rule, answers.windowType);
     case "mainHeatingFuelIn":
       return answerIn(rule, answers.heatingFuel);
-    case "noSolarPvInstalled": {
-      if (answers.hasSolarPv === "no") return result("pass");
-      if (answers.hasSolarPv === "yes") return result("fail");
-      return result("unknown", "unsure");
-    }
     case "previousGrantNotReceivedSince": {
       // "None" rules the look-back window out entirely. A past grant does not,
       // because the questionnaire asks whether, not when.
-      const previous = answers.previousGrants;
-      if (previous?.includes("none")) return result("pass");
-      if (!previous || previous.length === 0 || previous.includes(NOT_SURE)) {
-        return result("unknown", "unsure");
-      }
+      const previous = knownPreviousGrants(answers);
+      if (!previous) return result("unknown", "unsure");
+      if (previous.includes("none")) return result("pass");
       if (rule.value === null) return result("unknown", "unverified");
       return result("unknown", "unsure");
     }
@@ -180,10 +192,8 @@ export function evaluateRule(
       const excluded = asList(rule.value);
       if (!excluded) return result("unknown", "unverified");
 
-      const previous = answers.previousGrants;
-      if (!previous || previous.length === 0 || previous.includes(NOT_SURE)) {
-        return result("unknown", "unsure");
-      }
+      const previous = knownPreviousGrants(answers);
+      if (!previous) return result("unknown", "unsure");
       if (previous.includes("none")) return result("pass");
 
       return result(
@@ -194,10 +204,8 @@ export function evaluateRule(
       const required = asList(rule.value);
       if (!required) return result("unknown", "unverified");
 
-      const previous = answers.previousGrants;
-      if (!previous || previous.length === 0 || previous.includes(NOT_SURE)) {
-        return result("unknown", "unsure");
-      }
+      const previous = knownPreviousGrants(answers);
+      if (!previous) return result("unknown", "unsure");
 
       return result(
         previous.some((grant) => required.includes(grant)) ? "pass" : "fail",
@@ -215,6 +223,36 @@ export function evaluateRule(
       return result(
         works.some((work) => blocked.includes(work)) ? "fail" : "pass",
       );
+    }
+    case "fabricInsulationGood": {
+      const rating = answers.fabricRating;
+      const previous = knownPreviousGrants(answers);
+      const hli = answers.heatLossIndicator;
+
+      const previousWall = previous?.some((grant) =>
+        ["cavity_wall", "internal_wall", "external_wall"].includes(grant),
+      );
+
+      // The three official routes. A prior grant only counts when it covers
+      // both the attic and a wall, not one of them on its own.
+      if (previous?.includes("attic") && previousWall) return result("pass");
+      if (rating === "both_good") return result("pass");
+      if (hli === "2_3_or_lower") return result("pass");
+
+      // Insulation in the same project can still change the post-works heat
+      // loss result, so this condition is not ruled out from the survey.
+      return result(
+        "unknown",
+        rating === "needs_improvement" ? "after_works" : "unsure",
+      );
+    }
+    case "berImprovementAtLeast": {
+      const limit = Number(rule.value);
+      if (!Number.isFinite(limit)) return result("unknown", "unverified");
+
+      if (answers.berImprovement === "yes") return result("pass");
+      if (answers.berImprovement === "no") return result("fail");
+      return result("unknown", "unsure");
     }
     case "heatLossIndicatorAtMost": {
       const limit = Number(rule.value);
@@ -238,9 +276,11 @@ export function evaluateRule(
       return result("unknown", "unsure");
     }
     case "receivesQualifyingWelfarePayment": {
-      if (answers.welfarePayment === "yes") return result("pass");
-      if (answers.welfarePayment === "no") return result("fail");
-      return result("unknown", "unsure");
+      const payment = answers.welfarePayment;
+      if (!payment || payment === NOT_SURE) return result("unknown", "unsure");
+      return result(
+        QUALIFYING_WELFARE_PAYMENTS.has(payment) ? "pass" : "fail",
+      );
     }
     case "requiresMeasure":
     case "requiresAnyMeasure":

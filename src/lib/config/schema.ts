@@ -21,7 +21,8 @@ const httpUrl = z
 export const configStatus = z.enum(["NEEDS_VERIFICATION", "VERIFIED"]);
 export type ConfigStatus = z.infer<typeof configStatus>;
 
-export const amountType = z.enum(["fixed", "per_unit", "percentage", "cap"]);
+/** A grant is either a fixed sum or a ceiling; nothing else is deducted. */
+export const amountType = z.enum(["fixed", "cap"]);
 export type AmountType = z.infer<typeof amountType>;
 
 export const homeType = z.enum([
@@ -48,6 +49,14 @@ const provenance = {
   effectiveFrom: isoDate.nullable().default(null),
   validUntil: isoDate.nullable().default(null),
 };
+
+/** A source-backed note about applying, separate from any eligibility rule. */
+const sourcedNote = z.object({
+  text: z.string().min(1),
+  sourceUrl: httpUrl,
+  sourceQuote: z.string().min(1),
+  lastVerified: isoDate,
+});
 
 /** Amounts the source publishes separately for each home type. */
 const homeTypeAmounts = z
@@ -76,6 +85,12 @@ export const grantEntry = z.object({
   amountType: amountType.nullable(),
   /** Set when the source gives a different figure for each home type. */
   amountByHomeType: homeTypeAmounts.nullable().optional(),
+  /**
+   * Set when the source publishes different caps for two routes that the
+   * survey cannot tell apart, such as internal and external wall insulation.
+   * The pair is [lower route, higher route], not a quote range.
+   */
+  amountRangeByHomeType: z.record(homeType, eurRange).nullable().optional(),
   unit: z.string().nullable(),
   /**
    * False for top-up measures: money off a job you are already doing, rather
@@ -86,6 +101,8 @@ export const grantEntry = z.object({
     ruleSetId: z.string().min(1),
     summary: z.string().min(1),
   }),
+  /** Application timing, displayed separately from the eligibility verdict. */
+  applicationNote: sourcedNote.nullable().optional(),
   ...provenance,
 });
 export type GrantEntry = z.infer<typeof grantEntry>;
@@ -94,27 +111,14 @@ export const costEntry = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
   description: z.string().min(1),
-  amountEur: z.number().nonnegative().nullable(),
-  amountType: amountType.nullable(),
   unit: z.string().nullable(),
-  /** Typical installed cost before any grant, per home type. */
+  /** Checked installed cost endpoints before any grant, per home type. */
   costRangeEur: z.record(homeType, eurRange),
+  /** One published median per home type, preferred over a stored range. */
+  medianByHomeType: homeTypeAmounts.nullable().optional(),
   ...provenance,
 });
 export type CostEntry = z.infer<typeof costEntry>;
-
-export const berImpactEntry = z.object({
-  id: z.string().min(1),
-  name: z.string().min(1),
-  description: z.string().min(1),
-  /** How many BER bands this measure typically moves, as [low, high]. */
-  bandSteps: z.tuple([z.number().nullable(), z.number().nullable()]),
-  /** Rough share of the annual bill saved, as [low, high] percentages. */
-  annualSavingPercent: z.tuple([z.number().nullable(), z.number().nullable()]),
-  method: z.string().min(1),
-  ...provenance,
-});
-export type BerImpactEntry = z.infer<typeof berImpactEntry>;
 
 export const ruleType = z.enum([
   "always",
@@ -129,7 +133,6 @@ export const ruleType = z.enum([
   "atticInsulationIn",
   "windowTypeIn",
   "mainHeatingFuelIn",
-  "noSolarPvInstalled",
   "previousGrantNotReceivedSince",
   "previousGrantIn",
   "previousGrantNotReceived",
@@ -138,6 +141,8 @@ export const ruleType = z.enum([
   "requiresAnyMeasure",
   "doesNotIncludeMeasure",
   "heatLossIndicatorAtMost",
+  "fabricInsulationGood",
+  "berImprovementAtLeast",
 ]);
 export type RuleType = z.infer<typeof ruleType>;
 
@@ -158,8 +163,8 @@ export type EligibilityRule = z.infer<typeof eligibilityRule>;
  * They never need a value, so they must not be reported as pending.
  */
 const ANSWER_ONLY_RULE_TYPES = new Set<RuleType>([
-  "noSolarPvInstalled",
   "receivesQualifyingWelfarePayment",
+  "fabricInsulationGood",
 ]);
 
 /** True when this rule still needs a value before it can be evaluated. */
@@ -281,6 +286,8 @@ export const stackingEntry = z.object({
   grantIds: z.array(z.string().min(1)).min(2),
   rule: stackingRule.nullable(),
   capEur: z.number().nonnegative().nullable(),
+  /** A ceiling the source sets differently for houses and apartments. */
+  capByHomeType: homeTypeAmounts.nullable().optional(),
   ...provenance,
 });
 export type StackingEntry = z.infer<typeof stackingEntry>;
@@ -306,5 +313,4 @@ export type PlanConfig = z.infer<typeof planFile>;
 
 export const grantsFile = z.array(grantEntry);
 export const costsFile = z.array(costEntry);
-export const berImpactFile = z.array(berImpactEntry);
 export const eligibilityFile = z.array(eligibilityEntry);

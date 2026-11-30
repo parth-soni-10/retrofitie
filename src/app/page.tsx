@@ -12,6 +12,7 @@ import {
   GRANT_KIND_LABELS,
   grantAmountLabel,
   grantPath,
+  grantPendingShortLabel,
   hasVerifiedAmount,
 } from "@/lib/grants";
 import { SITE } from "@/lib/site";
@@ -31,16 +32,16 @@ const outputs = [
     body: "Matched against the age of the house, its walls, attic, heating and any grants already claimed. We report likely, unclear or not eligible. Never approved.",
   },
   {
-    title: "Cost after the grant",
-    body: "A range for the work, and what is left to pay once the grant comes off. A grant amount on its own tells you nothing useful.",
+    title: "Typical cost after the grant",
+    body: "A published median or a checked range for the work, and what is left to pay once the grant comes off. A grant amount on its own tells you nothing useful.",
   },
   {
     title: "The order to do it in",
     body: "Fabric first, heat pump last, with a reason attached to every step. The sequence is the part most people get wrong.",
   },
   {
-    title: "A BER and bill estimate",
-    body: "Where the house might land, as a range, and roughly what that could take off the annual bill. Labelled as an estimate every time.",
+    title: "The evidence behind it",
+    body: "Every checked figure carries its source and the date we read it. We do not invent a BER band or a bill saving for an individual measure.",
   },
 ] as const;
 
@@ -100,6 +101,7 @@ function SectionRail({ index, title }: { index: string; title: string }) {
 
 export default function HomePage() {
   const { grants, meta } = config;
+  const verified = grants.filter((entry) => entry.status === "VERIFIED").length;
   const confirmed = grants.filter(hasVerifiedAmount).length;
   const rulesConfirmed = config.eligibility.filter(
     (entry) => entry.status === "VERIFIED",
@@ -130,7 +132,7 @@ export default function HomePage() {
 
           <p className="mt-6 max-w-xl text-[1.02rem] leading-relaxed text-muted">
             {SITE.name} turns twelve answers about your home into the supports
-            you may qualify for, a cost range for each job, and a plan ordered by
+            you may qualify for, a typical cost for each job, and a plan ordered by
             building physics rather than by grant size.
           </p>
 
@@ -166,8 +168,8 @@ export default function HomePage() {
             </div>
             <dl className="divide-y divide-line">
               {[
-                ["Supports tracked", String(grants.length)],
-                ["Amounts confirmed", `${confirmed} / ${grants.length}`],
+                ["Supports verified", `${verified} / ${grants.length}`],
+                ["Single amounts published", `${confirmed} / ${grants.length}`],
                 [
                   "Rule sets confirmed",
                   `${rulesConfirmed} / ${config.eligibility.length}`,
@@ -187,9 +189,9 @@ export default function HomePage() {
             </dl>
             <div className="border-t border-line px-5 py-4">
               <p className="text-xs leading-relaxed text-muted">
-                Nothing is published as a number until it has been checked
-                against SEAI. Until then the app says so and leaves it out of
-                your total.
+                A single amount is published only when the source gives one. A
+                cost or a route has no single grant figure, and neither is
+                guessed or added to your total.
               </p>
             </div>
           </div>
@@ -290,8 +292,8 @@ export default function HomePage() {
           <p className="mt-5 max-w-xl text-[0.95rem] leading-relaxed text-muted">
             Grant amounts are set by SEAI and change without much notice. Each
             figure here carries the date we last checked it. {confirmed} of{" "}
-            {grants.length} figures are checked against their source; the rest
-            read as pending.
+            {grants.length} supports publish a single amount; the rest are a cost
+            or a route with no single grant figure.
           </p>
 
           <ul className="mt-10 border-t border-line">
@@ -327,7 +329,7 @@ export default function HomePage() {
                         : "font-mono text-[0.6875rem] uppercase tracking-[0.14em] tabular-nums text-heat sm:col-span-3 sm:text-right"
                     }
                   >
-                    {amount ?? "Pending"}
+                    {amount ?? grantPendingShortLabel(entry)}
                   </span>
                 </li>
               );
@@ -352,8 +354,8 @@ export default function HomePage() {
               lastVerified={meta.lastVerified}
             />
             <p className="max-w-sm text-xs leading-relaxed text-muted">
-              Pending means we have not confirmed the amount against SEAI yet. It
-              is excluded from every total rather than guessed.
+              A route or a cost has no single grant amount. Neither is guessed or
+              added to a total.
             </p>
           </div>
         </div>
@@ -371,7 +373,7 @@ export default function HomePage() {
                 Where the numbers come from.
               </h2>
               <p className="mt-5 text-[0.95rem] leading-relaxed text-muted">
-                Every grant, cost range and eligibility rule sits in a versioned
+                Every grant, cost figure and eligibility rule sits in a versioned
                 config file with a source and a date. When SEAI changes a scheme,
                 the date moves and the app says when it last looked.
               </p>

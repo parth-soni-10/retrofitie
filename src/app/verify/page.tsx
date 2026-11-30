@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import type {
-  BerImpactEntry,
   CostEntry,
   EligibilityEntry,
   GrantEntry,
@@ -263,8 +262,6 @@ function GrantRow({
           >
             <option value="">Not set</option>
             <option value="fixed">Fixed</option>
-            <option value="per_unit">Per unit</option>
-            <option value="percentage">Percentage</option>
             <option value="cap">Cap</option>
           </select>
         </Field>
@@ -389,79 +386,6 @@ function CostRow({
   );
 }
 
-function BerRow({
-  entry,
-  lastChange,
-}: {
-  entry: BerImpactEntry;
-  lastChange?: ChangeLogEntry;
-}) {
-  const values = [...entry.bandSteps, ...entry.annualSavingPercent];
-  const set = values.filter((value) => value !== null).length;
-
-  return (
-    <Entry
-      kind="ber"
-      id={entry.id}
-      name={entry.name}
-      status={entry.status}
-      sourceUrl={entry.sourceUrl}
-      sourceQuote={entry.sourceQuote}
-      lastVerified={entry.lastVerified}
-      lastChange={lastChange}
-      summary={`${set} of 4 figures set`}
-    >
-      <p className="text-xs leading-relaxed text-muted">{entry.method}</p>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <fieldset className="grid gap-2 border border-line px-3 py-3">
-          <legend className="label px-1">BER bands moved</legend>
-          <div className="grid grid-cols-2 gap-2">
-            <Field label="Low">
-              <input
-                name="band:low"
-                inputMode="decimal"
-                defaultValue={entry.bandSteps[0] ?? ""}
-                className={inputClass}
-              />
-            </Field>
-            <Field label="High">
-              <input
-                name="band:high"
-                inputMode="decimal"
-                defaultValue={entry.bandSteps[1] ?? ""}
-                className={inputClass}
-              />
-            </Field>
-          </div>
-        </fieldset>
-
-        <fieldset className="grid gap-2 border border-line px-3 py-3">
-          <legend className="label px-1">Annual bill saved (%)</legend>
-          <div className="grid grid-cols-2 gap-2">
-            <Field label="Low">
-              <input
-                name="saving:low"
-                inputMode="decimal"
-                defaultValue={entry.annualSavingPercent[0] ?? ""}
-                className={inputClass}
-              />
-            </Field>
-            <Field label="High">
-              <input
-                name="saving:high"
-                inputMode="decimal"
-                defaultValue={entry.annualSavingPercent[1] ?? ""}
-                className={inputClass}
-              />
-            </Field>
-          </div>
-        </fieldset>
-      </div>
-    </Entry>
-  );
-}
-
 export default async function VerifyPage({
   searchParams,
 }: {
@@ -491,8 +415,8 @@ export default async function VerifyPage({
     );
   }
 
-  const { grants, ruleSets, costs, ber, changes } = data;
-  const all = [...grants, ...ruleSets, ...costs, ...ber];
+  const { grants, ruleSets, costs, changes } = data;
+  const all = [...grants, ...ruleSets, ...costs];
   const verified = all.filter((entry) => entry.status === "VERIFIED").length;
 
   const lastChanges = new Map<string, ChangeLogEntry>();
@@ -560,20 +484,6 @@ export default async function VerifyPage({
             key={entry.id}
             entry={entry}
             lastChange={lastChanges.get(`cost:${entry.id}`)}
-          />
-        ))}
-      </Section>
-
-      <Section
-        title="BER and bill heuristics"
-        note="These are estimates rather than sourced figures. They still need words to point at, and they are not rendered anywhere until set."
-        count={ber.length}
-      >
-        {ber.map((entry) => (
-          <BerRow
-            key={entry.id}
-            entry={entry}
-            lastChange={lastChanges.get(`ber:${entry.id}`)}
           />
         ))}
       </Section>

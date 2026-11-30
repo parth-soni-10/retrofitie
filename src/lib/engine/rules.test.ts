@@ -127,6 +127,34 @@ describe("evaluateRule", () => {
       ).toBe("pass");
     });
 
+    it("passes electric storage heating for boiler scrappage", () => {
+      expect(
+        evaluateRule(
+          makeRule("mainHeatingFuelIn", [
+            "oil",
+            "gas",
+            "solid_fuel",
+            "electric_storage",
+          ]),
+          answers({ heatingFuel: "electric_storage" }),
+        ).outcome,
+      ).toBe("pass");
+    });
+
+    it("does not treat panel heating as electric storage", () => {
+      expect(
+        evaluateRule(
+          makeRule("mainHeatingFuelIn", [
+            "oil",
+            "gas",
+            "solid_fuel",
+            "electric_storage",
+          ]),
+          answers({ heatingFuel: "electric_panel" }),
+        ).outcome,
+      ).toBe("fail");
+    });
+
     it("treats a missing answer as unsure, not as a pass", () => {
       const result = evaluateRule(
         makeRule("wallTypeIn", ["cavity"]),
@@ -137,25 +165,7 @@ describe("evaluateRule", () => {
     });
   });
 
-  describe("solar and grants", () => {
-    it("passes noSolarPvInstalled when there is no PV", () => {
-      expect(
-        evaluateRule(
-          makeRule("noSolarPvInstalled", null),
-          answers({ hasSolarPv: "no" }),
-        ).outcome,
-      ).toBe("pass");
-    });
-
-    it("fails noSolarPvInstalled when there is", () => {
-      expect(
-        evaluateRule(
-          makeRule("noSolarPvInstalled", null),
-          answers({ hasSolarPv: "yes" }),
-        ).outcome,
-      ).toBe("fail");
-    });
-
+  describe("previous grants", () => {
     it("passes the previous grant rule only when nothing was claimed", () => {
       expect(
         evaluateRule(
@@ -183,6 +193,15 @@ describe("evaluateRule", () => {
       ).toBe("fail");
     });
 
+    it("fails for a previous solar PV grant", () => {
+      expect(
+        evaluateRule(
+          makeRule("previousGrantNotReceived", ["solar_pv"]),
+          answers({ previousGrants: ["solar_pv"] }),
+        ).outcome,
+      ).toBe("fail");
+    });
+
     it("passes previousGrantNotReceived when another grant was claimed", () => {
       expect(
         evaluateRule(
@@ -190,6 +209,31 @@ describe("evaluateRule", () => {
           answers({ previousGrants: ["cavity_wall"] }),
         ).outcome,
       ).toBe("pass");
+    });
+
+    it("does not let none hide another selected grant", () => {
+      const contradictory: ("none" | "attic")[] = ["none", "attic"];
+
+      expect(
+        evaluateRule(
+          makeRule("previousGrantNotReceived", ["attic"]),
+          answers({ previousGrants: contradictory }),
+        ).outcome,
+      ).toBe("unknown");
+
+      expect(
+        evaluateRule(
+          makeRule("previousGrantNotReceivedSince", "2011-01-01"),
+          answers({ previousGrants: contradictory }),
+        ).outcome,
+      ).toBe("unknown");
+
+      expect(
+        evaluateRule(
+          makeRule("previousGrantIn", ["attic"]),
+          answers({ previousGrants: contradictory }),
+        ).outcome,
+      ).toBe("unknown");
     });
 
     it("passes previousGrantIn only when a required grant was claimed", () => {
@@ -210,22 +254,148 @@ describe("evaluateRule", () => {
   });
 
   describe("welfare payment", () => {
-    it("passes on yes", () => {
+    const qualifying = [
+      "fuel_or_family_payment",
+      "jobseekers_6m_child_under_7",
+      "disability_6m_child_under_7",
+      "carers_living_with_cared_person",
+    ] as const;
+
+    it("passes for every payment whose condition is included in the answer", () => {
+      for (const welfarePayment of qualifying) {
+        expect(
+          evaluateRule(
+            makeRule("receivesQualifyingWelfarePayment", null),
+            answers({ welfarePayment }),
+          ).outcome,
+        ).toBe("pass");
+      }
+    });
+
+    it("fails when none of the payments apply", () => {
       expect(
         evaluateRule(
           makeRule("receivesQualifyingWelfarePayment", null),
-          answers({ welfarePayment: "yes" }),
+          answers({ welfarePayment: "none" }),
+        ).outcome,
+      ).toBe("fail");
+    });
+
+    it("stays unsure when the household does not know", () => {
+      const result = evaluateRule(
+        makeRule("receivesQualifyingWelfarePayment", null),
+        answers({ welfarePayment: "not_sure" }),
+      );
+
+      expect(result).toMatchObject({ outcome: "unknown", reason: "unsure" });
+    });
+  });
+
+  describe("fabric insulation for windows", () => {
+    const rule = makeRule("fabricInsulationGood", null);
+
+    it("passes when the advisory report rates both attic and walls Good or Very Good", () => {
+      expect(
+        evaluateRule(
+          rule,
+          answers({
+            fabricRating: "both_good",
+            previousGrants: ["none"],
+            heatLossIndicator: "not_assessed",
+          }),
         ).outcome,
       ).toBe("pass");
     });
 
-    it("fails on no", () => {
+    it("passes when both an attic and a wall grant were received", () => {
       expect(
         evaluateRule(
-          makeRule("receivesQualifyingWelfarePayment", null),
-          answers({ welfarePayment: "no" }),
+          rule,
+          answers({
+            fabricRating: "needs_improvement",
+            previousGrants: ["attic", "cavity_wall"],
+            heatLossIndicator: "above_2_3",
+          }),
         ).outcome,
-      ).toBe("fail");
+      ).toBe("pass");
+    });
+
+    it("passes when the heat loss indicator is 2.3 or lower", () => {
+      expect(
+        evaluateRule(
+          rule,
+          answers({
+            fabricRating: "needs_improvement",
+            previousGrants: ["none"],
+            heatLossIndicator: "2_3_or_lower",
+          }),
+        ).outcome,
+      ).toBe("pass");
+    });
+
+    it("does not pass on an attic grant alone", () => {
+      expect(
+        evaluateRule(
+          rule,
+          answers({
+            fabricRating: "needs_improvement",
+            previousGrants: ["attic"],
+            heatLossIndicator: "above_2_3",
+          }),
+        ).outcome,
+      ).toBe("unknown");
+    });
+
+    it("does not pass on a wall grant alone", () => {
+      expect(
+        evaluateRule(
+          rule,
+          answers({
+            fabricRating: "needs_improvement",
+            previousGrants: ["cavity_wall"],
+            heatLossIndicator: "above_2_3",
+          }),
+        ).outcome,
+      ).toBe("unknown");
+    });
+
+    it("does not pass on contradictory previous grants", () => {
+      expect(
+        evaluateRule(
+          rule,
+          answers({
+            fabricRating: "needs_improvement",
+            previousGrants: ["none", "attic", "cavity_wall"],
+            heatLossIndicator: "above_2_3",
+          }),
+        ).outcome,
+      ).toBe("unknown");
+    });
+
+    it("stays unclear when the advisory report says one needs improvement", () => {
+      expect(
+        evaluateRule(
+          rule,
+          answers({
+            fabricRating: "needs_improvement",
+            previousGrants: ["none"],
+            heatLossIndicator: "above_2_3",
+          }),
+        ),
+      ).toMatchObject({ outcome: "unknown", reason: "after_works" });
+    });
+
+    it("stays unclear when the advisory report has not been checked", () => {
+      expect(
+        evaluateRule(
+          rule,
+          answers({
+            fabricRating: "not_checked",
+            previousGrants: ["none"],
+            heatLossIndicator: "not_assessed",
+          }),
+        ).outcome,
+      ).toBe("unknown");
     });
   });
 

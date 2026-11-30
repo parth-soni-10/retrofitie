@@ -6,7 +6,6 @@ import {
   formatJson,
   formatRuleValue,
   parseAmount,
-  parsePercent,
   rulesComplete,
 } from "./values";
 
@@ -42,16 +41,6 @@ describe("parseAmount", () => {
   });
 });
 
-describe("parsePercent", () => {
-  it("refuses a share above 100", () => {
-    expect(() => parsePercent("120")).toThrow();
-  });
-
-  it("accepts a normal share", () => {
-    expect(parsePercent("12.5")).toBe(12.5);
-  });
-});
-
 describe("coerceRuleValue", () => {
   it("stores year rules as numbers", () => {
     expect(coerceRuleValue("yearBuiltBefore", "1950")).toBe(1950);
@@ -77,7 +66,7 @@ describe("rulesComplete", () => {
   it("ignores rules decided by the answer", () => {
     expect(
       rulesComplete([
-        rule("noSolarPvInstalled", null),
+        rule("fabricInsulationGood", null),
         rule("yearBuiltBefore", 1950),
       ]),
     ).toBe(true);

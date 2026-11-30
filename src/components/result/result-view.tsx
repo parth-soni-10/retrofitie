@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Link2, Printer, RotateCcw } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { QuoteRequest } from "@/components/result/quote-request";
-import { config } from "@/lib/config";
+import { config, type GrantEntry } from "@/lib/config";
 import {
   buildResult,
   type EngineResult,
@@ -14,6 +14,7 @@ import {
   type Verdict,
 } from "@/lib/engine";
 import { formatEur, formatIsoDate } from "@/lib/format";
+import { grantSourceLabel } from "@/lib/grants";
 import { questions } from "@/lib/questionnaire/questions";
 import type { DraftAnswers } from "@/lib/questionnaire/schema";
 import { clearDraft, loadDraft } from "@/lib/questionnaire/storage";
@@ -33,6 +34,41 @@ const VERDICTS: Record<Verdict, { label: string; tone: string }> = {
 };
 
 type RuleDetail = { explanation: string; why: string };
+
+function ApplicationNote({
+  note,
+}: {
+  note: NonNullable<GrantEntry["applicationNote"]>;
+}) {
+  return (
+    <div className="mt-4 border-l border-heat/50 pl-4">
+      <p className="label text-heat">Before you apply</p>
+      <p className="mt-2 max-w-xl text-xs leading-relaxed text-muted">
+        {note.text}
+      </p>
+      <p className="mt-2 text-xs leading-relaxed text-muted">
+        <a
+          href={note.sourceUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-cold underline decoration-line underline-offset-4 transition-colors hover:decoration-cold"
+        >
+          {grantSourceLabel(note.sourceUrl)}
+          <span aria-hidden="true"> ↗</span>
+        </a>{" "}
+        · checked {formatIsoDate(note.lastVerified)}
+      </p>
+      <details className="mt-2">
+        <summary className="label cursor-pointer">
+          Timing source wording
+        </summary>
+        <blockquote className="mt-1 border-l border-line pl-3 text-xs leading-relaxed text-muted">
+          {note.sourceQuote}
+        </blockquote>
+      </details>
+    </div>
+  );
+}
 
 /**
  * The rules behind a verdict, in language a household can act on. The
@@ -55,8 +91,10 @@ function ruleDetails(grant: GrantResult): RuleDetail[] {
         : result.reason === "unverified"
           ? "Not verified yet"
           : result.reason === "unsure"
-            ? "You answered not sure"
-            : "Not checkable here";
+            ? "Not answered or not sure"
+            : result.reason === "after_works"
+              ? "May pass after insulation"
+              : "Not checkable here";
 
     return [{ explanation: rule.explanation, why }];
   });
@@ -95,9 +133,10 @@ function BottomLine({ totals }: { totals: PlanTotals }) {
 
       <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">
         Sums of the checked figures in the plan. Only grants marked Meets the
-        rules are deducted; grants still marked Unclear are left out. A missing
-        checked cost, or an unchecked amount for a grant that meets the rules,
-        keeps the total incomplete.
+        rules are deducted; grants still marked Unclear are left out. A
+        published SEAI median is a typical figure, not a quote. A missing checked
+        cost, or a grant amount that is not fixed, keeps the total incomplete.
+        Unverified ranges are never summed.
       </p>
 
       <dl className="mt-8 grid gap-px border border-line bg-line sm:grid-cols-2">
@@ -105,9 +144,18 @@ function BottomLine({ totals }: { totals: PlanTotals }) {
           <dt className="label">Installed cost before grants</dt>
           <dd className="mt-3">
             {cost.status === "complete" ? (
-              <p className="font-mono text-lg tabular-nums text-ink">
-                {formatEur(cost.low)} to {formatEur(cost.high)}
-              </p>
+              <>
+                <p className="font-mono text-lg tabular-nums text-ink">
+                  {cost.basis === "median"
+                    ? `SEAI median ${formatEur(cost.low)}`
+                    : `${formatEur(cost.low)} to ${formatEur(cost.high)}`}
+                </p>
+                {cost.basis === "median" ? (
+                  <p className="label mt-2">
+                    SEAI median total, not a quote
+                  </p>
+                ) : null}
+              </>
             ) : (
               <>
                 <p className="label text-heat">Incomplete</p>
@@ -125,11 +173,18 @@ function BottomLine({ totals }: { totals: PlanTotals }) {
             {net.status === "complete" ? (
               <>
                 <p className="font-mono text-lg tabular-nums text-ink">
-                  {formatEur(net.low)} to {formatEur(net.high)}
+                  {net.basis === "median"
+                    ? `SEAI median ${formatEur(net.low)}`
+                    : `${formatEur(net.low)} to ${formatEur(net.high)}`}
                 </p>
                 <p className="label mt-2">
                   {formatEur(net.grants)} in grants deducted
                 </p>
+                {net.basis === "median" ? (
+                  <p className="label mt-1">
+                    After grants, at published SEAI medians
+                  </p>
+                ) : null}
               </>
             ) : (
               <>
@@ -141,8 +196,10 @@ function BottomLine({ totals }: { totals: PlanTotals }) {
                 ) : null}
                 {net.missingGrants.length > 0 ? (
                   <p className="mt-2 text-sm leading-relaxed text-muted">
-                    Waiting on fixed grant amounts for{" "}
-                    {missingFigures(net.missingGrants)}.
+                    The net stays incomplete while there is no fixed grant
+                    amount for {missingFigures(net.missingGrants)}. A cap or
+                    checked range is not deducted until SEAI sets the final
+                    amount.
                   </p>
                 ) : null}
                 {net.missingStacking.length > 0 ? (
@@ -366,7 +423,7 @@ export function ResultView({ quoteEnabled }: { quoteEnabled: boolean }) {
     ["Supports tracked", grants.length],
     ["Meet the rules", summary.eligible],
     ["Unclear", summary.unclear],
-    ["Amounts confirmed", `${summary.amountsConfirmed} / ${grants.length}`],
+    ["Single amounts", `${summary.amountsConfirmed} / ${grants.length}`],
   ];
 
   return (
@@ -419,9 +476,11 @@ export function ResultView({ quoteEnabled }: { quoteEnabled: boolean }) {
         </div>
 
         <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">
-          Fabric first, heat pump last. A cost or BER estimate appears only
-          when every figure behind it has been checked, so nothing here is an
-          estimate dressed up as a price.
+          Fabric first, heat pump last. A cost appears only when every figure
+          behind it has been checked. Where SEAI publishes a median, the step
+          says SEAI median; that is a typical figure, not a quote. A step with
+          no checked figure keeps the total incomplete, and an unverified range
+          is never summed.
         </p>
 
         {plan.length === 0 ? (
@@ -434,8 +493,12 @@ export function ResultView({ quoteEnabled }: { quoteEnabled: boolean }) {
             {plan.map((step, index) => {
               const verdict = VERDICTS[step.verdict];
               const pending =
-                step.kind === "scheme" || step.kind === "finance"
-                  ? "No fixed cost"
+                step.cost.status === "none"
+                  ? !step.standalone
+                    ? "Top-up, no separate cost"
+                    : step.kind === "scheme" || step.kind === "finance"
+                      ? "No fixed cost"
+                      : "No published SEAI median"
                   : "Cost being verified";
 
               return (
@@ -460,30 +523,31 @@ export function ResultView({ quoteEnabled }: { quoteEnabled: boolean }) {
                   </div>
 
                   <div className="col-span-10 col-start-3 sm:col-span-4 sm:col-start-auto sm:text-right">
-                    {step.cost.status === "range" ? (
+                    {step.cost.status === "checked" ? (
                       <>
                         <p className="font-mono text-sm tabular-nums text-ink">
-                          {formatEur(step.cost.low)} to {formatEur(step.cost.high)}
+                          {step.cost.median
+                            ? `SEAI median ${formatEur(step.cost.low)}`
+                            : `${formatEur(step.cost.low)} to ${formatEur(step.cost.high)}`}
                         </p>
                         <p className="label mt-1">
-                          Checked {formatIsoDate(step.cost.checked)}
+                          {step.cost.median
+                            ? "Published SEAI median, checked"
+                            : "Checked range,"}{" "}
+                          {formatIsoDate(step.cost.checked)}
                         </p>
                       </>
                     ) : (
-                      <p className="label text-heat">{pending}</p>
+                      <p
+                        className={
+                          step.cost.status === "none"
+                            ? "label"
+                            : "label text-heat"
+                        }
+                      >
+                        {pending}
+                      </p>
                     )}
-
-                    {step.ber.status === "estimate" ? (
-                      <p className="label mt-2">
-                        BER +{step.ber.bandLow} to +{step.ber.bandHigh} bands /
-                        bill {step.ber.savingLow}% to {step.ber.savingHigh}%
-                        saved
-                      </p>
-                    ) : step.ber.status === "pending" ? (
-                      <p className="label mt-1 text-heat">
-                        BER and bill impact being verified
-                      </p>
-                    ) : null}
                   </div>
                 </li>
               );
@@ -552,6 +616,10 @@ export function ResultView({ quoteEnabled }: { quoteEnabled: boolean }) {
                         {ruleSet.sourceQuote}
                       </blockquote>
                     </details>
+                  ) : null}
+
+                  {entry?.applicationNote && grant.verdict !== "not_eligible" ? (
+                    <ApplicationNote note={entry.applicationNote} />
                   ) : null}
                 </div>
                 <span

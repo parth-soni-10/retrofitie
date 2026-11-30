@@ -3,12 +3,20 @@
     "id": "boiler_scrappage_with_heat_pump",
     "label": "Boiler Scrappage and the heat pump grant",
     "grantIds": ["boiler_scrappage", "heat_pump_system"],
-    "rule": null,
-    "capEur": null,
-    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants/support-for-individual-grants",
-    "sourceQuote": null,
-    "lastVerified": "2026-11-29",
-    "status": "NEEDS_VERIFICATION",
+    "rule": "combined_cap",
+    "capEur": 14500,
+    "capByHomeType": {
+      "detached": 14500,
+      "semi_detached": 14500,
+      "mid_terrace": 14500,
+      "end_terrace": 14500,
+      "apartment": 11500,
+      "other": null
+    },
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants/heat-pump-systems",
+    "sourceQuote": "The maximum Heat Pump System grant ... has been increased to €14,500 ... This heat pump system grant bundle is made up of the following three components: Up to €10,500 Heat Pump Unit Grant; Up to €2,000 Central Heating Grant ...; Up to €2,000 Boiler Scrappage Grant.",
+    "lastVerified": "2026-11-30",
+    "status": "VERIFIED",
     "effectiveFrom": null,
     "validUntil": null
   }

@@ -1,5 +1,4 @@
 import type {
-  BerImpactEntry,
   CostEntry,
   EligibilityEntry,
   EligibilityRule,
@@ -95,29 +94,9 @@ export function makeCost(
     id,
     name: id,
     description: `${id} cost`,
-    amountEur: null,
-    amountType: null,
     unit: null,
     costRangeEur,
     ...PROVENANCE,
-  };
-}
-
-export function makeBer(
-  id: string,
-  bandSteps: [number | null, number | null],
-  saving: [number | null, number | null],
-  status: BerImpactEntry["status"] = "VERIFIED",
-): BerImpactEntry {
-  return {
-    id,
-    name: id,
-    description: `${id} BER`,
-    bandSteps,
-    annualSavingPercent: saving,
-    method: "Fixture method",
-    ...PROVENANCE,
-    status,
   };
 }
 
@@ -133,7 +112,6 @@ export function makeData(overrides: Partial<EngineData> = {}): EngineData {
       grants: [],
       eligibility: [],
       costs: [],
-      berImpact: [],
       stacking: [],
       plan: EMPTY_PLAN,
     } satisfies EngineData,
@@ -146,15 +124,17 @@ const ANSWERS: DraftAnswers = {
   buildYear: "1940_1970",
   wallType: "cavity",
   atticInsulation: "none",
+  wallInsulation: "cavity",
+  fabricRating: "not_checked",
   windowType: "single",
   heatingFuel: "oil",
   heatLossIndicator: "2_3_or_lower",
   berRating: "d",
-  hasSolarPv: "no",
+  berImprovement: "yes",
   intendedWorks: ["attic", "heat_pump"],
   previousGrants: ["none"],
   propertyUse: "owner_occupier",
-  welfarePayment: "no",
+  welfarePayment: "none",
 };
 
 export function answers(overrides: Partial<DraftAnswers> = {}): DraftAnswers {

@@ -82,29 +82,37 @@
       {
         "id": "built_before",
         "type": "yearBuiltBefore",
-        "value": null,
+        "value": 2011,
         "explanation": "The age of your home is checked against this support's build-year limit.",
-        "note": "Set the latest year of construction SEAI allows for this grant."
+        "note": "SEAI requires the home to have been built and occupied before 31 December 2010 for insulation measures."
       },
       {
         "id": "property_use",
         "type": "propertyUseIn",
-        "value": null,
+        "value": [
+          "owner_occupier",
+          "landlord",
+          "second_home"
+        ],
         "explanation": "Who owns and lives in the home is checked against this support's rules.",
-        "note": "Set which of owner_occupier / landlord / second_home are allowed."
+        "note": "Owner occupiers, landlords of tenanted homes and holiday homes can apply. Tenants cannot."
       },
       {
         "id": "solid_wall",
         "type": "wallTypeIn",
-        "value": null,
+        "value": [
+          "solid",
+          "timber_frame"
+        ],
         "explanation": "The type of external walls in your home is checked against this support's rules.",
-        "note": "Set allowed wall types. Solid walls usually qualify; filled cavities usually do not."
+        "note": "Solid and timber-frame walls take internal or external insulation. Cavity walls use cavity fill."
       }
     ],
     "unknownAnswerBehaviour": "unclear",
-    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
-    "lastVerified": "2026-11-29",
-    "status": "NEEDS_VERIFICATION"
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants/wall-insulation",
+    "sourceQuote": "It must have been built and occupied before 31 December 2010 for insulation measures. ... Internal insulation (dry lining) ... External Wall Insulation (The Wrap) ... To receive the grant, all external walls of your home must be fully insulated. This is known as a whole-surface solution.",
+    "lastVerified": "2026-11-30",
+    "status": "VERIFIED"
   },
   {
     "ruleSetId": "wall_insulation_second_measure",
@@ -179,16 +187,16 @@
     "grantId": "boiler_scrappage",
     "rules": [
       {
-        "id": "has_fossil_boiler",
+        "id": "qualifying_heating_system",
         "type": "mainHeatingFuelIn",
         "value": [
           "oil",
           "gas",
           "solid_fuel",
-          "electric"
+          "electric_storage"
         ],
-        "explanation": "The fuel your current heating system uses is checked against this support's rules.",
-        "note": "Only replacing an existing oil, gas or solid-fuel boiler qualifies. Set allowed current fuels."
+        "explanation": "The heating system being replaced is checked against this support's rules.",
+        "note": "Only an existing oil, gas or solid-fuel boiler, or an electric storage system, qualifies. Panel or other direct electric heating does not."
       },
       {
         "id": "installs_heat_pump",
@@ -276,11 +284,13 @@
         "note": "Set which of owner_occupier / landlord / second_home are allowed."
       },
       {
-        "id": "no_existing_pv",
-        "type": "noSolarPvInstalled",
-        "value": null,
-        "explanation": "Whether the home has already received a solar PV grant is part of this support's rules.",
-        "note": "Homes that already received a solar PV grant are normally excluded."
+        "id": "no_previous_solar_pv_grant",
+        "type": "previousGrantNotReceived",
+        "value": [
+          "solar_pv"
+        ],
+        "explanation": "The solar PV grant is not open to homes that have already received a solar PV grant.",
+        "note": "The source excludes homes with previous funding for solar PV at this MPRN."
       }
     ],
     "unknownAnswerBehaviour": "unclear",
@@ -325,29 +335,44 @@
       {
         "id": "built_before",
         "type": "yearBuiltBefore",
-        "value": null,
+        "value": 2011,
         "explanation": "The age of your home is checked against this support's build-year limit.",
-        "note": "Set the latest year of construction SEAI allows for this grant."
+        "note": "SEAI requires the home to have been built and occupied before 2011."
       },
       {
         "id": "property_use",
         "type": "propertyUseIn",
-        "value": null,
+        "value": [
+          "owner_occupier",
+          "landlord",
+          "second_home"
+        ],
         "explanation": "Who owns and lives in the home is checked against this support's rules.",
-        "note": "Set which of owner_occupier / landlord / second_home are allowed."
+        "note": "Owner occupiers, landlords of tenanted homes and holiday homes can apply. Tenants cannot."
       },
       {
         "id": "window_standard",
         "type": "windowTypeIn",
-        "value": null,
+        "value": [
+          "single",
+          "double_old"
+        ],
         "explanation": "The type and age of your windows is checked against this support's rules.",
-        "note": "Set which existing window types are worth replacing under the scheme."
+        "note": "Single glazing and older double glazing qualify. Modern double glazing does not."
+      },
+      {
+        "id": "fabric_ready",
+        "type": "fabricInsulationGood",
+        "value": null,
+        "explanation": "The windows grant asks for good attic and wall insulation, confirmed by a BER Advisory rating, previous attic and wall grants, or a low heat loss indicator.",
+        "note": "Pass when both attic and walls are Good or Very Good on the BER Advisory Report, or both an attic and a wall insulation grant were received before, or the heat loss indicator is 2.3 or lower. Otherwise unclear, because insulation in the same project can still change the post-works HLI."
       }
     ],
-    "unknownAnswerBehaviour": "likely",
-    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
-    "lastVerified": "2026-11-29",
-    "status": "NEEDS_VERIFICATION"
+    "unknownAnswerBehaviour": "unclear",
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants/windows-and-doors",
+    "sourceQuote": "The house must be built and occupied prior to 2011. The house must have good attic and wall insulation. ... If the home previously received SEAI grants for attic and wall insulation, then good insulation is in place. ... Check your existing BER. If your existing BER has an Advisory Report, check to see if your attic and wall insulation is 'Good' or 'Very Good'. ... You must be replacing existing single or double glaze windows with high-performing windows (1.4 or better). ... The property must meet a Heat Loss Indicator (HLI) value of 2.3 W/K·m² or lower, OR the attic and walls are noted as “Good” or “Very Good”.",
+    "lastVerified": "2026-11-30",
+    "status": "VERIFIED"
   },
   {
     "ruleSetId": "ventilation",
@@ -356,15 +381,22 @@
       {
         "id": "airtightness_work",
         "type": "requiresAnyMeasure",
-        "value": null,
+        "value": [
+          "attic",
+          "walls",
+          "windows",
+          "heat_pump",
+          "heating_controls"
+        ],
         "explanation": "This support depends on other improvement works being part of the same project.",
-        "note": "Ventilation is normally only supported as part of a wider airtightness upgrade."
+        "note": "Mechanical ventilation is a One Stop Shop measure paid alongside the wider upgrade, not a standalone job."
       }
     ],
     "unknownAnswerBehaviour": "unclear",
-    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/one-stop-shop",
-    "lastVerified": "2026-11-29",
-    "status": "NEEDS_VERIFICATION"
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/one-stop-shop/multiple-energy-upgrades",
+    "sourceQuote": "Access a wider range of grants using a One Stop Shop ... Mechanical ventilation €1500. Air tightness €1000.",
+    "lastVerified": "2026-11-30",
+    "status": "VERIFIED"
   },
   {
     "ruleSetId": "ber_assessment",
@@ -402,7 +434,7 @@
         "type": "receivesQualifyingWelfarePayment",
         "value": null,
         "explanation": "This support is for households that receive a qualifying social welfare payment.",
-        "note": "The household answers this directly. The full payment list is on the Citizens Information page."
+        "note": "The questionnaire asks the household to pick the payment and its condition. Jobseeker's and Disability Allowance only count after 6 months and with a child under 7. Carer's Allowance requires living with the person cared for."
       },
       {
         "id": "built_before",
@@ -414,7 +446,7 @@
     ],
     "unknownAnswerBehaviour": "unclear",
     "sourceUrl": "https://www.citizensinformation.ie/en/housing/housing-grants-and-schemes/grants-for-home-renovations-and-improvements/warmer-homes-scheme",
-    "sourceQuote": "You must own your home and be living in it ... Your home must have been built and occupied before 2006 ... You must be getting one of these social welfare payments",
+    "sourceQuote": "You must own your home and be living in it ... Your home must have been built and occupied before 2006 ... You must be getting one of these social welfare payments: Fuel Allowance ... Working Family Payment ... Jobseeker’s Allowance for over 6 months and have a child aged under 7 ... Disability Allowance for over 6 months and have a child aged under 7 ... Domiciliary Care Allowance ... One Parent Family Payment ... Carer's Allowance and you must live with the person you care for",
     "lastVerified": "2026-11-30",
     "status": "VERIFIED"
   },
@@ -460,21 +492,25 @@
       {
         "id": "property_use",
         "type": "propertyUseIn",
-        "value": null,
+        "value": [
+          "owner_occupier",
+          "landlord"
+        ],
         "explanation": "Who owns and lives in the home is checked against this support's rules.",
-        "note": "Set which of owner_occupier / landlord are allowed."
+        "note": "The loan is for the home you live in or a property you rent out."
       },
       {
-        "id": "project_scope",
-        "type": "requiresAnyMeasure",
-        "value": null,
-        "explanation": "This support depends on other improvement works being part of the same project.",
-        "note": "Set the minimum works value or minimum BER improvement a lender requires."
+        "id": "ber_improvement",
+        "type": "berImprovementAtLeast",
+        "value": 20,
+        "explanation": "The loan requires at least a 20% improvement in the home's current BER.",
+        "note": "The upgrade must achieve at least a 20% improvement in the home's current Building Energy Rating."
       }
     ],
     "unknownAnswerBehaviour": "unclear",
-    "sourceUrl": "https://www.gov.ie/en/department-of-climate-energy-and-the-environment/publications/energy-upgrades",
-    "lastVerified": "2026-11-29",
-    "status": "NEEDS_VERIFICATION"
+    "sourceUrl": "https://www.citizensinformation.ie/en/housing/housing-grants-and-schemes/grants-for-home-renovations-and-improvements/home-energy-upgrade-loan-scheme/",
+    "sourceQuote": "You can borrow between €5,000 and €75,000 per property. ... The upgrade work must achieve at least a 20% improvement in the home’s current Building Energy Rating.",
+    "lastVerified": "2026-11-30",
+    "status": "VERIFIED"
   }
 ]

@@ -1,6 +1,5 @@
 import type { PlanStepConfig } from "@/lib/config";
 import { NOT_SURE, type DraftAnswers } from "@/lib/questionnaire/schema";
-import { berFor } from "./ber";
 import { costFor } from "./costs";
 import type { EngineData, GrantResult, PlanStep } from "./types";
 
@@ -64,7 +63,6 @@ export function buildPlan(
   const verdicts = new Map(results.map((item) => [item.grantId, item.verdict]));
   const grants = new Map(data.grants.map((grant) => [grant.id, grant]));
   const costs = new Map(data.costs.map((cost) => [cost.id, cost]));
-  const ber = new Map(data.berImpact.map((entry) => [entry.id, entry]));
 
   return data.plan.steps
     .filter((step) => selected.has(step.grantId))
@@ -83,7 +81,6 @@ export function buildPlan(
         verdict: verdicts.get(step.grantId) ?? "unclear",
         standalone: grant?.standalone ?? true,
         cost: costFor(cost, answers.homeType),
-        ber: berFor(ber.get(step.grantId)),
       };
     });
 }

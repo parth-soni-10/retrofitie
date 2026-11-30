@@ -11,16 +11,16 @@ function step(overrides: Partial<PlanStep> & { grantId: string }): PlanStep {
     verdict: "eligible",
     standalone: true,
     cost: { status: "pending" },
-    ber: { status: "pending" },
     ...overrides,
   };
 }
 
 const RANGE = (low: number, high: number): PlanStep["cost"] => ({
-  status: "range",
+  status: "checked",
   low,
   high,
   checked: "2026-11-29",
+  median: false,
 });
 
 describe("totalsFor", () => {
@@ -36,8 +36,40 @@ describe("totalsFor", () => {
         makeGrant({ id: "b", amountEur: 100 }),
       ]),
     ).toEqual({
-      cost: { status: "complete", low: 1500, high: 2800 },
-      net: { status: "complete", low: 1100, high: 2400, grants: 400 },
+      cost: { status: "complete", low: 1500, high: 2800, basis: "range" },
+      net: {
+        status: "complete",
+        low: 1100,
+        high: 2400,
+        grants: 400,
+        basis: "range",
+      },
+    });
+  });
+
+  it("sums a published median as one figure and reports the median basis", () => {
+    const plan = [
+      step({
+        grantId: "a",
+        cost: {
+          status: "checked",
+          low: 2700,
+          high: 2700,
+          checked: "2026-11-29",
+          median: true,
+        },
+      }),
+    ];
+
+    expect(totalsFor(plan, [makeGrant({ id: "a", amountEur: 1500 })])).toEqual({
+      cost: { status: "complete", low: 2700, high: 2700, basis: "median" },
+      net: {
+        status: "complete",
+        low: 1200,
+        high: 1200,
+        grants: 1500,
+        basis: "median",
+      },
     });
   });
 
@@ -53,8 +85,14 @@ describe("totalsFor", () => {
     ];
 
     expect(totalsFor(plan, grants, [], "detached")).toEqual({
-      cost: { status: "complete", low: 1000, high: 2000 },
-      net: { status: "complete", low: 700, high: 1700, grants: 300 },
+      cost: { status: "complete", low: 1000, high: 2000, basis: "range" },
+      net: {
+        status: "complete",
+        low: 700,
+        high: 1700,
+        grants: 300,
+        basis: "range",
+      },
     });
   });
 
@@ -78,17 +116,17 @@ describe("totalsFor", () => {
         makeGrant({ id: "a", amountEur: null, status: "NEEDS_VERIFICATION" }),
       ]),
     ).toEqual({
-      cost: { status: "complete", low: 1000, high: 2000 },
+      cost: { status: "complete", low: 1000, high: 2000, basis: "range" },
       net: { status: "incomplete", missingGrants: ["Attic"], missingStacking: [] },
     });
   });
 
-  it("refuses to deduct a percentage without its basis", () => {
+  it("does not deduct a cap as if it were a fixed amount", () => {
     const plan = [step({ grantId: "a", name: "Attic", cost: RANGE(1000, 2000) })];
 
     expect(
       totalsFor(plan, [
-        makeGrant({ id: "a", amountType: "percentage", amountEur: 50 }),
+        makeGrant({ id: "a", amountType: "cap", amountEur: 500 }),
       ]).net,
     ).toEqual({
       status: "incomplete",
@@ -114,8 +152,14 @@ describe("totalsFor", () => {
         makeGrant({ id: "topup", amountEur: 200, standalone: false }),
       ]),
     ).toEqual({
-      cost: { status: "complete", low: 1000, high: 2000 },
-      net: { status: "complete", low: 500, high: 1500, grants: 500 },
+      cost: { status: "complete", low: 1000, high: 2000, basis: "range" },
+      net: {
+        status: "complete",
+        low: 500,
+        high: 1500,
+        grants: 500,
+        basis: "range",
+      },
     });
   });
 
@@ -162,8 +206,14 @@ describe("totalsFor", () => {
         },
       ]),
     ).toEqual({
-      cost: { status: "complete", low: 1800, high: 3200 },
-      net: { status: "complete", low: 1500, high: 2900, grants: 300 },
+      cost: { status: "complete", low: 1800, high: 3200, basis: "range" },
+      net: {
+        status: "complete",
+        low: 1500,
+        high: 2900,
+        grants: 300,
+        basis: "range",
+      },
     });
   });
 
@@ -180,8 +230,14 @@ describe("totalsFor", () => {
     expect(
       totalsFor(plan, [makeGrant({ id: "route", kind: "scheme", amountEur: 1500 })]),
     ).toEqual({
-      cost: { status: "complete", low: 1000, high: 2000 },
-      net: { status: "complete", low: 1000, high: 2000, grants: 0 },
+      cost: { status: "complete", low: 1000, high: 2000, basis: "range" },
+      net: {
+        status: "complete",
+        low: 1000,
+        high: 2000,
+        grants: 0,
+        basis: "range",
+      },
     });
   });
 
@@ -249,13 +305,20 @@ describe("totalsFor", () => {
       low: 1250,
       high: 2550,
       grants: 250,
+      basis: "range",
     });
   });
 
   it("reports an empty plan as zero rather than failing", () => {
     expect(totalsFor([], [])).toEqual({
-      cost: { status: "complete", low: 0, high: 0 },
-      net: { status: "complete", low: 0, high: 0, grants: 0 },
+      cost: { status: "complete", low: 0, high: 0, basis: "range" },
+      net: {
+        status: "complete",
+        low: 0,
+        high: 0,
+        grants: 0,
+        basis: "range",
+      },
     });
   });
 

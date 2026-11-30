@@ -3,12 +3,10 @@ import path from "node:path";
 import type { ZodType } from "zod";
 import {
   amountType,
-  berImpactFile,
   costsFile,
   eligibilityFile,
   grantsFile,
   homeType,
-  type BerImpactEntry,
   type CostEntry,
   type EligibilityEntry,
   type GrantEntry,
@@ -18,7 +16,6 @@ import {
   coerceRuleValue,
   NO_VALUE_RULE_TYPES,
   parseAmount,
-  parsePercent,
   rulesComplete,
   formatJson,
 } from "./values";
@@ -32,7 +29,7 @@ import {
 const CONFIG_DIR = path.join(process.cwd(), "config");
 
 export const HOME_TYPES = homeType.options;
-export type EntryKind = "grant" | "eligibility" | "cost" | "ber";
+export type EntryKind = "grant" | "eligibility" | "cost";
 
 async function readJson<T>(
   dir: string,
@@ -61,18 +58,16 @@ export async function loadWorkbench(dir = CONFIG_DIR): Promise<{
   grants: GrantEntry[];
   ruleSets: EligibilityEntry[];
   costs: CostEntry[];
-  ber: BerImpactEntry[];
   changes: ChangeLogEntry[];
 }> {
-  const [grants, ruleSets, costs, ber, changes] = await Promise.all([
+  const [grants, ruleSets, costs, changes] = await Promise.all([
     readJson(dir, "grants.json", grantsFile),
     readJson(dir, "eligibility.json", eligibilityFile),
     readJson(dir, "costs.json", costsFile),
-    readJson(dir, "ber-impact.json", berImpactFile),
     readChangelog(dir),
   ]);
 
-  return { grants, ruleSets, costs, ber, changes };
+  return { grants, ruleSets, costs, changes };
 }
 
 function field(formData: FormData, name: string): string {
@@ -125,8 +120,6 @@ export async function saveEntry(
       return saveRuleSet(dir, id, formData, quote);
     case "cost":
       return saveCost(dir, id, formData, quote);
-    case "ber":
-      return saveBer(dir, id, formData, quote);
   }
 }
 
@@ -147,7 +140,7 @@ async function saveGrant(
   entry.amountType = type ? amountType.parse(type) : null;
 
   if (entry.amountEur !== null && entry.amountType === null) {
-    throw new Error("Choose what the amount is: fixed, per unit, percentage or cap");
+    throw new Error("Choose what the amount is: fixed or cap");
   }
 
   const unit = field(formData, "unit").trim();
@@ -157,6 +150,9 @@ async function saveGrant(
   markChecked(
     entry,
     entry.amountEur !== null ||
+      Object.values(entry.amountRangeByHomeType ?? {}).some(
+        ([low, high]) => low !== null && high !== null,
+      ) ||
       Object.values(entry.amountByHomeType ?? {}).some(
         (amount) => amount !== null && amount !== undefined,
       ),
@@ -219,35 +215,4 @@ async function saveCost(
 
   await writeJson(dir, "costs.json", costsFile.parse(costs));
   await record(dir, "cost", id, before, entry, quote);
-}
-
-async function saveBer(
-  dir: string,
-  id: string,
-  formData: FormData,
-  quote: string,
-): Promise<void> {
-  const entries = await readJson(dir, "ber-impact.json", berImpactFile);
-  const entry = entries.find((item) => item.id === id);
-  if (!entry) throw new Error(`No BER entry with id "${id}"`);
-  const before = structuredClone(entry);
-
-  const bandLow = parseAmount(field(formData, "band:low"));
-  const bandHigh = parseAmount(field(formData, "band:high"));
-  assertRange(bandLow, bandHigh);
-  entry.bandSteps = [bandLow, bandHigh];
-
-  const savingLow = parsePercent(field(formData, "saving:low"));
-  const savingHigh = parsePercent(field(formData, "saving:high"));
-  assertRange(savingLow, savingHigh);
-  entry.annualSavingPercent = [savingLow, savingHigh];
-
-  entry.sourceQuote = quote;
-  markChecked(
-    entry,
-    [bandLow, bandHigh, savingLow, savingHigh].every((value) => value !== null),
-  );
-
-  await writeJson(dir, "ber-impact.json", berImpactFile.parse(entries));
-  await record(dir, "ber", id, before, entry, quote);
 }

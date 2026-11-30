@@ -4,13 +4,15 @@ import { ArrowRight } from "lucide-react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { StructuredData } from "@/components/structured-data";
 import { ButtonLink } from "@/components/ui/button";
-import { config, type GrantEntry } from "@/lib/config";
-import { formatIsoDate } from "@/lib/format";
+import { config, type GrantEntry, type HomeType } from "@/lib/config";
+import { formatEur, formatIsoDate } from "@/lib/format";
 import {
   grantAmountLabel,
   grantPath,
   grantPendingShortLabel,
   hasVerifiedAmount,
+  verifiedCostRows,
+  type VerifiedCostRow,
 } from "@/lib/grants";
 import { absoluteUrl, OG_IMAGE, SITE, WEBSITE_ID } from "@/lib/site";
 
@@ -19,6 +21,25 @@ const frame = "mx-auto w-full max-w-[1240px] px-5 py-10 sm:px-8 sm:py-16";
 const title = "SEAI grants and supports for Irish homes";
 const description =
   "Every SEAI grant, scheme and loan RetrofitIE tracks, with who may qualify, where each one fits in the retrofit plan, and the source behind every checked figure.";
+
+const MEDIAN_COLUMNS: { label: string; types: HomeType[] }[] = [
+  { label: "Detached", types: ["detached"] },
+  { label: "Semi-detached or end", types: ["semi_detached", "end_terrace"] },
+  { label: "Mid-terrace", types: ["mid_terrace"] },
+  { label: "Apartment", types: ["apartment"] },
+];
+
+function medianFor(
+  rows: readonly VerifiedCostRow[],
+  types: readonly HomeType[],
+): number | null {
+  for (const type of types) {
+    const row = rows.find((item) => item.homeType === type);
+    if (row?.median !== null && row?.median !== undefined) return row.median;
+  }
+
+  return null;
+}
 
 const groups: { kind: GrantEntry["kind"]; title: string; note: string }[] = [
   {
@@ -60,6 +81,9 @@ export const metadata: Metadata = {
 
 export default function GrantsPage() {
   const confirmed = config.grants.filter(hasVerifiedAmount).length;
+  const medianCosts = config.costs
+    .map((entry) => ({ entry, rows: verifiedCostRows(entry) }))
+    .filter(({ rows }) => rows.some((row) => row.median !== null));
 
   const grouped = groups
     .map((group) => ({
@@ -124,7 +148,7 @@ export default function GrantsPage() {
         <dl className="mt-8 grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-3">
           {[
             ["Supports tracked", String(config.grants.length)],
-            ["Amounts confirmed", `${confirmed} / ${config.grants.length}`],
+            ["Single amounts published", `${confirmed} / ${config.grants.length}`],
             ["Rule sets", String(config.eligibility.length)],
           ].map(([label, value]) => (
             <div key={label} className="bg-ground px-4 py-4">
@@ -202,6 +226,91 @@ export default function GrantsPage() {
           </ul>
         </section>
       ))}
+
+      {medianCosts.length > 0 ? (
+        <section id="median-costs" className="mt-14">
+          <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line pb-3">
+            <h2 className="text-xl text-ink sm:text-2xl">
+              SEAI median installed costs
+            </h2>
+            <span className="label tabular-nums">
+              {medianCosts.length} measures with medians
+            </span>
+          </div>
+
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
+            SEAI publishes a median installed cost for these measures. A median
+            is a typical figure, not a quote. Where SEAI has not published one,
+            the measure is left out rather than given a made-up range. Ranges
+            that have not been verified are not added to totals. Internal and
+            external wall insulation has two published medians, one per route,
+            so its grant page shows the range between them instead of one row.
+          </p>
+
+          <div className="mt-6 overflow-x-auto">
+            <table className="w-full min-w-[760px] border-collapse text-left">
+              <caption className="sr-only">
+                SEAI median installed cost by measure and house type
+              </caption>
+              <thead>
+                <tr className="border-b border-line">
+                  <th scope="col" className="label py-3 pr-4">
+                    Measure
+                  </th>
+                  {MEDIAN_COLUMNS.map((column) => (
+                    <th
+                      key={column.label}
+                      scope="col"
+                      className="label py-3 pr-4 text-right"
+                    >
+                      {column.label}
+                    </th>
+                  ))}
+                  <th scope="col" className="label py-3 text-right">
+                    Checked
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {medianCosts.map(({ entry, rows }) => (
+                  <tr key={entry.id} className="border-b border-line align-top">
+                    <th
+                      scope="row"
+                      className="py-3 pr-4 text-sm font-normal text-ink"
+                    >
+                      {entry.name}
+                      <span className="mt-1 block text-xs text-muted">
+                        {entry.unit ?? "per home"}
+                      </span>
+                    </th>
+                    {MEDIAN_COLUMNS.map((column) => {
+                      const value = medianFor(rows, column.types);
+
+                      return (
+                        <td
+                          key={column.label}
+                          className="py-3 pr-4 text-right font-mono text-sm tabular-nums text-ink"
+                        >
+                          {value === null ? "Not published" : formatEur(value)}
+                        </td>
+                      );
+                    })}
+                    <td className="py-3 text-right text-xs text-muted">
+                      {formatIsoDate(entry.lastVerified)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <p className="mt-3 max-w-2xl text-xs leading-relaxed text-muted">
+            Source: SEAI median cost publications, January to June 2026. A
+            median is not a quote. The One Stop Shop row is a whole-project
+            median, not a single measure.
+          </p>
+        </section>
+      ) : null}
 
       <div className="mt-10 border border-line px-5 py-4">
         <p className="label">How these pages are maintained</p>

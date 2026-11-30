@@ -38,6 +38,18 @@ const wallType = z.enum(["cavity", "solid", "timber_frame", NOT_SURE], REQUIRED)
 
 const atticInsulation = z.enum(["none", "some", "good", NOT_SURE], REQUIRED);
 
+const wallInsulation = z.enum(
+  ["none", "cavity", "internal", "external", NOT_SURE],
+  REQUIRED,
+);
+
+// The windows grant needs the BER Advisory Report rating for both the attic
+// and the walls, not just evidence that some insulation was installed.
+const fabricRating = z.enum(
+  ["both_good", "needs_improvement", "not_checked", NOT_SURE],
+  REQUIRED,
+);
+
 const windowType = z.enum(
   ["single", "double_old", "double_modern", NOT_SURE],
   REQUIRED,
@@ -47,7 +59,8 @@ const heatingFuel = z.enum([
   "oil",
   "gas",
   "solid_fuel",
-  "electric",
+  "electric_storage",
+  "electric_panel",
   "heat_pump",
   NOT_SURE,
 ], REQUIRED);
@@ -63,8 +76,6 @@ const berRating = z.enum([
   "none",
   NOT_SURE,
 ], REQUIRED);
-
-const yesNoUnsure = z.enum(["yes", "no", NOT_SURE], REQUIRED);
 
 const intendedWorks = z.enum([
   "attic",
@@ -94,6 +105,11 @@ const heatLossIndicator = z.enum(
   REQUIRED,
 );
 
+const berImprovement = z.enum(
+  ["yes", "no", "not_assessed", NOT_SURE],
+  REQUIRED,
+);
+
 const propertyUse = z.enum([
   "owner_occupier",
   "landlord",
@@ -102,16 +118,33 @@ const propertyUse = z.enum([
   NOT_SURE,
 ], REQUIRED);
 
+// Each option is a payment plus the condition that makes it qualify. A bare
+// "yes" could not support the Warmer Homes rule because Jobseeker's and
+// Disability Allowance only count after 6 months and with a child under 7.
+const welfarePayment = z.enum(
+  [
+    "fuel_or_family_payment",
+    "jobseekers_6m_child_under_7",
+    "disability_6m_child_under_7",
+    "carers_living_with_cared_person",
+    "none",
+    NOT_SURE,
+  ],
+  REQUIRED,
+);
+
 export const answersSchema = z.object({
   homeType,
   buildYear,
   wallType,
   atticInsulation,
+  wallInsulation,
+  fabricRating,
   windowType,
   heatingFuel,
   heatLossIndicator,
   berRating,
-  hasSolarPv: yesNoUnsure,
+  berImprovement,
   intendedWorks: z
     .array(intendedWorks, {
       error: "Pick at least one, or choose not sure yet",
@@ -123,12 +156,49 @@ export const answersSchema = z.object({
     })
     .min(1, "Pick at least one, or choose not sure"),
   propertyUse,
-  welfarePayment: yesNoUnsure,
+  welfarePayment,
 });
 
 export type Answers = z.infer<typeof answersSchema>;
 export type QuestionId = keyof Answers;
 
-/** A draft is any subset: answers are saved as they are given, not at the end. */
-export const draftAnswersSchema = answersSchema.partial();
+/**
+ * A draft is any subset: answers are saved as they are given, not at the end.
+ * The old generic electric answer could mean storage or panel heating, so it
+ * resumes as "not sure". The old generic welfare yes cannot be trusted to meet
+ * the 6 month and child conditions, so it resumes as "not sure" too. The old
+ * no maps cleanly to none.
+ */
+export const draftAnswersSchema = answersSchema.partial().extend({
+  heatingFuel: z.preprocess(
+    (value) => (value === "electric" ? NOT_SURE : value),
+    heatingFuel.optional(),
+  ),
+  welfarePayment: z.preprocess(
+    (value) => {
+      if (value === "yes") return NOT_SURE;
+      if (value === "no") return "none";
+      return value;
+    },
+    welfarePayment.optional(),
+  ),
+});
 export type DraftAnswers = z.infer<typeof draftAnswersSchema>;
+
+/**
+ * A complete answer set, upgrading a draft saved before a question existed.
+ * The fabric rating was added after the first share links and drafts, so a
+ * missing value becomes "not sure" rather than making the plan unquotable.
+ * The older heating and welfare answers are migrated by the draft schema.
+ */
+export function completeDraftAnswers(value: unknown): Answers | null {
+  const draft = draftAnswersSchema.safeParse(value);
+  if (!draft.success) return null;
+
+  const completed = answersSchema.safeParse({
+    ...draft.data,
+    fabricRating: draft.data.fabricRating ?? NOT_SURE,
+  });
+
+  return completed.success ? completed.data : null;
+}

@@ -10,7 +10,7 @@ import {
   type QuoteFormState,
 } from "@/lib/leads/schema";
 import { buildLeadSnapshot } from "@/lib/leads/snapshot";
-import { answersSchema } from "@/lib/questionnaire/schema";
+import { completeDraftAnswers } from "@/lib/questionnaire/schema";
 
 export async function submitQuote(
   _previous: QuoteFormState,
@@ -51,15 +51,13 @@ export async function submitQuote(
     };
   }
 
-  const parsedAnswers = answersSchema.safeParse(rawAnswers);
-  if (!parsedAnswers.success) {
+  const answers = completeDraftAnswers(rawAnswers);
+  if (!answers) {
     return {
       status: "error",
       message: "Your answers are incomplete. Start the check again.",
     };
   }
-
-  const answers = parsedAnswers.data;
   const result = buildResult(answers, config);
 
   if (result.plan.length === 0) {

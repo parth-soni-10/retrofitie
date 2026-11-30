@@ -13,7 +13,7 @@ import { absoluteUrl, DISCLAIMER } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Disclaimer",
   description:
-    "RetrofitIE is an independent planning tool. Grant amounts, eligibility, costs and BER estimates are estimates, not approval or advice.",
+    "RetrofitIE is an independent planning tool. Grant amounts, eligibility and costs are checked figures, not approval or advice.",
   alternates: { canonical: absoluteUrl("/disclaimer") },
 };
 
@@ -56,23 +56,20 @@ export default function DisclaimerPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="Costs are ranges">
+      <LegalSection title="Costs are typical figures, not quotes">
         <p>
-          Installed cost ranges are estimates before any grant. They are not
-          quotes. The real price depends on the house, the contractor and what
-          the work turns up. Get written quotes before you commit.
+          Installed costs are published SEAI medians or checked ranges before
+          any grant. A median is the mid-point of completed jobs, not a quote.
+          The real price depends on the house, the contractor and what the work
+          turns up. Get written quotes before you commit.
         </p>
       </LegalSection>
 
-      <LegalSection title="BER and bill estimates">
+      <LegalSection title="BER assessments, not estimates">
         <p>
-          BER band movement and annual bill savings are labelled heuristics, not
-          a BER calculation or an energy model. They are shown as a range with a
-          method note, and they are not a prediction of your bill.
-        </p>
-        <p>
-          A BER assessment is a separate cost, carried out by a registered BER
-          assessor. It is not a grant.
+          We do not publish a BER band or a bill saving estimate for individual
+          measures. A BER assessment is a separate cost, carried out by a
+          registered BER assessor. It is not a grant.
         </p>
       </LegalSection>
 

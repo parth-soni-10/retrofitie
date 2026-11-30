@@ -103,10 +103,11 @@ describe("buildPlan", () => {
     const attic = plan.find((step) => step.grantId === "attic");
 
     expect(attic?.cost).toEqual({
-      status: "range",
+      status: "checked",
       low: 1200,
       high: 2400,
       checked: "2026-11-29",
+      median: false,
     });
   });
 
@@ -114,7 +115,7 @@ describe("buildPlan", () => {
     const plan = buildPlan(data(), ALL_OK, answers({ intendedWorks: ["walls"] }));
     const walls = plan.find((step) => step.grantId === "walls");
 
-    expect(walls?.cost).toEqual({ status: "pending" });
+    expect(walls?.cost).toEqual({ status: "none" });
   });
 
   it("ignores a work with no mapping", () => {

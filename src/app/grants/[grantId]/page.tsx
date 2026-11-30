@@ -49,11 +49,35 @@ type Props = {
   params: Promise<{ grantId: string }>;
 };
 
-function amountAnswer(entry: GrantEntry, amount: string | null): string {
+type AmountKind = "range" | "cap" | "figure";
+
+function amountAnswer(
+  entry: GrantEntry,
+  amount: string | null,
+  amountKind: AmountKind,
+): string {
   if (amount) {
-    return `The last checked figure is ${amount}${
-      entry.unit ? ` ${entry.unit}` : ""
-    }. It is a reference figure, not a quote, and SEAI decides the final amount.`;
+    const unit = entry.unit ? ` ${entry.unit}` : "";
+
+    if (amount.startsWith("From ")) {
+      return `The last checked figures start at ${amount.slice(5)}${unit}. They vary by home type. They are references, not quotes, and SEAI decides the final amount.`;
+    }
+
+    const copied = `The last checked ${amountKind} is ${amount}${unit}.`;
+
+    if (amountKind === "range") {
+      return `${copied} The lower end is the lower published route amount and the higher end is the higher route amount. The route and home type decide which applies. It is a reference, not a quote, and SEAI decides the final amount.`;
+    }
+
+    if (entry.kind === "finance") {
+      return `${copied} This is a borrowing limit, not a grant. The lender sets the rate, term and approval.`;
+    }
+
+    if (amountKind === "cap") {
+      return `${copied} It is a ceiling, not a fixed payment. It is a reference, not a quote, and SEAI decides the final amount.`;
+    }
+
+    return `${copied} It is a reference, not a quote, and SEAI decides the final amount.`;
   }
 
   if (entry.kind === "cost_only") {
@@ -69,6 +93,39 @@ function amountAnswer(entry: GrantEntry, amount: string | null): string {
   }
 
   return "The grant amount is still being checked against SEAI. Until it is confirmed, this page does not publish a number, and the planner leaves it out of any total.";
+}
+
+function amountNote(
+  entry: GrantEntry,
+  amountKind: AmountKind,
+  amountVerified: boolean,
+): string {
+  if (amountVerified) {
+    if (amountKind === "range") {
+      return "These are the published caps for the lower and higher route, not a quote range. The route and home type decide which applies; SEAI decides the final amount.";
+    }
+    if (entry.kind === "finance") {
+      return "This is the maximum you can borrow, not a grant. The lender sets the rate, term and approval.";
+    }
+    if (amountKind === "cap") {
+      return "A cap is a ceiling, not a fixed payment. SEAI decides the final amount, which can be lower.";
+    }
+    return "Every figure shown is what we last read from the source. None is a quote or an approval.";
+  }
+
+  if (entry.status === "VERIFIED" && entry.kind === "scheme") {
+    return "This route has no single amount. The grant values depend on the measures and the home type, and a One Stop Shop deducts them from the works.";
+  }
+  if (entry.status === "VERIFIED" && entry.kind === "cost_only") {
+    return "This is a cost, not a grant. It appears in your total rather than coming off it.";
+  }
+  if (entry.kind === "cost_only") {
+    return "This is a cost, not a grant. It appears in your total rather than coming off it.";
+  }
+  if (entry.kind === "finance") {
+    return "This is a loan, not a grant. You repay it over the term your lender sets.";
+  }
+  return "No number is published until it has a source and a quoted figure. Meanwhile the planner leaves it out of totals.";
 }
 
 function stackingAnswer(entry: StackingEntry): string {
@@ -126,12 +183,32 @@ export default async function GrantPage({ params }: Props) {
   const amount = grantAmountLabel(entry);
   const amountRows = verifiedAmountRows(entry);
   const amountVerified = amount !== null;
+  const amountIsRange = Object.values(entry.amountRangeByHomeType ?? {}).some(
+    ([low, high]) => low !== null && high !== null,
+  );
+  const amountKind: AmountKind = amountIsRange
+    ? "range"
+    : entry.amountType === "cap"
+      ? "cap"
+      : "figure";
   const step = planStepFor(entry.id);
   const { previous, next } = planNeighbours(entry.id);
   const previousGrant = previous ? grantById(previous.grantId) : undefined;
   const nextGrant = next ? grantById(next.grantId) : undefined;
   const costEntry = costEntryFor(entry.id);
   const costRows = verifiedCostRows(costEntry);
+  const costIsMedian =
+    costRows.length > 0 && costRows.every((row) => row.median !== null);
+  const routeCostRange = amountIsRange && costRows.length > 0 && !costIsMedian;
+  const figureStatus = amountVerified
+    ? "Checked"
+    : entry.status === "VERIFIED"
+      ? entry.kind === "scheme"
+        ? "No single amount"
+        : entry.kind === "cost_only"
+          ? "You pay"
+          : "Pending"
+      : "Pending";
   const stacking = stackingFor(entry.id);
 
   const related = config.grants
@@ -145,7 +222,7 @@ export default async function GrantPage({ params }: Props) {
     },
     {
       question: `How much is ${entry.name}?`,
-      answer: amountAnswer(entry, amount),
+      answer: amountAnswer(entry, amount, amountKind),
     },
     {
       question: `Who may qualify for ${entry.name}?`,
@@ -215,13 +292,16 @@ export default async function GrantPage({ params }: Props) {
     ],
   };
 
-  const amountNote = amountVerified
-    ? "This is the amount we last read from the source. It is not a quote and it is not approval."
-    : entry.kind === "cost_only"
-      ? "This is a cost, not a grant. It appears in your total rather than coming off it."
-      : entry.kind === "finance"
-        ? "This is a loan, not a grant. You repay it over the term your lender sets."
-        : "No number is published until it has a source and a quoted figure. Meanwhile the planner leaves it out of totals.";
+  const note = amountNote(entry, amountKind, amountVerified);
+  const amountHeading = amountVerified
+    ? amountKind === "range"
+      ? "Checked range"
+      : amountKind === "cap"
+        ? "Checked cap"
+        : amountRows.length > 0
+          ? "Checked figures"
+          : "Checked figure"
+    : "Figure status";
 
   const costLabel =
     entry.kind === "cost_only"
@@ -270,14 +350,12 @@ export default async function GrantPage({ params }: Props) {
 
         <div className="lg:col-span-4">
           <div className="border border-line bg-raised px-5 py-5">
-            <p className="label">
-              {amountVerified ? "Checked figure" : "Figure status"}
-            </p>
+            <p className="label">{amountHeading}</p>
             <div className="mt-4">
               <VerifiedFigure
                 amountLabel={amount}
                 rows={amountRows}
-                unit={entry.amountType === "percentage" ? null : entry.unit}
+                unit={entry.unit}
                 sourceUrl={entry.sourceUrl}
                 lastVerified={entry.lastVerified}
                 sourceLabel={grantSourceLabel(entry.sourceUrl)}
@@ -285,7 +363,7 @@ export default async function GrantPage({ params }: Props) {
               />
             </div>
             <p className="mt-4 text-xs leading-relaxed text-muted">
-              {amountNote}
+              {note}
             </p>
           </div>
         </div>
@@ -355,8 +433,12 @@ export default async function GrantPage({ params }: Props) {
 
           <section className="mt-14">
             <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line pb-3">
-              <h2 className="text-xl text-ink sm:text-2xl">What it may cost</h2>
-              <span className="label">{costLabel}</span>
+              <h2 className="text-xl text-ink sm:text-2xl">
+                {costIsMedian ? "SEAI median cost" : "What it may cost"}
+              </h2>
+              <span className="label">
+                {costIsMedian ? "Published median" : costLabel}
+              </span>
             </div>
 
             {entry.kind === "finance" ? (
@@ -369,35 +451,48 @@ export default async function GrantPage({ params }: Props) {
               <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">
                 This is a route through the process, not a single priced
                 measure. The planner shows it as a route rather than a line with
-                a cost range.
+                a cost figure.
               </p>
             ) : !entry.standalone ? (
               <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">
                 This is a top-up measure. It comes off a job you are already
-                doing, so it carries no standalone cost range. The planner does
+                doing, so it carries no standalone cost figure. The planner does
                 not add a separate step for it.
               </p>
             ) : costRows.length > 0 ? (
               <>
                 <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">
-                  Typical installed cost before any grant, from checked
-                  sources. A range is not a quote.
+                  {costEntry?.description ??
+                    "Typical installed cost before any grant, from checked sources."}{" "}
+                  {costIsMedian
+                    ? "SEAI publishes a median installed cost for this measure. The median is a typical figure, not a quote. Only this published median is added to your total; an unverified range is left out."
+                    : "A range is not a quote."}
                 </p>
                 <table className="mt-6 w-full border-collapse text-left">
                   <caption className="sr-only">
-                    Typical {entry.name.toLowerCase()} cost by house type
+                    {costIsMedian
+                      ? `SEAI median ${(costEntry?.name ?? entry.name).toLowerCase()} cost by house type`
+                      : `Typical ${(costEntry?.name ?? entry.name).toLowerCase()} cost by house type`}
                   </caption>
                   <thead>
                     <tr className="border-b border-line">
                       <th scope="col" className="label py-3 pr-4">
                         House type
                       </th>
-                      <th scope="col" className="label py-3 pr-4 text-right">
-                        Low
-                      </th>
-                      <th scope="col" className="label py-3 text-right">
-                        High
-                      </th>
+                      {costIsMedian ? (
+                        <th scope="col" className="label py-3 text-right">
+                          SEAI median
+                        </th>
+                      ) : (
+                        <>
+                          <th scope="col" className="label py-3 pr-4 text-right">
+                            {routeCostRange ? "Lower route" : "Low"}
+                          </th>
+                          <th scope="col" className="label py-3 text-right">
+                            {routeCostRange ? "Higher route" : "High"}
+                          </th>
+                        </>
+                      )}
                     </tr>
                   </thead>
                   <tbody>
@@ -409,12 +504,20 @@ export default async function GrantPage({ params }: Props) {
                         >
                           {row.label}
                         </th>
-                        <td className="py-3 pr-4 text-right font-mono text-sm tabular-nums text-ink">
-                          {formatEur(row.low)}
-                        </td>
-                        <td className="py-3 text-right font-mono text-sm tabular-nums text-ink">
-                          {formatEur(row.high)}
-                        </td>
+                        {costIsMedian ? (
+                          <td className="py-3 text-right font-mono text-sm tabular-nums text-ink">
+                            {row.median === null ? "Not published" : formatEur(row.median)}
+                          </td>
+                        ) : (
+                          <>
+                            <td className="py-3 pr-4 text-right font-mono text-sm tabular-nums text-ink">
+                              {row.low === null ? "Not published" : formatEur(row.low)}
+                            </td>
+                            <td className="py-3 text-right font-mono text-sm tabular-nums text-ink">
+                              {row.high === null ? "Not published" : formatEur(row.high)}
+                            </td>
+                          </>
+                        )}
                       </tr>
                     ))}
                   </tbody>
@@ -422,15 +525,18 @@ export default async function GrantPage({ params }: Props) {
                 <p className="mt-3 text-xs leading-relaxed text-muted">
                   Last checked{" "}
                   {formatIsoDate(costEntry?.lastVerified ?? entry.lastVerified)}
-                  . Ranges move with the house, the contractor and what the work
-                  turns up.
+                  . {costIsMedian
+                    ? "This is the published SEAI median, not a quote. A median moves with the sample, the house and the contractor."
+                    : routeCostRange
+                      ? "The lower and higher ends are the published medians for the two routes, not a quote range. The route, house and contractor decide the final price."
+                      : "Ranges move with the house, the contractor and what the work turns up."}
                 </p>
               </>
             ) : (
               <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">
                 {entry.kind === "cost_only"
                   ? "The typical cost is still being checked. The planner keeps this in your total as a cost rather than a grant."
-                  : "The installed cost range is still being checked against SEAI and contractor quotes. The planner shows a range only when both ends are confirmed."}
+                  : "No current installed cost is published for this measure. Ask a registered contractor for a quote; the planner leaves the total incomplete rather than inventing a figure."}
               </p>
             )}
           </section>
@@ -515,7 +621,7 @@ export default async function GrantPage({ params }: Props) {
                     ? `Step ${step.order} of ${config.plan.steps.length}`
                     : "Route or finance",
                 ],
-                ["Amount", amountVerified ? "Checked" : "Pending"],
+                ["Amount", figureStatus],
                 ["Last checked", formatIsoDate(entry.lastVerified)],
               ].map(([label, value]) => (
                 <div

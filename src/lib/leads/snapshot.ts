@@ -1,7 +1,6 @@
 import { config } from "@/lib/config";
 import {
   buildResult,
-  type PlanBer,
   type PlanCost,
   type PlanStep,
   type Verdict,
@@ -15,7 +14,6 @@ export type LeadPlanStep = {
   verdict: Verdict;
   standalone: boolean;
   cost: PlanCost;
-  ber: PlanBer;
 };
 
 export type LeadPlanSnapshot = {
@@ -46,7 +44,6 @@ export function buildLeadSnapshot(answers: Answers): LeadPlanSnapshot {
       verdict: step.verdict,
       standalone: step.standalone,
       cost: step.cost,
-      ber: step.ber,
     })),
   };
 }

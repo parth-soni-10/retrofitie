@@ -9,6 +9,7 @@ import {
   type PlanStepConfig,
   type StackingEntry,
 } from "@/lib/config";
+import { costFor } from "@/lib/engine/costs";
 import { formatEur } from "@/lib/format";
 
 export const GRANT_KIND_LABELS: Record<GrantEntry["kind"], string> = {
@@ -55,34 +56,38 @@ export function grantPageTitle(entry: GrantEntry): string {
   return `${entry.name}: eligibility and support`;
 }
 
+/**
+ * The checked amount for one home type as a [low, high] pair, or null.
+ * A fixed amount is a single point; a route-dependent cap keeps both ends.
+ */
+export function grantAmountRangeFor(
+  entry: GrantEntry,
+  homeType?: HomeType | null,
+): [number, number] | null {
+  if (!homeType) return null;
+
+  const published = entry.amountRangeByHomeType?.[homeType];
+  if (published) {
+    const [low, high] = published;
+    if (low !== null && high !== null) return [low, high];
+  }
+
+  const amount = entry.amountByHomeType?.[homeType] ?? entry.amountEur;
+  return amount === null || amount === undefined ? null : [amount, amount];
+}
+
 /** True when a verified entry has at least one checked euro figure. */
 export function hasVerifiedAmount(entry: GrantEntry): boolean {
   if (entry.status !== "VERIFIED") return false;
-  if (entry.amountEur !== null) return true;
-
-  return Object.values(entry.amountByHomeType ?? {}).some(
-    (amount) => amount !== null && amount !== undefined,
+  return HOME_TYPES.some(
+    (homeType) => grantAmountRangeFor(entry, homeType) !== null,
   );
 }
 
-/** The checked amount for a home type, falling back to the single figure. */
-export function grantAmountFor(
-  entry: GrantEntry,
-  homeType?: HomeType | null,
-): number | null {
-  if (homeType) {
-    const amount = entry.amountByHomeType?.[homeType];
-    if (amount !== null && amount !== undefined) return amount;
-  }
-
-  return entry.amountEur;
-}
-
 /**
- * The checked figure, or null when the entry is not verified. A percentage
- * grant is not a euro amount, so it is formatted as a percentage. Without a
- * home type, a per-type entry shows its lowest figure so a list row cannot
- * overstate the grant.
+ * The checked figure, or null when the entry is not verified. Without a home
+ * type, a per-type fixed amount shows its lowest figure so a list row cannot
+ * overstate it; a per-type cap shows its highest ceiling.
  */
 export function grantAmountLabel(
   entry: GrantEntry,
@@ -90,38 +95,41 @@ export function grantAmountLabel(
 ): string | null {
   if (!hasVerifiedAmount(entry)) return null;
 
-  if (entry.amountType === "percentage") {
-    return entry.amountEur === null ? null : `${entry.amountEur}%`;
-  }
-
   if (homeType) {
-    const amount = grantAmountFor(entry, homeType);
-    if (amount === null) return null;
-    return entry.amountType === "cap"
-      ? `Up to ${formatEur(amount)}`
-      : formatEur(amount);
+    const range = grantAmountRangeFor(entry, homeType);
+    if (!range) return null;
+    if (range[0] === range[1]) {
+      return entry.amountType === "cap"
+        ? `Up to ${formatEur(range[0])}`
+        : formatEur(range[0]);
+    }
+    return `${formatEur(range[0])} to ${formatEur(range[1])}`;
   }
 
-  const perType = HOME_TYPES.flatMap((type) => {
-    const amount = entry.amountByHomeType?.[type];
-    return amount === null || amount === undefined ? [] : [amount];
+  const ranges = HOME_TYPES.flatMap((type) => {
+    const range = grantAmountRangeFor(entry, type);
+    return range ? [range] : [];
   });
+  if (ranges.length === 0) return null;
 
-  if (perType.length > 0) {
-    const low = Math.min(...perType);
-    const high = Math.max(...perType);
-    if (entry.amountType === "cap") return `Up to ${formatEur(high)}`;
-    return low === high ? formatEur(low) : `From ${formatEur(low)}`;
+  const low = Math.min(...ranges.map(([value]) => value));
+  const high = Math.max(...ranges.map(([, value]) => value));
+
+  if (entry.amountRangeByHomeType) {
+    return `${formatEur(low)} to ${formatEur(high)}`;
   }
-
-  if (entry.amountEur === null) return null;
-  return entry.amountType === "cap"
-    ? `Up to ${formatEur(entry.amountEur)}`
-    : formatEur(entry.amountEur);
+  if (entry.amountType === "cap") return `Up to ${formatEur(high)}`;
+  return low === high ? formatEur(low) : `From ${formatEur(low)}`;
 }
 
-/** Long copy for a figure that is still being checked. */
+/** Long copy for a figure that is still being checked or is not a single sum. */
 export function grantPendingLabel(entry: GrantEntry): string {
+  if (entry.status === "VERIFIED" && entry.kind === "cost_only") {
+    return "You pay for this; it is not a grant";
+  }
+  if (entry.status === "VERIFIED" && entry.kind === "scheme") {
+    return "No single amount; the route is checked";
+  }
   if (entry.kind === "cost_only") {
     return "Typical cost being updated, check SEAI";
   }
@@ -136,6 +144,12 @@ export function grantPendingLabel(entry: GrantEntry): string {
 
 /** A short version for dense list rows. */
 export function grantPendingShortLabel(entry: GrantEntry): string {
+  if (entry.status === "VERIFIED" && entry.kind === "cost_only") {
+    return "You pay";
+  }
+  if (entry.status === "VERIFIED" && entry.kind === "scheme") {
+    return "Route";
+  }
   if (entry.kind === "cost_only") return "Cost pending";
   if (entry.kind === "finance") return "Rate pending";
   return "Amount pending";
@@ -208,7 +222,12 @@ type VerifiedAmountRow = {
 
 /** Checked amounts that can be shown as a per-home-type table. */
 export function verifiedAmountRows(entry: GrantEntry): VerifiedAmountRow[] {
-  if (!hasVerifiedAmount(entry) || !entry.amountByHomeType) return [];
+  if (
+    !hasVerifiedAmount(entry) ||
+    (!entry.amountByHomeType && !entry.amountRangeByHomeType)
+  ) {
+    return [];
+  }
 
   return HOME_TYPES.flatMap((homeType) => {
     const amountLabel = grantAmountLabel(entry, homeType);
@@ -224,27 +243,29 @@ export function verifiedAmountRows(entry: GrantEntry): VerifiedAmountRow[] {
   });
 }
 
-type VerifiedCostRow = {
+export type VerifiedCostRow = {
   homeType: HomeType;
   label: string;
-  low: number;
-  high: number;
+  low: number | null;
+  high: number | null;
+  median: number | null;
 };
 
-/** Cost rows that are safe to show: verified entry, both ends present. */
+/** Cost rows that are safe to show: a published median or a verified range. */
 export function verifiedCostRows(entry: CostEntry | undefined): VerifiedCostRow[] {
-  if (!entry || entry.status !== "VERIFIED") return [];
+  if (!entry) return [];
 
-  return HOME_TYPES.flatMap((homeType) => {
-    const [low, high] = entry.costRangeEur[homeType];
-    if (low === null || high === null) return [];
+  return HOME_TYPES.flatMap((homeType): VerifiedCostRow[] => {
+    const cost = costFor(entry, homeType);
+    if (cost.status !== "checked") return [];
 
     return [
       {
         homeType,
         label: HOME_TYPE_LABELS[homeType],
-        low,
-        high,
+        low: cost.median ? null : cost.low,
+        high: cost.median ? null : cost.high,
+        median: cost.median ? cost.low : null,
       },
     ];
   });

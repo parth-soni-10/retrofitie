@@ -1,7 +1,7 @@
 # RetrofitIE
 
 An Irish home-retrofit planner. A homeowner answers twelve questions and gets
-the SEAI grants they may qualify for, a cost range per upgrade, the net cost
+the SEAI grants they may qualify for, a typical cost per upgrade, the net cost
 after grants, and an ordered plan: fabric first, heat pump last.
 
 Free, anonymous, no account. Built to generate qualified contractor leads later.
@@ -45,6 +45,7 @@ Open http://localhost:3000.
 |--------|--------------|
 | `npm run dev` | Development server |
 | `npm run build` | Config check (warnings allowed), then production build |
+| `npm run build:live` | Fetch every source live, then run the strict production build; fails instead of shipping stale rates |
 | `npm run build:strict` | Config check that **fails** on unverified data, then build |
 | `npm run start` | Serve a production build |
 | `npm run lint` | ESLint (Next 16 no longer lints during `build`) |
@@ -53,7 +54,7 @@ Open http://localhost:3000.
 | `npm run test:e2e` | Playwright: wizard path, axe checks, grants, legal pages, sitemap |
 | `npm run check:config` | Validate `/config`; warns about unverified entries |
 | `npm run check:config:strict` | Same, but unverified entries are errors |
-| `npm run check:sources` | Compare every source page with its saved snapshot |
+| `npm run check:sources` | Fetch every source live and compare it with its snapshot; a rate-limited cache fallback is marked CACHED and fails |
 | `npm run verify:worksheet` | Regenerate `VERIFY_WORKSHEET.md` from the config |
 
 Run `npx playwright install chromium` once on a new machine before the e2e
@@ -65,7 +66,8 @@ The app builds for Cloudflare Workers with OpenNext. `freebuff.open-next.config.
 and `freebuff.wrangler.jsonc` hold the adapter and local Worker configuration.
 Set `NEXT_PUBLIC_SITE_URL` to the target https origin before building, because
 canonical URLs, the sitemap and structured data are generated at build time. For
-production, verify `/config` and build with `npm run build:strict`.
+production, verify `/config` and build with `npm run build:live`, which fetches
+every source live before the strict build.
 
 ## Config is the product
 
@@ -75,8 +77,7 @@ eligibility rules are allowed in components or functions.
 | File | Holds |
 |------|-------|
 | `config/grants.json` | Every grant, scheme, loan and cost-only item |
-| `config/costs.json` | Typical installed cost range per measure, per home type |
-| `config/ber-impact.json` | Heuristic BER band movement and bill saving per measure |
+| `config/costs.json` | Typical installed cost median or range per measure, per home type |
 | `config/eligibility.json` | Rule sets referenced by `grants[].eligibility.ruleSetId` |
 | `config/stacking.json` | Combined caps and stacking questions between grants |
 | `config/plan.json` | Plan order, conditional routes and works-to-grants mapping |
@@ -112,8 +113,10 @@ It additionally fails on unverified entries when run with `--strict` /
 `STRICT_CONFIG=1`.
 
 **For the Cloudflare production build:** set `STRICT_CONFIG=1` and use
-`npm run build:strict`. Until the config is filled in, that build is supposed
-to fail. That is the point of the gate.
+`npm run build:live`. It fetches every source live, then runs the strict config
+check and build, so neither a stale rate nor an unverified entry can ship. Until
+the config is filled in, that build is supposed to fail. That is the point of
+the gate.
 
 ### Verifying figures
 
@@ -123,9 +126,30 @@ status flip. Each save appends a line to `config/changelog.jsonl`, so the next
 person can see what moved and when.
 
 `npm run check:sources` opens every source URL in headless Chromium, hashes the
-visible text and compares it with `config/source-snapshots.json`. A change is a
-prompt to re-check the figure; nothing is edited automatically. After reviewing
-the page, `npm run check:sources -- --accept` records the new content.
+visible text and compares it with `config/source-snapshots.json`. PDFs are
+downloaded and read with `pdftotext` from poppler. It also checks that every
+number in each stored `sourceQuote` appears in the fetched text; a missing
+number is a hard failure, so a hand-edited figure cannot pass as sourced data.
+A change is a prompt to re-check the figure; nothing is edited automatically.
+Live is the default. A normal check never starts from the cache; it fetches every
+source and fails if one cannot be read live. Fresh text is written to
+`.cache/sources`. If a live request is rate limited, a cached copy less than
+seven days old may be used only so the output still shows what was compared.
+Each such source is labelled CACHED, its quote check is skipped, and the run
+exits non-zero, so old text can never pass as a live check. After reviewing the
+page, `npm run check:sources -- --accept` records the new content. It refuses a
+cached copy.
+
+The check runs at build and CI time, not in the browser when someone uses the
+planner. SEAI sits behind a Cloudflare bot challenge and rate-limits repeated
+automated requests; a request-time fetch would fail for users and could get the
+site blocked. The supported way around that is a fresh GitHub-hosted runner:
+`npm run build:live` fetches every source live before every CI build, and the
+daily source-drift job does the same. Both fail rather than ship a stale rate.
+A developer IP can hit SEAI's limit. The check then labels the affected sources
+CACHED and fails; run it again when the limit clears. A cached run is never a
+pass. PDF extraction needs `pdftotext` from poppler
+(`sudo apt-get install poppler-utils` on Ubuntu).
 
 `npm run verify:worksheet` writes `VERIFY_WORKSHEET.md`: every null value, its
 verifier note and the source page beside it. It is generated from the config, so
@@ -138,6 +162,17 @@ filled without a schema change.
 When SEAI publishes a different amount for each home type, the grant stores the
 figures in `amountByHomeType` and leaves `amountEur` null. The grant page shows
 the full table and the totals use the selected house type.
+
+When the amount depends on a route the survey cannot choose, such as internal
+or external wall insulation, the grant stores a `[low, high]` pair per home type
+in `amountRangeByHomeType` and leaves `amountByHomeType` null. The page shows
+the range for the selected house type and the overall range in lists.
+`check:config` rejects an entry that has both a single amount and a range.
+Grant amounts are `fixed` or `cap`; a cap is shown as Up to and is never
+deducted from a total. Cost selection uses `medianByHomeType` when present, and
+otherwise a complete `costRangeEur`; a median is never padded into a zero-width
+range. The wall entry is the one range because its two published medians are
+route endpoints.
 
 ## Grants pages
 
@@ -158,7 +193,7 @@ build time. An unknown id calls `notFound()`. Adding a grant to
 new route file.
 
 Amounts follow one rule: a number appears only when the entry is `VERIFIED` and
-has a source, a quote and a date. `grantAmountLabel` formats percentages and
+has a source, a quote and a date. `grantAmountLabel` formats fixed and capped
 euro amounts, and `VerifiedFigure` renders that checked label.
 
 ## Search and structured data
@@ -258,10 +293,13 @@ secrets exist, so rebuild after adding the Supabase values.
 
 The lead table stores the contact details, the full answers, the consent wording
 and a snapshot of the plan and figures at the time of the request. The
-`retentionMonths` value in `config/meta.json` is not enforced by a scheduled job
-yet. Add one before launch. Contractor distribution is still manual: `/admin`
-reviews requests and records a status. The consent wording in
-`src/lib/leads/schema.ts` still needs a solicitor's review.
+`retentionMonths` value in `config/meta.json` is 12. The migration
+`supabase/migrations/20261130000001_lead_retention.sql` adds the daily
+`purge-expired-leads` pg_cron job and its count-only log. It has not been applied
+or tested against a live project yet; apply it and confirm the cron job before
+launch. Contractor distribution is still manual: `/admin` reviews requests and
+records a status. The consent wording in `src/lib/leads/schema.ts` still needs a
+solicitor's review.
 
 ## Legal pages and data
 
@@ -278,7 +316,8 @@ launch:
 1. Set `contactEmail` in `config/meta.json`. Until it is set, the pages say the
    address is not published.
 2. Have a solicitor review the three pages and the quote consent wording.
-3. Add and test the scheduled deletion job for `retentionMonths`.
+3. Apply the retention migration, confirm the pg_cron job, and test a deletion
+   against a disposable Supabase project.
 4. Bump `disclaimerVersion` and `configVersion` when the wording or figures
    change.
 
@@ -319,7 +358,7 @@ contrast pair, not inverting the colours.
 src/app          routes, metadata files, server actions
 src/components   page components and UI primitives
 src/lib/config   schemas and the single config loader
-src/lib/engine   eligibility, plan, costs, totals, BER
+src/lib/engine   eligibility, plan, costs, totals
 src/lib/leads    quote schema, snapshot, storage, notification
 src/lib/supabase clients, env checks, session helpers
 config           the product data and its provenance
@@ -344,7 +383,7 @@ scripts          config gate and source snapshot check
 ## Monthly maintenance checklist
 
 1. Open each URL in `config/meta.json → sources`.
-2. Check every grant, threshold and cost range against them.
+2. Check every grant, threshold and cost figure against them.
 3. Update `lastVerified` on anything that changed.
 4. Update `lastVerified` in `config/meta.json`.
 5. Run `npm run check:config` and fix what it reports.

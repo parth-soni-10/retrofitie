@@ -28,7 +28,12 @@ import {
   type DraftAnswers,
   type QuestionId,
 } from "@/lib/questionnaire/schema";
-import { clearDraft, loadDraft, saveDraft } from "@/lib/questionnaire/storage";
+import {
+  clearDraft,
+  loadDraft,
+  saveDraft,
+  type SavedDraft,
+} from "@/lib/questionnaire/storage";
 import { cn } from "@/lib/utils";
 
 const EMPTY: Partial<Answers> = {};
@@ -49,6 +54,25 @@ function givenAnswers(values: Partial<Answers>): DraftAnswers {
       return !Array.isArray(value) || value.length > 0;
     }),
   ) as DraftAnswers;
+}
+
+/**
+ * Old drafts can be missing a question added after they were saved. Resume at
+ * the earlier step that holds it, but never move forward past the saved step.
+ */
+function resumeStep(saved: SavedDraft): number {
+  const latest = Math.min(saved.step, steps.length);
+  const parsed = answersSchema.safeParse(saved.answers);
+  if (parsed.success) return latest;
+
+  const invalid = new Set(
+    parsed.error.issues.map((issue) => String(issue.path[0])),
+  );
+  const first = steps.findIndex((step) =>
+    step.questions.some((question) => invalid.has(question.id)),
+  );
+
+  return first >= 0 ? Math.min(first, latest) : latest;
 }
 
 function formatSavedAt(iso: string): string {
@@ -162,7 +186,7 @@ export function Wizard() {
       if (!saved) return;
 
       reset(saved.answers);
-      setStep(Math.min(saved.step, steps.length));
+      setStep(resumeStep(saved));
       setResumedAt(saved.savedAt);
     }, 0);
 

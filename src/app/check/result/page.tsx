@@ -26,9 +26,10 @@ export default function ResultPage() {
           The house, the supports, and the order.
         </h1>
         <p className="mt-4 text-[0.95rem] leading-relaxed text-muted">
-          Read from your twelve answers and the grant file. A figure appears
-          only when both ends of its range have been checked, and where they
-          have not, the page says so.
+          Read from your answers and the grant file. A figure appears only when
+          it has a source, a quote and a check date. Where SEAI publishes a
+          median, the page labels it SEAI median rather than presenting it as a
+          range.
         </p>
       </header>
 

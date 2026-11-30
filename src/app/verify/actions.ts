@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { saveEntry, type EntryKind } from "@/lib/verify/workbench";
 
-const KINDS: readonly EntryKind[] = ["grant", "eligibility", "cost", "ber"];
+const KINDS: readonly EntryKind[] = ["grant", "eligibility", "cost"];
 
 function back(status: string, entry: string, message?: string) {
   const query = new URLSearchParams({ status, entry });

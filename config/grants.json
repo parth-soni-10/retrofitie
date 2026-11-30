@@ -56,39 +56,59 @@
   {
     "id": "wall_insulation_internal_external",
     "name": "Internal / external wall insulation",
-    "description": "Adding insulation to the inside or outside of solid walls. The biggest job, and the biggest comfort gain in older homes.",
+    "description": "Adding insulation to the inside or outside of solid walls. The grant depends on the route: internal dry lining or external wall insulation. The range runs from the internal amount to the external amount.",
     "kind": "grant",
     "amountEur": null,
-    "amountType": null,
+    "amountType": "cap",
     "unit": "per home",
     "eligibility": {
       "ruleSetId": "wall_insulation_internal_external",
-      "summary": "Home with solid or unfillable walls, built before a set year."
+      "summary": "Home with solid or timber-frame walls, built before 2011, where all external walls are insulated."
     },
-    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
-    "lastVerified": "2026-11-29",
-    "status": "NEEDS_VERIFICATION",
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants/wall-insulation",
+    "lastVerified": "2026-11-30",
+    "status": "VERIFIED",
     "effectiveFrom": null,
-    "validUntil": null
+    "validUntil": null,
+    "amountByHomeType": null,
+    "amountRangeByHomeType": {
+      "detached": [4500, 8000],
+      "semi_detached": [3500, 6000],
+      "mid_terrace": [2000, 3500],
+      "end_terrace": [3500, 6000],
+      "apartment": [1500, 3000],
+      "other": [null, null]
+    },
+    "sourceQuote": "Internal insulation (dry lining): apartment €1,500, mid-terrace €2,000, semi-detached or end of terrace €3,500, detached €4,500. External wall insulation (the wrap): apartment €3,000, mid-terrace €3,500, semi-detached or end of terrace €6,000, detached €8,000."
   },
   {
     "id": "wall_insulation_second_measure",
     "name": "Second wall insulation measure",
-    "description": "A further grant if you already had cavity or internal wall insulation and want to improve it again.",
+    "description": "A further grant where a previous cavity or internal wall grant was paid and the home now moves to a higher wall standard. The range runs from the internal amount to the external amount.",
     "kind": "grant",
     "standalone": false,
     "amountEur": null,
-    "amountType": null,
+    "amountType": "cap",
     "unit": "per home",
     "eligibility": {
       "ruleSetId": "wall_insulation_second_measure",
-      "summary": "Home that has already received an SEAI grant for cavity or internal wall insulation."
+      "summary": "Home that already received a cavity or internal wall grant and is adding internal or external insulation."
     },
-    "sourceUrl": "https://www.gov.ie/en/department-of-climate-energy-and-the-environment/publications/energy-upgrades",
-    "lastVerified": "2026-11-29",
-    "status": "NEEDS_VERIFICATION",
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants/wall-insulation",
+    "lastVerified": "2026-11-30",
+    "status": "VERIFIED",
     "effectiveFrom": null,
-    "validUntil": null
+    "validUntil": null,
+    "amountByHomeType": null,
+    "amountRangeByHomeType": {
+      "detached": [4500, 8000],
+      "semi_detached": [3500, 6000],
+      "mid_terrace": [2000, 3500],
+      "end_terrace": [3500, 6000],
+      "apartment": [1500, 3000],
+      "other": [null, null]
+    },
+    "sourceQuote": "Homeowners who previously received a grant for wall insulation, can now apply for a second wall insulation measure. Internal wall insulation: detached €4,500, semi-detached or end of terrace €3,500, mid-terrace €2,000, apartment €1,500. External wall insulation (the wrap): detached €8,000, semi-detached or end of terrace €6,000, mid-terrace €3,500, apartment €3,000."
   },
   {
     "id": "heat_pump_system",
@@ -120,7 +140,7 @@
   {
     "id": "boiler_scrappage",
     "name": "Boiler Scrappage Grant",
-    "description": "An extra payment when you replace an old oil, gas or solid-fuel boiler with a heat pump.",
+    "description": "An extra payment when you replace an old oil, gas or solid-fuel boiler, or an electric storage system, with a heat pump.",
     "kind": "grant",
     "standalone": false,
     "amountEur": 2000,
@@ -128,7 +148,7 @@
     "unit": "per home",
     "eligibility": {
       "ruleSetId": "boiler_scrappage",
-      "summary": "Home replacing a fossil-fuel boiler with a heat pump, subject to scheme terms."
+      "summary": "Home replacing a qualifying old heating system with a heat pump, subject to scheme terms."
     },
     "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants/heat-pump-systems",
     "lastVerified": "2026-11-30",
@@ -167,7 +187,7 @@
     "unit": "per home",
     "eligibility": {
       "ruleSetId": "solar_pv",
-      "summary": "Home built and occupied before a set year, with no existing SEAI-funded solar PV."
+      "summary": "Home built and occupied before a set year, with no previous solar PV grant."
     },
     "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants/solar-electricity-grant",
     "lastVerified": "2026-11-30",
@@ -198,14 +218,14 @@
   {
     "id": "windows_and_external_doors",
     "name": "Windows and external doors",
-    "description": "Replacing single-glazed or old windows and doors. Do the attic and walls first, because they lose more heat.",
+    "description": "Replacing single-glazed or old windows. The per-home figures here cover windows only; external doors are claimed separately, up to two. Do the attic and walls first, because they lose more heat.",
     "kind": "grant",
     "amountEur": null,
     "amountType": "fixed",
     "unit": "per home",
     "eligibility": {
       "ruleSetId": "windows_and_external_doors",
-      "summary": "Home built and occupied before a set year, upgrading to a minimum window U-value."
+      "summary": "Home built before 2011 with single or old double glazing, and attic and walls rated Good or Very Good, a previous attic and wall grant, or a heat loss indicator of 2.3 or lower."
     },
     "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants/windows-and-doors",
     "lastVerified": "2026-11-30",
@@ -227,18 +247,19 @@
     "name": "Ventilation",
     "description": "Controlled ventilation. You need it once a home is sealed up, so moisture does not turn into damp and mould.",
     "kind": "grant",
-    "amountEur": null,
-    "amountType": null,
+    "amountEur": 1500,
+    "amountType": "fixed",
     "unit": "per home",
     "eligibility": {
       "ruleSetId": "ventilation",
-      "summary": "Home being sealed as part of a wider upgrade, needing mechanical ventilation."
+      "summary": "Home being sealed as part of a wider upgrade, where mechanical ventilation is specified."
     },
-    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/one-stop-shop",
-    "lastVerified": "2026-11-29",
-    "status": "NEEDS_VERIFICATION",
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/one-stop-shop/multiple-energy-upgrades",
+    "lastVerified": "2026-11-30",
+    "status": "VERIFIED",
     "effectiveFrom": null,
-    "validUntil": null
+    "validUntil": null,
+    "sourceQuote": "Mechanical ventilation €1500. Air tightness €1000."
   },
   {
     "id": "ber_assessment",
@@ -252,11 +273,12 @@
       "ruleSetId": "ber_assessment",
       "summary": "Required for grant applications and for confirming the improvement afterwards."
     },
-    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants",
-    "lastVerified": "2026-11-29",
-    "status": "NEEDS_VERIFICATION",
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants/heating-upgrade-grants",
+    "lastVerified": "2026-11-30",
+    "status": "VERIFIED",
     "effectiveFrom": null,
-    "validUntil": null
+    "validUntil": null,
+    "sourceQuote": "All grant applicants must carry out a post-works BER assessment. This is required before drawing down the grant."
   },
   {
     "id": "warmer_homes_scheme",
@@ -268,48 +290,57 @@
     "unit": "per home",
     "eligibility": {
       "ruleSetId": "warmer_homes_scheme",
-      "summary": "Owner-occupied home, in receipt of a qualifying Department of Social Protection payment, built and occupied before a set year."
+      "summary": "Owner-occupied home, built and occupied before 2006, where the household meets one of the scheme's payment conditions."
+    },
+    "applicationNote": {
+      "text": "If you have only started getting a qualifying payment, wait 5 to 6 weeks after your first payment before you apply.",
+      "sourceUrl": "https://www.citizensinformation.ie/en/housing/housing-grants-and-schemes/grants-for-home-renovations-and-improvements/warmer-homes-scheme",
+      "sourceQuote": "If you have only started getting one of these payments, wait 5-6 weeks after your first payment before you make your application.",
+      "lastVerified": "2026-11-30"
     },
     "sourceUrl": "https://www.citizensinformation.ie/en/housing/housing-grants-and-schemes/grants-for-home-renovations-and-improvements/warmer-homes-scheme",
-    "lastVerified": "2026-11-29",
-    "status": "NEEDS_VERIFICATION",
+    "lastVerified": "2026-11-30",
+    "status": "VERIFIED",
     "effectiveFrom": null,
-    "validUntil": null
+    "validUntil": null,
+    "sourceQuote": "You must own your home and be living in it ... Your home must have been built and occupied before 2006 ... You must be getting one of these social welfare payments: Fuel Allowance ... Working Family Payment ... Jobseeker’s Allowance for over 6 months and have a child aged under 7 ... Disability Allowance for over 6 months and have a child aged under 7 ... Domiciliary Care Allowance ... One Parent Family Payment ... Carer's Allowance and you must live with the person you care for."
   },
   {
     "id": "one_stop_shop",
     "name": "One-stop-shop bundled works (National Home Energy Upgrade Scheme)",
-    "description": "One company manages the whole project, brings the home to BER B2 or better, and deducts the grant from the cost up front.",
+    "description": "One company manages the whole project, brings the home to BER B or better, and deducts the grant from the cost up front.",
     "kind": "scheme",
     "amountEur": null,
-    "amountType": "percentage",
+    "amountType": null,
     "unit": "per home",
     "eligibility": {
       "ruleSetId": "one_stop_shop",
-      "summary": "Home upgrading to a minimum BER B2 through a registered One Stop Shop."
+      "summary": "Home built before 2011, upgrading to a minimum BER B through a registered One Stop Shop."
     },
-    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/one-stop-shop",
-    "lastVerified": "2026-11-29",
-    "status": "NEEDS_VERIFICATION",
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/one-stop-shop/multiple-energy-upgrades",
+    "lastVerified": "2026-11-30",
+    "status": "VERIFIED",
     "effectiveFrom": null,
-    "validUntil": null
+    "validUntil": null,
+    "sourceQuote": "The property or home was built and occupied before 2011. Your home must achieve a minimum post works BER of B, plus either have installed a heat pump or achieved a primary energy uplift of 100 kWh/m²/yr. ... They will apply and accept all SEAI grants for your project and deduct the values upfront from the cost of your works."
   },
   {
     "id": "low_cost_home_upgrade_loan",
     "name": "Low-cost home energy upgrade loan",
     "description": "Low-cost borrowing for energy upgrades, repaid over several years. This is a loan, not a grant: you pay it back.",
     "kind": "finance",
-    "amountEur": null,
-    "amountType": "percentage",
-    "unit": "per project",
+    "amountEur": 75000,
+    "amountType": "cap",
+    "unit": "maximum loan",
     "eligibility": {
       "ruleSetId": "low_cost_home_upgrade_loan",
-      "summary": "Homeowner borrowing for a qualifying energy upgrade through a participating lender."
+      "summary": "Homeowner or landlord borrowing for a qualifying upgrade that improves the BER by at least 20%."
     },
-    "sourceUrl": "https://www.gov.ie/en/department-of-climate-energy-and-the-environment/publications/energy-upgrades",
-    "lastVerified": "2026-11-29",
-    "status": "NEEDS_VERIFICATION",
+    "sourceUrl": "https://www.citizensinformation.ie/en/housing/housing-grants-and-schemes/grants-for-home-renovations-and-improvements/home-energy-upgrade-loan-scheme/",
+    "lastVerified": "2026-11-30",
+    "status": "VERIFIED",
     "effectiveFrom": null,
-    "validUntil": null
+    "validUntil": null,
+    "sourceQuote": "You can borrow between €5,000 and €75,000 per property. ... The upgrade work must achieve at least a 20% improvement in the home’s current Building Energy Rating."
   }
 ]

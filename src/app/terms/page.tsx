@@ -31,7 +31,7 @@ export default function TermsPage() {
       <LegalSection title="What the service is">
         <p>
           RetrofitIE turns answers about a home into an ordered retrofit plan,
-          an estimate of which supports may apply, and a cost range for the
+          an estimate of which supports may apply, and a typical cost for the
           work. It is free, needs no account, and stores questionnaire answers
           in your browser.
         </p>
@@ -40,9 +40,9 @@ export default function TermsPage() {
       <LegalSection title="Estimates, not advice">
         <p>
           Every figure on the site is an estimate or a reference figure from a
-          public source. Cost ranges are not quotes. BER and bill figures are
-          heuristics, not a BER assessment. Nothing on the site is engineering,
-          financial, legal or tax advice.
+          public source. Costs are typical figures or ranges, not quotes. We do
+          not publish BER band or bill estimates. Nothing on the site is
+          engineering, financial, legal or tax advice.
         </p>
         <p>
           Check every figure against the source and get a written quote from a
@@ -125,7 +125,7 @@ export default function TermsPage() {
       <LegalSection title="Liability">
         <p>
           To the extent the law allows, RetrofitIE is not liable for loss caused
-          by relying on an estimate, a cost range, a BER or bill figure, or a
+          by relying on a typical cost, a cost range, or a
           contractor&apos;s work. Nothing in these terms limits liability that
           cannot be limited by law, including liability for death or personal
           injury caused by negligence, or for fraud.

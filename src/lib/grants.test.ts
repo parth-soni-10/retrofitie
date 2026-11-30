@@ -4,43 +4,26 @@ import { formatEur } from "@/lib/format";
 import {
   costEntryFor,
   grantAmountLabel,
+  grantAmountRangeFor,
   grantById,
   grantPageTitle,
   grantPath,
   grantPendingLabel,
   grantPendingShortLabel,
   grantSourceLabel,
+  hasVerifiedAmount,
   pendingRuleCount,
   planNeighbours,
   planStepFor,
   ruleIsPending,
   ruleSetFor,
   stackingFor,
+  verifiedAmountRows,
   verifiedCostRows,
 } from "./grants";
 import { makeCost, makeGrant, makeRule, makeRuleSet } from "./engine/__fixtures";
 
 describe("grantAmountLabel", () => {
-  it("formats a verified percentage without a currency symbol", () => {
-    const entry = makeGrant({
-      id: "percentage",
-      amountEur: 50,
-      amountType: "percentage",
-    });
-
-    expect(grantAmountLabel(entry)).toBe("50%");
-  });
-
-  it("keeps a zero percentage as a real figure", () => {
-    const entry = makeGrant({
-      id: "zero_percentage",
-      amountEur: 0,
-      amountType: "percentage",
-    });
-
-    expect(grantAmountLabel(entry)).toBe("0%");
-  });
-
   it("formats a verified fixed amount as euro", () => {
     const entry = makeGrant({
       id: "fixed",
@@ -69,6 +52,7 @@ describe("grantAmountLabel", () => {
       amountByHomeType: { detached: 2000, apartment: 1100 },
     });
 
+    expect(grantAmountRangeFor(entry, "detached")).toEqual([2000, 2000]);
     expect(grantAmountLabel(entry, "detached")).toBe(formatEur(2000));
     expect(grantAmountLabel(entry)).toBe(`From ${formatEur(1100)}`);
   });
@@ -85,6 +69,31 @@ describe("grantAmountLabel", () => {
       `Up to ${formatEur(11500)}`,
     );
     expect(grantAmountLabel(entry)).toBe(`Up to ${formatEur(14500)}`);
+  });
+
+  it("formats a route range per home type and across the table", () => {
+    const entry = makeGrant({
+      id: "route_range",
+      amountEur: null,
+      amountType: "cap",
+      amountRangeByHomeType: {
+        detached: [4500, 8000],
+        semi_detached: [null, null],
+        mid_terrace: [null, null],
+        end_terrace: [null, null],
+        apartment: [1500, 3000],
+        other: [null, null],
+      },
+    });
+
+    expect(hasVerifiedAmount(entry)).toBe(true);
+    expect(grantAmountRangeFor(entry, "detached")).toEqual([4500, 8000]);
+    expect(grantAmountLabel(entry, "detached")).toBe(
+      `${formatEur(4500)} to ${formatEur(8000)}`,
+    );
+    expect(grantAmountLabel(entry)).toBe(
+      `${formatEur(1500)} to ${formatEur(8000)}`,
+    );
   });
 
   it("hides an amount that is not verified or absent", () => {
@@ -125,7 +134,11 @@ describe("pending grant copy", () => {
   it.each(PENDING_COPY)(
     "uses the right long and short copy for a %s",
     (kind, long, short) => {
-      const entry = makeGrant({ id: kind, kind });
+      const entry = makeGrant({
+        id: kind,
+        kind,
+        status: "NEEDS_VERIFICATION",
+      });
 
       expect(grantPendingLabel(entry)).toBe(long);
       expect(grantPendingShortLabel(entry)).toBe(short);
@@ -202,6 +215,73 @@ describe("pendingRuleCount", () => {
   });
 });
 
+describe("wall insulation route range", () => {
+  it("uses the internal and external grant caps as a range", () => {
+    const entry = grantById("wall_insulation_internal_external");
+    const second = grantById("wall_insulation_second_measure");
+
+    if (!entry || !second) throw new Error("wall entries must exist");
+
+    expect(grantAmountLabel(entry, "detached")).toBe(
+      `${formatEur(4500)} to ${formatEur(8000)}`,
+    );
+    expect(grantAmountLabel(entry, "semi_detached")).toBe(
+      `${formatEur(3500)} to ${formatEur(6000)}`,
+    );
+    expect(grantAmountLabel(entry, "mid_terrace")).toBe(
+      `${formatEur(2000)} to ${formatEur(3500)}`,
+    );
+    expect(grantAmountLabel(entry, "apartment")).toBe(
+      `${formatEur(1500)} to ${formatEur(3000)}`,
+    );
+    expect(grantAmountLabel(second, "detached")).toBe(
+      `${formatEur(4500)} to ${formatEur(8000)}`,
+    );
+  });
+
+  it("uses the internal and external cost medians as a range", () => {
+    const entry = costEntryFor("wall_insulation_internal_external");
+
+    expect(verifiedCostRows(entry)).toEqual([
+      {
+        homeType: "detached",
+        label: "Detached",
+        low: 8600,
+        high: 26500,
+        median: null,
+      },
+      {
+        homeType: "semi_detached",
+        label: "Semi-detached",
+        low: 9843,
+        high: 23219,
+        median: null,
+      },
+      {
+        homeType: "mid_terrace",
+        label: "Mid-terrace",
+        low: 9804,
+        high: 14000,
+        median: null,
+      },
+      {
+        homeType: "end_terrace",
+        label: "End of terrace",
+        low: 9843,
+        high: 23219,
+        median: null,
+      },
+      {
+        homeType: "apartment",
+        label: "Apartment or duplex",
+        low: 5736,
+        high: 11300,
+        median: null,
+      },
+    ]);
+  });
+});
+
 describe("verifiedCostRows", () => {
   it("returns no rows for a missing or unverified entry", () => {
     const unverified = makeCost("attic_insulation", {
@@ -229,24 +309,110 @@ describe("verifiedCostRows", () => {
         label: "Detached",
         low: 1000,
         high: 2000,
+        median: null,
       },
       {
         homeType: "semi_detached",
         label: "Semi-detached",
         low: 1200,
         high: 2400,
+        median: null,
       },
       {
         homeType: "mid_terrace",
         label: "Mid-terrace",
         low: 0,
         high: 0,
+        median: null,
       },
     ]);
   });
 
   it("returns no rows when every range is still null", () => {
     expect(verifiedCostRows(makeCost("attic_insulation"))).toEqual([]);
+  });
+
+  it("returns median rows when the source publishes no range", () => {
+    const entry = makeCost("attic_insulation");
+    entry.medianByHomeType = { detached: 2700, apartment: 1515 };
+
+    expect(verifiedCostRows(entry)).toEqual([
+      {
+        homeType: "detached",
+        label: "Detached",
+        low: null,
+        high: null,
+        median: 2700,
+      },
+      {
+        homeType: "apartment",
+        label: "Apartment or duplex",
+        low: null,
+        high: null,
+        median: 1515,
+      },
+    ]);
+  });
+
+  it("shows a published median instead of a stored range", () => {
+    const entry = makeCost("attic_insulation", { detached: [1000, 2000] });
+    entry.medianByHomeType = { detached: 2700 };
+
+    expect(verifiedCostRows(entry)).toEqual([
+      {
+        homeType: "detached",
+        label: "Detached",
+        low: null,
+        high: null,
+        median: 2700,
+      },
+    ]);
+  });
+
+  it("does not show a range for a home type missing from a median entry", () => {
+    const entry = makeCost("attic_insulation", { semi_detached: [1000, 2000] });
+    entry.medianByHomeType = { detached: 2700 };
+
+    expect(verifiedCostRows(entry)).toEqual([
+      {
+        homeType: "detached",
+        label: "Detached",
+        low: null,
+        high: null,
+        median: 2700,
+      },
+    ]);
+  });
+});
+
+describe("verifiedAmountRows", () => {
+  it("returns range rows for a route-dependent amount", () => {
+    const entry = makeGrant({
+      id: "route_range",
+      amountEur: null,
+      amountType: "cap",
+      amountRangeByHomeType: {
+        detached: [4500, 8000],
+        semi_detached: [null, null],
+        mid_terrace: [null, null],
+        end_terrace: [null, null],
+        apartment: [1500, 3000],
+        other: [null, null],
+      },
+    });
+
+    expect(verifiedAmountRows(entry)).toEqual([
+      {
+        homeType: "detached",
+        label: "Detached",
+        amountLabel: `${formatEur(4500)} to ${formatEur(8000)}`,
+      },
+      {
+        homeType: "apartment",
+        label: "Apartment or duplex",
+        amountLabel: `${formatEur(1500)} to ${formatEur(3000)}`,
+      },
+    ]);
   });
 });
 

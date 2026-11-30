@@ -30,6 +30,9 @@ export function buildResult(
     (grant) =>
       grant.status === "VERIFIED" &&
       (grant.amountEur !== null ||
+        Object.values(grant.amountRangeByHomeType ?? {}).some(
+          ([low, high]) => low !== null && high !== null,
+        ) ||
         Object.values(grant.amountByHomeType ?? {}).some(
           (amount) => amount !== null && amount !== undefined,
         )),

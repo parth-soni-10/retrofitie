@@ -36,7 +36,7 @@ export type Step = {
 const homeTypeQuestion: Question = {
   id: "homeType",
   prompt: "What kind of house is it?",
-  hint: "Cost ranges differ by house type, mostly because of how much external wall a house has.",
+  hint: "Typical costs differ by house type, mostly because of how much external wall a house has.",
   why: "A detached bungalow has far more wall and roof to treat than a mid-terrace. Without this the cost range would be a guess.",
   options: [
     { value: "detached", label: "Detached" },
@@ -47,7 +47,7 @@ const homeTypeQuestion: Question = {
     {
       value: "other",
       label: "Something else",
-      note: "We will use a mid-range cost.",
+      note: "SEAI does not publish a cost for this type, so the planner will not invent one.",
     },
   ],
 };
@@ -106,6 +106,45 @@ const atticQuestion: Question = {
   ],
 };
 
+const wallInsulationQuestion: Question = {
+  id: "wallInsulation",
+  prompt: "Have the walls been insulated before?",
+  hint: "Cavity fill, internal dry lining or an external wrap all count. Include work done by a previous owner.",
+  why: "Wall insulation is a major fabric upgrade, and the plan uses this answer to avoid recommending work that is already done.",
+  options: [
+    { value: "none", label: "No wall insulation" },
+    { value: "cavity", label: "Cavity wall insulation" },
+    { value: "internal", label: "Internal wall insulation" },
+    { value: "external", label: "External wall insulation" },
+    {
+      value: NOT_SURE,
+      label: "I am not sure",
+      note: "The plan will not assume the walls are insulated.",
+    },
+  ],
+};
+
+const fabricRatingQuestion: Question = {
+  id: "fabricRating",
+  prompt:
+    "What does your BER Advisory Report say about the attic and wall insulation?",
+  hint: "The windows grant needs both the attic and walls rated Good or Very Good. The rating is on the advisory report that comes with a BER, not just whether insulation was installed.",
+  why: "SEAI accepts a Good or Very Good rating for both, or a previous attic and wall insulation grant, or a heat loss indicator of 2.3 or lower.",
+  options: [
+    { value: "both_good", label: "Both are Good or Very Good" },
+    { value: "needs_improvement", label: "One or both need improvement" },
+    {
+      value: "not_checked",
+      label: "I have not checked the advisory report",
+    },
+    {
+      value: NOT_SURE,
+      label: "I am not sure",
+      note: "The windows grant is marked unclear, not likely.",
+    },
+  ],
+};
+
 const windowQuestion: Question = {
   id: "windowType",
   prompt: "What kind of windows are in most of the house?",
@@ -126,13 +165,14 @@ const windowQuestion: Question = {
 const heatingQuestion: Question = {
   id: "heatingFuel",
   prompt: "What heats the house now?",
-  hint: "The main source, not every appliance.",
-  why: "Boiler scrappage only applies when an oil, gas or solid fuel boiler is replaced by a heat pump.",
+  hint: "The main source, not every appliance. Electric storage heating is different from panel heaters.",
+  why: "Boiler scrappage only applies when an oil, gas or solid fuel boiler, or an electric storage system, is replaced by a heat pump. Panel heaters do not qualify.",
   options: [
     { value: "oil", label: "Oil" },
     { value: "gas", label: "Gas" },
     { value: "solid_fuel", label: "Solid fuel, coal or wood" },
-    { value: "electric", label: "Electric, storage or panel" },
+    { value: "electric_storage", label: "Electric storage heating" },
+    { value: "electric_panel", label: "Electric panel or other electric heating" },
     { value: "heat_pump", label: "A heat pump" },
     {
       value: NOT_SURE,
@@ -185,18 +225,19 @@ const berQuestion: Question = {
   ],
 };
 
-const solarQuestion: Question = {
-  id: "hasSolarPv",
-  prompt: "Is there already solar PV on the roof?",
-  hint: "Panels that make electricity, not tubes that heat water.",
-  why: "A home that already had a solar PV grant usually cannot claim it a second time.",
+const berImprovementQuestion: Question = {
+  id: "berImprovement",
+  prompt: "Would the work improve the BER by at least 20%?",
+  hint: "A BER assessor or One Stop Shop can confirm this from a home energy assessment.",
+  why: "The low-cost home energy upgrade loan requires at least a 20% improvement in the home's current BER.",
   options: [
-    { value: "yes", label: "Yes" },
-    { value: "no", label: "No" },
+    { value: "yes", label: "Yes, an assessment confirmed it" },
+    { value: "no", label: "No, it would improve by less" },
+    { value: "not_assessed", label: "Not assessed yet" },
     {
       value: NOT_SURE,
       label: "I am not sure",
-      note: "The solar PV grant is marked unclear rather than likely.",
+      note: "The loan is marked unclear rather than likely.",
     },
   ],
 };
@@ -266,11 +307,30 @@ const propertyUseQuestion: Question = {
 const welfareQuestion: Question = {
   id: "welfarePayment",
   prompt: "Do you get a qualifying social welfare payment?",
-  hint: "For example, the Fuel Allowance, Working Family Payment, Jobseeker's Allowance, Disability Allowance or Carer's Allowance. We never ask which one.",
-  why: "The Warmer Homes Scheme is free for households on certain payments, and it changes which route we point you towards. The answer is not attached to your name.",
+  hint: "Jobseeker's Allowance and Disability Allowance only count after 6 months and with a child under 7. Carer's Allowance requires living with the person you care for. If more than one applies, pick any that fits.",
+  why: "The Warmer Homes Scheme is free for households that meet one of these payment conditions, and it changes which route we point you towards. The answer is not attached to your name.",
   options: [
-    { value: "yes", label: "Yes" },
-    { value: "no", label: "No" },
+    {
+      value: "fuel_or_family_payment",
+      label:
+        "Yes, Fuel Allowance, Working Family Payment, One-Parent Family Payment or Domiciliary Care Allowance",
+    },
+    {
+      value: "jobseekers_6m_child_under_7",
+      label:
+        "Yes, Jobseeker's Allowance for over 6 months, with a child under 7",
+    },
+    {
+      value: "disability_6m_child_under_7",
+      label:
+        "Yes, Disability Allowance for over 6 months, with a child under 7",
+    },
+    {
+      value: "carers_living_with_cared_person",
+      label:
+        "Yes, Carer's Allowance while living with the person I care for",
+    },
+    { value: "none", label: "No, none of these apply" },
     {
       value: NOT_SURE,
       label: "I am not sure",
@@ -288,7 +348,13 @@ export const steps: readonly Step[] = [
   {
     id: "fabric",
     title: "Walls and roof",
-    questions: [wallTypeQuestion, atticQuestion, windowQuestion],
+    questions: [
+      wallTypeQuestion,
+      atticQuestion,
+      wallInsulationQuestion,
+      fabricRatingQuestion,
+      windowQuestion,
+    ],
   },
   {
     id: "heat",
@@ -297,7 +363,7 @@ export const steps: readonly Step[] = [
       heatingQuestion,
       heatLossQuestion,
       berQuestion,
-      solarQuestion,
+      berImprovementQuestion,
     ],
   },
   {
