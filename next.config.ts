@@ -2,6 +2,9 @@ import path from "node:path";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Keep the development badge out of screenshots and recordings. Compile and
+  // runtime errors still appear in the overlay.
+  devIndicators: false,
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
