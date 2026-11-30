@@ -58,6 +58,14 @@ Open http://localhost:3000.
 Run `npx playwright install chromium` once on a new machine before the e2e
 suite.
 
+## Cloudflare deployment
+
+The app builds for Cloudflare Workers with OpenNext. `freebuff.open-next.config.ts`
+and `freebuff.wrangler.jsonc` hold the adapter and local Worker configuration.
+Set `NEXT_PUBLIC_SITE_URL` to the target https origin before building, because
+canonical URLs, the sitemap and structured data are generated at build time. For
+production, verify `/config` and build with `npm run build:strict`.
+
 ## Config is the product
 
 All grant logic and money lives in `/config`. No amounts, thresholds or
@@ -102,9 +110,9 @@ automatically. There is no second content file to update.
 It additionally fails on unverified entries when run with `--strict` /
 `STRICT_CONFIG=1`.
 
-**On Vercel:** add `STRICT_CONFIG=1` to the Production environment and set the
-Build Command to `npm run build:strict`. Until the config is filled in, that
-build is supposed to fail. That is the point of the gate.
+**For the Cloudflare production build:** set `STRICT_CONFIG=1` and use
+`npm run build:strict`. Until the config is filled in, that build is supposed
+to fail. That is the point of the gate.
 
 ### Verifying figures
 
@@ -158,15 +166,10 @@ shared link currently falls back to the title and description.
 
 ## Measurement
 
-The questionnaire sends cookieless event names such as
-`funnel_complete_fabric` to Vercel Analytics. The event name is the whole
-payload: no answers, no identifiers, no cookies, and no custom properties. Page
-view URLs have their fragment removed before they are sent, because share links
-keep the answers after the `#`. To collect the aggregate counts, enable Web
-Analytics on the Vercel project.
-
-The grants and legal pages are static content. They do not add a second
-analytics script or a cookie banner.
+This build does not load a third-party analytics script and sets no analytics
+cookies. Questionnaire answers and share-link fragments stay in the browser.
+If aggregate funnel measurement is added later, choose a provider that works on
+Cloudflare, update the privacy notice and rebuild.
 
 ## Quote requests and admin
 
@@ -245,7 +248,7 @@ reviews requests and records a status. The consent wording in
 `/privacy`, `/terms` and `/disclaimer` are plain-English drafts. They describe
 the data flows that exist in the code: local storage for the questionnaire, the
 URL fragment for share links, Supabase for quote requests, Resend for the
-notification, Vercel Analytics, magic-link admin sessions, and the contractor
+notification, Cloudflare hosting, magic-link admin sessions, and the contractor
 sharing consent.
 
 They are **not** final legal wording. Every page carries a "Draft for legal

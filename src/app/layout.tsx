@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { SiteAnalytics } from "@/components/site-analytics";
 import { StructuredData } from "@/components/structured-data";
 import {
   Bricolage_Grotesque,
@@ -91,7 +90,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           {children}
         </main>
         <SiteFooter />
-        <SiteAnalytics />
       </body>
     </html>
   );

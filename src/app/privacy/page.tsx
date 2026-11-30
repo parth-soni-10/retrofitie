@@ -86,18 +86,13 @@ export default function PrivacyPage() {
 
       <LegalSection title="Analytics">
         <p>
-          The site uses Vercel Analytics to count aggregate events such as{" "}
-          <code className="font-mono text-xs text-ink">
-            funnel_complete_fabric
-          </code>
-          . The event name is the whole payload: no answers, no identifiers, no
-          custom properties and no cookies.
+          This version of the site does not run third-party analytics or
+          advertising trackers. It sets no analytics cookies.
         </p>
         <p>
-          Page view URLs have the fragment removed before they are sent, so a
-          share link&apos;s answers do not reach analytics.
+          Questionnaire answers and share-link fragments stay in your browser
+          and are not sent to an analytics service.
         </p>
-        <p>There are no advertising trackers on the site.</p>
       </LegalSection>
 
       <LegalSection title="Cookies and local storage">
@@ -156,10 +151,10 @@ export default function PrivacyPage() {
 
       <LegalSection title="Who processes data for us">
         <p>
-          Supabase (database), Resend (email delivery) and Vercel (hosting and
-          aggregate analytics) process data for us. Their own notices describe
-          where they process data and what safeguards they use. We do not send
-          data to anyone else except the contractors you consent to.
+          Cloudflare (hosting), Supabase (database) and Resend (email delivery)
+          process data for us. Their own notices describe where they process
+          data and what safeguards they use. We do not send data to anyone else
+          except the contractors you consent to.
         </p>
       </LegalSection>
 

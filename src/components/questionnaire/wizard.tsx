@@ -14,7 +14,6 @@ import {
   type UseFormRegister,
 } from "react-hook-form";
 import { Button } from "@/components/ui/button";
-import { trackStep } from "@/lib/funnel";
 import { CheckboxOptions, RadioOptions, WhyWeAsk } from "./field";
 import { Review } from "./review";
 import {
@@ -189,12 +188,6 @@ export function Wizard() {
     return () => window.clearTimeout(timer);
   }, [watched, step]);
 
-  // Aggregate, cookieless funnel counts. The step id is the entire payload:
-  // no identifiers, no answers, no cookies.
-  useEffect(() => {
-    trackStep("view", step === steps.length ? "review" : steps[step].id);
-  }, [step]);
-
   // Move focus with the screen, the way a page navigation would.
   useEffect(() => {
     if (firstRender.current) {
@@ -225,7 +218,6 @@ export function Wizard() {
     const fields = steps[step].questions.map((question) => question.id);
     const valid = await trigger(fields, { shouldFocus: true });
     if (valid) {
-      trackStep("complete", steps[step].id);
       setStep((value) => Math.min(steps.length, value + 1));
     }
   }
@@ -234,7 +226,6 @@ export function Wizard() {
   // on mount, and the debounced save above may not have fired for a last-minute
   // change on the review screen.
   function onValid(values: Answers) {
-    trackStep("finish", "review");
     saveDraft({
       version: 1,
       answers: givenAnswers(values),
