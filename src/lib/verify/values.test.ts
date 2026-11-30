@@ -14,7 +14,13 @@ function rule(
   type: EligibilityRule["type"],
   value: EligibilityRule["value"],
 ): EligibilityRule {
-  return { id: "rule", type, value, note: "test rule" };
+  return {
+    id: "rule",
+    type,
+    value,
+    explanation: "test explanation",
+    note: "test rule",
+  };
 }
 
 describe("parseAmount", () => {

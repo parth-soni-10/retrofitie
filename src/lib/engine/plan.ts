@@ -14,13 +14,13 @@ function answerFits(
 }
 
 /**
- * Does this step's plan condition fit the answers?
+ * Does this step's routing or sequencing condition fit the answers?
  *
- * Wall-type fit is not checked here. eligibility.json owns that fact, and the
- * engine turns its `wallTypeIn` rules into a verdict before the plan is built,
- * so the plan does not keep a second copy that could drift. The heating-fuel
- * condition is a routing hint for boiler scrappage. Only a definite answer can
- * rule a condition out; "not sure" leaves the step in place.
+ * Wall-type routing comes from config so a cavity house does not see both wall
+ * routes. eligibility.json still owns the verdict, and check:config keeps the
+ * route values in step with its `wallTypeIn` rules. Heating-fuel fit stays out
+ * of the plan: eligibility owns that fact. Only a definite answer can rule a
+ * step out; "not sure" leaves it in place.
  */
 function whenMatches(
   when: PlanStepConfig["when"],
@@ -28,21 +28,12 @@ function whenMatches(
 ): boolean {
   if (!when) return true;
 
-  if (
-    when.heatingFuel &&
-    !answerFits(answers.heatingFuel, when.heatingFuel)
-  ) {
-    return false;
-  }
-
-  if (
-    when.previousGrants &&
-    !answerFits(answers.previousGrants, when.previousGrants)
-  ) {
-    return false;
-  }
-
-  return true;
+  // Every condition names the answer it is checked against. Iterate the
+  // condition so a new field cannot be added to the schema and then ignored.
+  return (Object.keys(when) as (keyof typeof when)[]).every((field) => {
+    const allowed = when[field];
+    return !allowed || answerFits(answers[field], allowed);
+  });
 }
 
 /**

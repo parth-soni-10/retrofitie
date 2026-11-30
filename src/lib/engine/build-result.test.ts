@@ -91,6 +91,78 @@ describe("buildResult", () => {
     expect(result.plan.map((step) => step.grantId)).toEqual(["a"]);
   });
 
+  it("keeps both wall routes open for a timber-frame house while the rules are unverified", () => {
+    const result = buildResult(
+      answers({ intendedWorks: ["walls"], wallType: "timber_frame" }),
+      SHIPPED,
+    );
+    const wallSteps = result.plan.filter((step) =>
+      step.grantId.includes("wall"),
+    );
+
+    expect(wallSteps.map((step) => step.grantId)).toEqual([
+      "cavity_wall_insulation",
+      "wall_insulation_internal_external",
+    ]);
+    expect(wallSteps.every((step) => step.verdict === "unclear")).toBe(true);
+  });
+
+  it.each([
+    {
+      wallType: "cavity" as const,
+      expected: ["cavity_wall_insulation"],
+    },
+    {
+      wallType: "solid" as const,
+      expected: ["wall_insulation_internal_external"],
+    },
+  ])("routes $wallType walls to one wall step", ({ wallType, expected }) => {
+    const result = buildResult(
+      answers({ intendedWorks: ["walls"], wallType }),
+      SHIPPED,
+    );
+    const wallSteps = result.plan.filter((step) =>
+      step.grantId.includes("wall"),
+    );
+
+    expect(wallSteps.map((step) => step.grantId)).toEqual(expected);
+  });
+
+  it("limits the second wall measure to cavity and solid walls", () => {
+    const planFor = (
+      wallType: "cavity" | "solid" | "timber_frame",
+    ) =>
+      buildResult(
+        answers({
+          intendedWorks: ["walls"],
+          wallType,
+          previousGrants: "wall_insulation",
+        }),
+        SHIPPED,
+      ).plan
+        .filter((step) => step.grantId.includes("wall"))
+        .map((step) => step.grantId);
+
+    expect(planFor("cavity")).toContain("wall_insulation_second_measure");
+    expect(planFor("solid")).toContain("wall_insulation_second_measure");
+    expect(planFor("timber_frame")).not.toContain(
+      "wall_insulation_second_measure",
+    );
+  });
+
+  it("only marks a BER impact as pending when the measure has an entry", () => {
+    const result = buildResult(
+      answers({ intendedWorks: ["heat_pump"], heatingFuel: "oil" }),
+      SHIPPED,
+    );
+    const ber = (grantId: string) =>
+      result.plan.find((step) => step.grantId === grantId)?.ber;
+
+    expect(ber("ber_assessment")).toEqual({ status: "none" });
+    expect(ber("boiler_scrappage")).toEqual({ status: "none" });
+    expect(ber("heat_pump_system")).toEqual({ status: "pending" });
+  });
+
   it("returns an empty plan for empty answers without throwing", () => {
     const result = buildResult({}, makeData());
 

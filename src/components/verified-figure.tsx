@@ -1,38 +1,36 @@
 import { UNVERIFIED_AMOUNT_COPY } from "@/lib/config";
-import { formatEur, formatIsoDate } from "@/lib/format";
+import { formatIsoDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 type VerifiedFigureProps = {
-  amountEur: number | null;
-  status: "NEEDS_VERIFICATION" | "VERIFIED";
+  amountLabel: string | null;
   unit?: string | null;
   sourceUrl: string | null;
   lastVerified: string;
   sourceLabel?: string;
   className?: string;
+  /** Copy shown when the figure is not verified. */
+  pendingLabel?: string;
 };
 
 /**
- * Every euro figure in the app renders through this component. A number cannot
- * appear without its source and verification date, and an unverified figure
- * cannot appear at all.
+ * Every checked figure renders through this component. Callers pass null for
+ * an unverified figure, so a number cannot appear without its source and date.
  */
 export function VerifiedFigure({
-  amountEur,
-  status,
+  amountLabel,
   unit,
   sourceUrl,
   lastVerified,
   sourceLabel = "SEAI",
   className,
+  pendingLabel,
 }: VerifiedFigureProps) {
-  const verified = status === "VERIFIED" && amountEur !== null;
-
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      {verified ? (
+      {amountLabel !== null ? (
         <span className="font-display text-2xl font-semibold tabular-nums text-ink">
-          {formatEur(amountEur)}
+          {amountLabel}
           {unit ? (
             <span className="ml-2 font-mono text-xs font-normal uppercase tracking-widest text-muted">
               {unit}
@@ -41,7 +39,7 @@ export function VerifiedFigure({
         </span>
       ) : (
         <span className="font-mono text-xs uppercase tracking-[0.12em] text-heat">
-          {UNVERIFIED_AMOUNT_COPY}
+          {pendingLabel ?? UNVERIFIED_AMOUNT_COPY}
         </span>
       )}
 

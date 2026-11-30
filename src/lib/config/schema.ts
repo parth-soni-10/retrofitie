@@ -128,6 +128,9 @@ export const eligibilityRule = z.object({
   type: ruleType,
   /** null means "threshold not verified yet" — never treated as a pass. */
   value: z.union([z.string(), z.number(), z.array(z.string())]).nullable(),
+  /** Plain explanation shown to the household on the result page. */
+  explanation: z.string().min(1),
+  /** Internal verifier instruction. Shown in the workbench only. */
   note: z.string().min(1),
 });
 export type EligibilityRule = z.infer<typeof eligibilityRule>;
@@ -163,21 +166,65 @@ export const metaEntry = z.object({
 export type MetaEntry = z.infer<typeof metaEntry>;
 
 /**
- * A route or sequencing condition on a plan step.
+ * A routing or sequencing condition on a plan step.
  *
- * The step appears only when the named answer is one of these values. Wall-type
- * fit is deliberately absent: eligibility.json owns that fact, and the engine
- * already turns its `wallTypeIn` rules into a verdict. `heatingFuel` is a
- * routing hint for boiler scrappage, which cannot apply to a home that has
- * moved off fossil fuel, even while the matching eligibility rule is still
- * unverified. A condition is only consulted for a definite answer: "not sure"
- * leaves the step in place.
+ * The step appears only when the named answer is one of these values.
+ * `wallType` chooses the construction route; its values must agree with the
+ * grant's `wallTypeIn` eligibility rule, which check:config enforces.
+ * `previousGrants` is a sequencing gate for the second wall measure, not a
+ * verdict. Heating-fuel fit stays absent: eligibility.json owns that fact, and
+ * the engine already turns its rule into a verdict. A condition is only
+ * consulted for a definite answer: "not sure" leaves the step in place.
  */
 export const planCondition = z.strictObject({
-  heatingFuel: z.array(z.string().min(1)).min(1).optional(),
+  wallType: z.array(z.string().min(1)).min(1).optional(),
   previousGrants: z.array(z.string().min(1)).min(1).optional(),
 });
 export type PlanCondition = z.infer<typeof planCondition>;
+
+/**
+ * The difference between a wall-type route and the eligibility rule it mirrors,
+ * or null when they agree (or the rule is still unverified and cannot be
+ * compared). Exact agreement keeps the plan from hiding an eligible route or
+ * inventing one eligibility does not allow.
+ */
+export function wallRouteMismatch(
+  route: readonly string[],
+  eligibilityValue: EligibilityRule["value"],
+): string | null {
+  if (eligibilityValue === null) return null;
+
+  const allowed =
+    typeof eligibilityValue === "string"
+      ? [eligibilityValue]
+      : Array.isArray(eligibilityValue) &&
+          eligibilityValue.every((value) => typeof value === "string")
+        ? eligibilityValue
+        : null;
+
+  if (!allowed) {
+    return "cannot be compared because the wallTypeIn value is not a string or a list of strings";
+  }
+
+  const routeValues = new Set(route);
+  const allowedValues = new Set(allowed);
+  const missing = [...allowedValues].filter((value) => !routeValues.has(value));
+  const extra = [...routeValues].filter((value) => !allowedValues.has(value));
+
+  if (missing.length === 0 && extra.length === 0) return null;
+
+  const quote = (values: string[]) => values.map((value) => `"${value}"`).join(", ");
+  const problems: string[] = [];
+
+  if (missing.length > 0) {
+    problems.push(`does not route ${quote(missing)} that eligibility allows`);
+  }
+  if (extra.length > 0) {
+    problems.push(`routes ${quote(extra)} that eligibility does not allow`);
+  }
+
+  return problems.join("; ");
+}
 
 /**
  * Plan ordering and the works-to-grants mapping.

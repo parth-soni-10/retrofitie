@@ -47,7 +47,7 @@ Every `rule.value` is `null`. A `null` threshold is never treated as a pass.
 | `attic_insulation` | Latest year built; allowed property uses; which current attic states still qualify |
 | `cavity_wall_insulation` | Latest year built; allowed property uses; which wall types qualify |
 | `wall_insulation_internal_external` | Latest year built; allowed property uses; allowed wall types |
-| `wall_insulation_second_measure` | Look-back window for the earlier grant; allowed property uses |
+| `wall_insulation_second_measure` | Look-back window for the earlier grant; allowed wall types; allowed property uses |
 | `heat_pump_system` | Latest year built; allowed property uses; which measures satisfy the fabric/heat-loss standard |
 | `boiler_scrappage` | Which current fuels qualify; which measure must accompany it |
 | `heating_controls_upgrade` | Allowed property uses; BER band at or below which it applies |
@@ -101,21 +101,23 @@ on how each range was reached.
 
 ## 5. Meta and legal — `config/meta.json`
 
-- [ ] `contactEmail` — the address for data requests and GDPR contact (currently `null`)
-- [ ] `retentionMonths` — currently 12. Confirm before launch.
-- [ ] `disclaimerVersion` — currently `DRAFT-0.1.0`. Bump when a solicitor reviews the wording.
+- [ ] `contactEmail` — the address for data requests and GDPR contact (currently `null`). The privacy, terms and disclaimer pages read it. Until it is set, they say the address is not published.
+- [ ] `retentionMonths` — currently 12. Confirm before launch, then add and test the scheduled deletion job. The privacy page says automated deletion is not running yet.
+- [ ] `disclaimerVersion` — currently `DRAFT-0.2.0`. Bump when a solicitor reviews the wording.
 - [ ] `lastVerified` — update every month when you re-check the sources
 
 ---
 
-## 6. Legal copy to be drafted by a solicitor
+## 6. Legal copy to be reviewed by a solicitor
 
-Not written by us, because it is legal wording:
+The pages now exist as plain-English drafts. They are marked "Draft for legal
+review" and are not final wording.
 
-- [ ] Privacy policy: lawful basis, retention, the welfare-payment answer, contractor sharing, user rights
-- [ ] Terms of use
-- [ ] Disclaimer page
-- [ ] **The exact consent wording** for the quote request. Current placeholder is *“I agree to be contacted by up to 3 registered contractors about my project.”* This is thin: it does not say how contractors are chosen. Recommended shape: name the category, the selection method, and that details are shared only with those contractors.
+- [ ] `/privacy` — check the lawful basis, retention, the welfare-payment answer, contractor sharing and user rights. It currently says automated deletion is not running yet.
+- [ ] `/terms` — check the liability wording, acceptable use, intellectual property and governing law.
+- [ ] `/disclaimer` — check the grant, cost, BER, loan and contractor statements.
+- [ ] **The exact consent wording** for the quote request. The current placeholder is in `src/lib/leads/schema.ts`: it says local contractors, names the three things shared and the maximum number of contractors. It still needs a solicitor's review, and it does not yet say how the contractors are selected.
+- [ ] **Contractor selection.** The pages say details may be shared with up to three local contractors. Decide and document how those contractors are chosen before the first lead is sent.
 
 ---
 
@@ -130,6 +132,19 @@ incomplete rather than deducting both grants blindly.
 ## 8. Decisions we made for you (change any of these)
 
 1. **15 supports, not 12.** Added `boiler_scrappage`, `solar_thermal`, `wall_insulation_second_measure`; the low-cost loan covers your “loan-based support” item.
-2. **No “registered” claim in copy.** Until you actually check the SEAI register, the app should say “local contractors”, not “registered contractors”. This is in the quote form copy, so it lands in Phase 4.
+2. **No “registered” claim in copy.** Until you actually check the SEAI register, the app should say “local contractors”, not “registered contractors”. The Phase 4 quote form and consent wording follow this.
 3. **No county-based eligibility.** See section 2.
 4. **Estimated €75 per lead** used only in the internal business model, never shown to users.
+
+---
+
+## 9. Phase 5 launch checks
+
+- [ ] Set `NEXT_PUBLIC_SITE_URL` to the exact public https origin. It drives canonical tags, JSON-LD, the sitemap and the magic-link origin.
+- [ ] Set `contactEmail` in `config/meta.json`, then rebuild so the legal pages pick it up.
+- [ ] Have a solicitor review the three legal pages and the quote consent wording. Bump `disclaimerVersion` afterwards.
+- [ ] Add the scheduled deletion job for `retentionMonths`, test it, then update the privacy page so it no longer says deletion is manual.
+- [ ] Validate one grant page and the home page with the Schema Markup Validator or Rich Results Test.
+- [ ] Check `/sitemap.xml` and `/robots.txt` on the deployed origin. The sitemap should list every grant page and no admin or result page.
+- [ ] Add an Open Graph image. Shared links currently fall back to the title and description.
+- [ ] Re-run `npm run typecheck`, `npm test`, `npm run test:e2e` and `npm run build` after the environment values are set.

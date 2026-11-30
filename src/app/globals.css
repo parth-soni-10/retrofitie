@@ -178,6 +178,12 @@
  * site chrome and every control that does nothing on paper.
  * ------------------------------------------------------------------------- */
 
+/* Keep the browser's print dialog on A4 with a stable page margin. */
+@page {
+  size: A4;
+  margin: 10mm;
+}
+
 @media print {
   :root {
     color-scheme: light;
@@ -226,14 +232,22 @@
     text-decoration: underline;
   }
 
-  section,
-  tr {
-    break-inside: avoid;
-  }
-
+  section > :first-child,
   h1,
   h2,
   h3 {
     break-after: avoid;
+  }
+
+  li,
+  tr,
+  dl,
+  blockquote {
+    break-inside: avoid;
+  }
+
+  p {
+    orphans: 3;
+    widows: 3;
   }
 }

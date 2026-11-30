@@ -7,18 +7,21 @@
         "id": "built_before",
         "type": "yearBuiltBefore",
         "value": null,
+        "explanation": "The age of your home is checked against this support's build-year limit.",
         "note": "Set the latest year of construction SEAI allows for this grant."
       },
       {
         "id": "property_use",
         "type": "propertyUseIn",
         "value": null,
+        "explanation": "Who owns and lives in the home is checked against this support's rules.",
         "note": "Set which of owner_occupier / landlord / second_home are allowed."
       },
       {
         "id": "no_attic_insulation",
         "type": "atticInsulationIn",
         "value": null,
+        "explanation": "How much insulation is already in your attic is checked against this support's rules.",
         "note": "Set which current attic states (none, some, unknown) can still qualify."
       }
     ],
@@ -35,18 +38,21 @@
         "id": "built_before",
         "type": "yearBuiltBefore",
         "value": null,
+        "explanation": "The age of your home is checked against this support's build-year limit.",
         "note": "Set the latest year of construction SEAI allows for this grant."
       },
       {
         "id": "property_use",
         "type": "propertyUseIn",
         "value": null,
+        "explanation": "Who owns and lives in the home is checked against this support's rules.",
         "note": "Set which of owner_occupier / landlord / second_home are allowed."
       },
       {
         "id": "cavity_present",
         "type": "wallTypeIn",
         "value": null,
+        "explanation": "The type of external walls in your home is checked against this support's rules.",
         "note": "Only homes with an unfilled cavity can qualify. Set allowed wall types."
       }
     ],
@@ -63,18 +69,21 @@
         "id": "built_before",
         "type": "yearBuiltBefore",
         "value": null,
+        "explanation": "The age of your home is checked against this support's build-year limit.",
         "note": "Set the latest year of construction SEAI allows for this grant."
       },
       {
         "id": "property_use",
         "type": "propertyUseIn",
         "value": null,
+        "explanation": "Who owns and lives in the home is checked against this support's rules.",
         "note": "Set which of owner_occupier / landlord / second_home are allowed."
       },
       {
         "id": "solid_wall",
         "type": "wallTypeIn",
         "value": null,
+        "explanation": "The type of external walls in your home is checked against this support's rules.",
         "note": "Set allowed wall types. Solid walls usually qualify; filled cavities usually do not."
       }
     ],
@@ -91,12 +100,21 @@
         "id": "previous_grant",
         "type": "previousGrantNotReceivedSince",
         "value": null,
+        "explanation": "This top-up is for homes that already received a wall insulation grant.",
         "note": "This measure only applies to homes that already had a wall insulation grant. Set the look-back window."
+      },
+      {
+        "id": "wall_route",
+        "type": "wallTypeIn",
+        "value": null,
+        "explanation": "The top-up follows a cavity or internal wall insulation grant, so the wall construction is checked too.",
+        "note": "This top-up follows a cavity or internal wall insulation grant. Set allowed wall types."
       },
       {
         "id": "property_use",
         "type": "propertyUseIn",
         "value": null,
+        "explanation": "Who owns and lives in the home is checked against this support's rules.",
         "note": "Set which of owner_occupier / landlord / second_home are allowed."
       }
     ],
@@ -113,18 +131,21 @@
         "id": "built_before",
         "type": "yearBuiltBefore",
         "value": null,
+        "explanation": "The age of your home is checked against this support's build-year limit.",
         "note": "Set the latest year of construction SEAI allows for this grant."
       },
       {
         "id": "property_use",
         "type": "propertyUseIn",
         "value": null,
+        "explanation": "Who owns and lives in the home is checked against this support's rules.",
         "note": "Set which of owner_occupier / landlord / second_home are allowed."
       },
       {
         "id": "fabric_standard",
         "type": "requiresAnyMeasure",
         "value": null,
+        "explanation": "This support depends on other improvement works being part of the same project.",
         "note": "Heat pumps normally require a minimum fabric/heat-loss standard. Set which measures satisfy it."
       }
     ],
@@ -141,12 +162,14 @@
         "id": "has_fossil_boiler",
         "type": "mainHeatingFuelIn",
         "value": null,
+        "explanation": "The fuel your current heating system uses is checked against this support's rules.",
         "note": "Only replacing an existing oil, gas or solid-fuel boiler qualifies. Set allowed current fuels."
       },
       {
         "id": "installs_heat_pump",
         "type": "requiresMeasure",
         "value": null,
+        "explanation": "This support has to be part of the same project as another eligible measure.",
         "note": "Tied to a heat pump installation. Set the required measure id."
       }
     ],
@@ -163,12 +186,14 @@
         "id": "property_use",
         "type": "propertyUseIn",
         "value": null,
+        "explanation": "Who owns and lives in the home is checked against this support's rules.",
         "note": "Set which of owner_occupier / landlord / second_home are allowed."
       },
       {
         "id": "ber_worse_than",
         "type": "berAtOrWorseThan",
         "value": null,
+        "explanation": "Your home's current BER rating is checked against this support's limit.",
         "note": "Set the BER band at or below which this grant applies, if any."
       }
     ],
@@ -185,18 +210,21 @@
         "id": "built_before",
         "type": "yearBuiltBefore",
         "value": null,
+        "explanation": "The age of your home is checked against this support's build-year limit.",
         "note": "SEAI has changed this cut-off more than once. Set the year that applies now."
       },
       {
         "id": "property_use",
         "type": "propertyUseIn",
         "value": null,
+        "explanation": "Who owns and lives in the home is checked against this support's rules.",
         "note": "Set which of owner_occupier / landlord / second_home are allowed."
       },
       {
         "id": "no_existing_pv",
         "type": "noSolarPvInstalled",
         "value": null,
+        "explanation": "Whether the home has already received a solar PV grant is part of this support's rules.",
         "note": "Homes that already received a solar PV grant are normally excluded."
       }
     ],
@@ -213,12 +241,14 @@
         "id": "built_before",
         "type": "yearBuiltBefore",
         "value": null,
+        "explanation": "The age of your home is checked against this support's build-year limit.",
         "note": "Set the latest year of construction SEAI allows for this grant."
       },
       {
         "id": "property_use",
         "type": "propertyUseIn",
         "value": null,
+        "explanation": "Who owns and lives in the home is checked against this support's rules.",
         "note": "Set which of owner_occupier / landlord / second_home are allowed."
       }
     ],
@@ -235,18 +265,21 @@
         "id": "built_before",
         "type": "yearBuiltBefore",
         "value": null,
+        "explanation": "The age of your home is checked against this support's build-year limit.",
         "note": "Set the latest year of construction SEAI allows for this grant."
       },
       {
         "id": "property_use",
         "type": "propertyUseIn",
         "value": null,
+        "explanation": "Who owns and lives in the home is checked against this support's rules.",
         "note": "Set which of owner_occupier / landlord / second_home are allowed."
       },
       {
         "id": "window_standard",
         "type": "windowTypeIn",
         "value": null,
+        "explanation": "The type and age of your windows is checked against this support's rules.",
         "note": "Set which existing window types are worth replacing under the scheme."
       }
     ],
@@ -263,6 +296,7 @@
         "id": "airtightness_work",
         "type": "requiresAnyMeasure",
         "value": null,
+        "explanation": "This support depends on other improvement works being part of the same project.",
         "note": "Ventilation is normally only supported as part of a wider airtightness upgrade."
       }
     ],
@@ -279,6 +313,7 @@
         "id": "always_required",
         "type": "always",
         "value": null,
+        "explanation": "No eligibility conditions apply to this step.",
         "note": "A BER assessment is a cost, not a grant. No eligibility rules apply."
       }
     ],
@@ -295,18 +330,21 @@
         "id": "owner_occupied",
         "type": "propertyUseIn",
         "value": null,
+        "explanation": "Who owns and lives in the home is checked against this support's rules.",
         "note": "This scheme is for owner-occupied homes only. Rentals and second homes do not qualify."
       },
       {
         "id": "qualifying_payment",
         "type": "receivesQualifyingWelfarePayment",
         "value": null,
+        "explanation": "This support is for households that receive a qualifying social welfare payment.",
         "note": "Set the qualifying payment types. Do not guess them."
       },
       {
         "id": "built_before",
         "type": "yearBuiltBefore",
         "value": null,
+        "explanation": "The age of your home is checked against this support's build-year limit.",
         "note": "Set the latest year of construction SEAI allows for this scheme."
       }
     ],
@@ -323,12 +361,14 @@
         "id": "property_use",
         "type": "propertyUseIn",
         "value": null,
+        "explanation": "Who owns and lives in the home is checked against this support's rules.",
         "note": "Set which of owner_occupier / landlord are allowed. Second homes normally are not."
       },
       {
         "id": "ber_target",
         "type": "berTargetReachable",
         "value": null,
+        "explanation": "This support checks whether the finished home can reach its required BER rating.",
         "note": "The scheme requires a finished BER of B2 or better. Set the target band."
       }
     ],
@@ -345,12 +385,14 @@
         "id": "property_use",
         "type": "propertyUseIn",
         "value": null,
+        "explanation": "Who owns and lives in the home is checked against this support's rules.",
         "note": "Set which of owner_occupier / landlord are allowed."
       },
       {
         "id": "project_scope",
         "type": "requiresAnyMeasure",
         "value": null,
+        "explanation": "This support depends on other improvement works being part of the same project.",
         "note": "Set the minimum works value or minimum BER improvement a lender requires."
       }
     ],

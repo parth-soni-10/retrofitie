@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Link2, Printer, RotateCcw } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { QuoteRequest } from "@/components/result/quote-request";
 import { config } from "@/lib/config";
 import {
   buildResult,
@@ -31,12 +32,11 @@ const VERDICTS: Record<Verdict, { label: string; tone: string }> = {
   not_eligible: { label: "Not eligible", tone: "text-muted" },
 };
 
-type RuleDetail = { note: string; why: string };
+type RuleDetail = { explanation: string; why: string };
 
 /**
- * The exact rules behind a verdict, in the config's own words. A generic
- * "figures not verified" hides which threshold is missing; the note is what
- * turns that into a phone call.
+ * The rules behind a verdict, in language a household can act on. The
+ * verifier's note is deliberately not used here; it belongs in /verify.
  */
 function ruleDetails(grant: GrantResult): RuleDetail[] {
   const entry = GRANTS_BY_ID.get(grant.grantId);
@@ -58,16 +58,28 @@ function ruleDetails(grant: GrantResult): RuleDetail[] {
             ? "You answered not sure"
             : "Not checkable here";
 
-    return [{ note: rule.note, why }];
+    return [{ explanation: rule.explanation, why }];
   });
 }
 
 /** Step names, shortened to a phrase that still names what is missing. */
-function missingFigures(names: string[]): string {
-  const shown = names.slice(0, 3).join(", ");
-  const rest = names.length > 3 ? ` and ${names.length - 3} more` : "";
-  if (names.length === 1) return `${shown}${rest}`;
-  return `${names.length} steps: ${shown}${rest}`;
+function missingFigures(names: string[]): ReactNode {
+  const shown = names.slice(0, 3);
+  const rest = names.length - shown.length;
+  if (names.length === 1) return names[0];
+
+  return (
+    <>
+      {names.length} steps:{" "}
+      {shown.map((name, index) => (
+        <span key={name}>
+          <span className="whitespace-nowrap">{name}</span>
+          {index < shown.length - 1 ? ", " : ""}
+        </span>
+      ))}
+      {rest > 0 ? ` and ${rest} more` : ""}
+    </>
+  );
 }
 
 /** The plan's sums, or an explicit statement of what they are waiting on. */
@@ -276,7 +288,7 @@ function Checklist() {
  * The saved draft is read a tick after mount so the first paint is the static
  * shell and the report can never disagree with it.
  */
-export function ResultView() {
+export function ResultView({ quoteEnabled }: { quoteEnabled: boolean }) {
   const router = useRouter();
   const [result, setResult] = useState<EngineResult | null>(null);
   const [missing, setMissing] = useState(false);
@@ -467,11 +479,11 @@ export function ResultView() {
                         bill {step.ber.savingLow}% to {step.ber.savingHigh}%
                         saved
                       </p>
-                    ) : (
+                    ) : step.ber.status === "pending" ? (
                       <p className="label mt-1 text-heat">
                         BER and bill impact being verified
                       </p>
-                    )}
+                    ) : null}
                   </div>
                 </li>
               );
@@ -484,13 +496,17 @@ export function ResultView() {
 
       {plan.length > 0 ? <Checklist /> : null}
 
+      {plan.length > 0 && answers ? (
+        <QuoteRequest answers={answers} enabled={quoteEnabled} />
+      ) : null}
+
       <section className="mt-14">
         <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line pb-3">
           <h2 className="text-xl text-ink sm:text-2xl">Every support, checked</h2>
           <span className="label tabular-nums">{grants.length} entries</span>
         </div>
 
-        <ul className="mt-2 border-t border-line">
+        <ul className="mt-2">
           {grants.map((grant, index) => {
             const entry = GRANTS_BY_ID.get(grant.grantId);
             const verdict = VERDICTS[grant.verdict];
@@ -515,10 +531,10 @@ export function ResultView() {
                     <ul className="mt-2 grid gap-1">
                       {details.map((detail, position) => (
                         <li
-                          key={`${detail.note}-${position}`}
+                          key={`${detail.explanation}-${position}`}
                           className="text-xs leading-relaxed text-muted"
                         >
-                          {detail.note}{" "}
+                          {detail.explanation}{" "}
                           <span className="label whitespace-nowrap text-heat">
                             {detail.why}
                           </span>

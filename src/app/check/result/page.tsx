@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ResultView } from "@/components/result/result-view";
 import { config } from "@/lib/config";
 import { formatIsoDate } from "@/lib/format";
+import { isQuoteStorageConfigured } from "@/lib/supabase/config";
 
 export const metadata: Metadata = {
   title: "Your result",
@@ -17,7 +18,7 @@ export default function ResultPage() {
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <p className="label">Survey result</p>
           <p className="label tabular-nums">
-            Config {config.meta.configVersion} /{" "}
+            Config {config.meta.configVersion} / Verified{" "}
             {formatIsoDate(config.meta.lastVerified)}
           </p>
         </div>
@@ -32,7 +33,7 @@ export default function ResultPage() {
       </header>
 
       <div className="mt-10 sm:mt-12">
-        <ResultView />
+        <ResultView quoteEnabled={isQuoteStorageConfigured()} />
       </div>
     </div>
   );

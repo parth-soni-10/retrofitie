@@ -17,22 +17,29 @@
   "steps": [
     { "grantId": "ber_assessment", "order": 1 },
     { "grantId": "attic_insulation", "order": 2 },
-    { "grantId": "cavity_wall_insulation", "order": 3 },
-    { "grantId": "wall_insulation_internal_external", "order": 4 },
+    {
+      "grantId": "cavity_wall_insulation",
+      "order": 3,
+      "when": { "wallType": ["cavity", "timber_frame"] }
+    },
+    {
+      "grantId": "wall_insulation_internal_external",
+      "order": 4,
+      "when": { "wallType": ["solid", "timber_frame"] }
+    },
     {
       "grantId": "wall_insulation_second_measure",
       "order": 5,
-      "when": { "previousGrants": ["wall_insulation"] }
+      "when": {
+        "previousGrants": ["wall_insulation"],
+        "wallType": ["cavity", "solid"]
+      }
     },
     { "grantId": "windows_and_external_doors", "order": 6 },
     { "grantId": "heating_controls_upgrade", "order": 7 },
     { "grantId": "ventilation", "order": 8 },
     { "grantId": "heat_pump_system", "order": 9 },
-    {
-      "grantId": "boiler_scrappage",
-      "order": 10,
-      "when": { "heatingFuel": ["oil", "gas", "solid_fuel"] }
-    },
+    { "grantId": "boiler_scrappage", "order": 10 },
     { "grantId": "solar_thermal", "order": 11 },
     { "grantId": "solar_pv", "order": 12 }
   ]

@@ -51,7 +51,13 @@ export function makeRule(
   value: EligibilityRule["value"],
   id = "rule",
 ): EligibilityRule {
-  return { id, type, value, note: "test rule" };
+  return {
+    id,
+    type,
+    value,
+    explanation: "test explanation",
+    note: "test rule",
+  };
 }
 
 export function makeRuleSet(

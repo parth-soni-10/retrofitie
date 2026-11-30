@@ -10,8 +10,6 @@ describe("berFor", () => {
       bandHigh: 2,
       savingLow: 8,
       savingHigh: 14,
-      method: "Fixture method",
-      checked: "2026-11-29",
     });
   });
 
@@ -27,7 +25,7 @@ describe("berFor", () => {
     });
   });
 
-  it("is pending when there is no entry", () => {
-    expect(berFor(undefined)).toEqual({ status: "pending" });
+  it("is absent when there is no entry", () => {
+    expect(berFor(undefined)).toEqual({ status: "none" });
   });
 });

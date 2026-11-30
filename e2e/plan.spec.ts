@@ -1,7 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { steps } from "../src/lib/questionnaire/questions";
 
 const DRAFT_KEY = "retrofitie.questionnaire.v1";
+const REVIEW_STEP = steps.length;
 
 const ANSWERS = {
   homeType: "semi_detached",
@@ -28,6 +30,25 @@ async function seriousViolations(page: Page) {
   return results.violations.filter(
     (violation) => violation.impact === "serious" || violation.impact === "critical",
   );
+}
+
+/** A complete draft on the review screen, then a reload to load it. */
+async function seedReviewDraft(page: Page) {
+  await page.evaluate(
+    ({ key, answers, step }) => {
+      window.localStorage.setItem(
+        key,
+        JSON.stringify({
+          version: 1,
+          answers,
+          step,
+          savedAt: new Date().toISOString(),
+        }),
+      );
+    },
+    { key: DRAFT_KEY, answers: ANSWERS, step: REVIEW_STEP },
+  );
+  await page.reload();
 }
 
 test.beforeEach(async ({ page }) => {
@@ -63,37 +84,27 @@ test("the wizard finishes on the result page", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: /Twelve answers/ }),
   ).toBeVisible();
-  // The button animates and the page navigates on submit; force avoids
-  // Playwright retrying a button that has already done its job.
+  // The client-side navigation detaches the submit button before Playwright
+  // can finish its post-click checks. The URL and heading below still verify
+  // that the navigation completed.
   await page.getByRole("button", { name: "Finish" }).click({ force: true });
 
   await expect(page).toHaveURL(/\/check\/result$/);
   await expect(
     page.getByRole("heading", { name: "The bottom line" }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Request quotes" }),
+  ).toBeVisible();
 });
 
 test("a seeded draft finishes on the result page", async ({ page }) => {
-  await page.evaluate(
-    ({ key, answers }) => {
-      window.localStorage.setItem(
-        key,
-        JSON.stringify({
-          version: 1,
-          answers,
-          step: 5,
-          savedAt: new Date().toISOString(),
-        }),
-      );
-    },
-    { key: DRAFT_KEY, answers: ANSWERS },
-  );
-  await page.reload();
+  await seedReviewDraft(page);
 
   await expect(
     page.getByRole("heading", { name: /Twelve answers/ }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Finish" }).click({ force: true });
+  await page.getByRole("button", { name: "Finish" }).click();
 
   await expect(page).toHaveURL(/\/check\/result$/);
   await expect(
@@ -127,21 +138,7 @@ test.describe("accessibility", () => {
 
   test("the result page has no serious violations", async ({ page }) => {
     await page.goto("/check/result");
-    await page.evaluate(
-      ({ key, answers }) => {
-        window.localStorage.setItem(
-          key,
-          JSON.stringify({
-            version: 1,
-            answers,
-            step: 5,
-            savedAt: new Date().toISOString(),
-          }),
-        );
-      },
-      { key: DRAFT_KEY, answers: ANSWERS },
-    );
-    await page.reload();
+    await seedReviewDraft(page);
     await expect(
       page.getByRole("heading", { name: "The bottom line" }),
     ).toBeVisible();

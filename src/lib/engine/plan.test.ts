@@ -124,25 +124,37 @@ describe("buildPlan", () => {
   });
 });
 
-/** Three wall grants. Their wall-type fit comes from eligibility, not from here. */
+/** Three wall grants, routed by the wall type in the config. */
 const WALL_PLAN: PlanConfig = {
   works: { walls: ["wall_cavity", "wall_solid", "wall_topup"] },
   alwaysInclude: [],
   steps: [
-    { grantId: "wall_cavity", order: 1 },
-    { grantId: "wall_solid", order: 2 },
+    {
+      grantId: "wall_cavity",
+      order: 1,
+      when: { wallType: ["cavity", "timber_frame"] },
+    },
+    {
+      grantId: "wall_solid",
+      order: 2,
+      when: { wallType: ["solid", "timber_frame"] },
+    },
     {
       grantId: "wall_topup",
       order: 3,
-      when: { previousGrants: ["wall_insulation"] },
+      when: {
+        previousGrants: ["wall_insulation"],
+        wallType: ["cavity", "solid"],
+      },
     },
   ],
 };
 
-const WALL_RESULTS = results({
-  wall_cavity: "eligible",
-  wall_solid: "eligible",
-  wall_topup: "eligible",
+// Neither wall route has verified eligibility yet, so both stay as candidates.
+const WALL_CANDIDATES = results({
+  wall_cavity: "unclear",
+  wall_solid: "unclear",
+  wall_topup: "unclear",
 });
 
 function wallData() {
@@ -156,108 +168,34 @@ function wallData() {
   });
 }
 
-/** Boiler scrappage rides with the heat pump, but only off a fossil-fuel boiler. */
-const BOILER_PLAN: PlanConfig = {
-  works: { heat_pump: ["heat_pump", "boiler_scrappage"] },
-  alwaysInclude: [],
-  steps: [
-    { grantId: "heat_pump", order: 1 },
-    {
-      grantId: "boiler_scrappage",
-      order: 2,
-      when: { heatingFuel: ["oil", "gas", "solid_fuel"] },
-    },
-  ],
-};
-
-const BOILER_RESULTS = results({
-  heat_pump: "eligible",
-  boiler_scrappage: "eligible",
-});
-
-function boilerData() {
-  return makeData({
-    grants: [
-      makeGrant({ id: "heat_pump" }),
-      makeGrant({ id: "boiler_scrappage", standalone: false }),
-    ],
-    plan: BOILER_PLAN,
-  });
-}
-
-describe("buildPlan boiler scrappage", () => {
-  it.each(["oil", "gas", "solid_fuel"] as const)(
-    "offers boiler scrappage for %s",
-    (heatingFuel) => {
-      const plan = buildPlan(
-        boilerData(),
-        BOILER_RESULTS,
-        answers({ intendedWorks: ["heat_pump"], heatingFuel }),
-      );
-
-      expect(plan.map((step) => step.grantId)).toEqual([
-        "heat_pump",
-        "boiler_scrappage",
-      ]);
-    },
-  );
-
-  it.each(["electric", "heat_pump"] as const)(
-    "hides boiler scrappage for %s",
-    (heatingFuel) => {
-      const plan = buildPlan(
-        boilerData(),
-        BOILER_RESULTS,
-        answers({ intendedWorks: ["heat_pump"], heatingFuel }),
-      );
-
-      expect(plan.map((step) => step.grantId)).toEqual(["heat_pump"]);
-    },
-  );
-
-  it.each([undefined, "not_sure"] as const)(
-    "keeps boiler scrappage as a candidate when the fuel is %s",
-    (heatingFuel) => {
-      const plan = buildPlan(
-        boilerData(),
-        BOILER_RESULTS,
-        answers({ intendedWorks: ["heat_pump"], heatingFuel }),
-      );
-
-      expect(plan.map((step) => step.grantId)).toEqual([
-        "heat_pump",
-        "boiler_scrappage",
-      ]);
-    },
-  );
-});
-
 describe("buildPlan wall steps", () => {
-  it("keeps both wall candidates for a cavity-walled house", () => {
-    const plan = buildPlan(
-      wallData(),
-      WALL_RESULTS,
-      answers({ intendedWorks: ["walls"], wallType: "cavity" }),
-    );
+  it.each([
+    {
+      wallType: "cavity" as const,
+      expected: ["wall_cavity"],
+    },
+    {
+      wallType: "solid" as const,
+      expected: ["wall_solid"],
+    },
+    {
+      wallType: "timber_frame" as const,
+      expected: ["wall_cavity", "wall_solid"],
+    },
+    {
+      wallType: "not_sure" as const,
+      expected: ["wall_cavity", "wall_solid"],
+    },
+  ])("routes $wallType walls to their own step", ({ wallType, expected }) => {
+      const plan = buildPlan(
+        wallData(),
+        WALL_CANDIDATES,
+        answers({ intendedWorks: ["walls"], wallType }),
+      );
 
-    expect(plan.map((step) => step.grantId)).toEqual([
-      "wall_cavity",
-      "wall_solid",
-    ]);
-  });
-
-  it("keeps the candidates for a timber-frame house", () => {
-    const plan = buildPlan(
-      wallData(),
-      WALL_RESULTS,
-      answers({ intendedWorks: ["walls"], wallType: "timber_frame" }),
-    );
-
-    expect(plan.map((step) => step.grantId)).toEqual([
-      "wall_cavity",
-      "wall_solid",
-    ]);
-  });
+      expect(plan.map((step) => step.grantId)).toEqual(expected);
+      expect(plan.every((step) => step.verdict === "unclear")).toBe(true);
+    });
 
   it("drops a wall candidate the eligibility rules rule out", () => {
     const plan = buildPlan(
@@ -273,34 +211,30 @@ describe("buildPlan wall steps", () => {
     expect(plan.map((step) => step.grantId)).toEqual(["wall_cavity"]);
   });
 
-  it("adds the second measure only after a wall insulation grant", () => {
-    const none = buildPlan(
-      wallData(),
-      WALL_RESULTS,
-      answers({
-        intendedWorks: ["walls"],
-        wallType: "cavity",
-        previousGrants: "none",
-      }),
-    );
-    const prior = buildPlan(
-      wallData(),
-      WALL_RESULTS,
-      answers({
-        intendedWorks: ["walls"],
-        wallType: "cavity",
-        previousGrants: "wall_insulation",
-      }),
-    );
+  it("limits the second measure to cavity and solid walls after a wall grant", () => {
+    const planFor = (
+      wallType: "cavity" | "solid" | "timber_frame",
+      previousGrants: "none" | "wall_insulation",
+    ) =>
+      buildPlan(
+        wallData(),
+        WALL_CANDIDATES,
+        answers({ intendedWorks: ["walls"], wallType, previousGrants }),
+      );
 
-    expect(none.map((step) => step.grantId)).toEqual([
+    expect(planFor("cavity", "none").map((step) => step.grantId)).toEqual([
       "wall_cavity",
-      "wall_solid",
     ]);
-    expect(prior.map((step) => step.grantId)).toEqual([
+    expect(planFor("cavity", "wall_insulation").map((step) => step.grantId)).toEqual([
       "wall_cavity",
+      "wall_topup",
+    ]);
+    expect(planFor("solid", "wall_insulation").map((step) => step.grantId)).toEqual([
       "wall_solid",
       "wall_topup",
     ]);
+    expect(
+      planFor("timber_frame", "wall_insulation").map((step) => step.grantId),
+    ).toEqual(["wall_cavity", "wall_solid"]);
   });
 });

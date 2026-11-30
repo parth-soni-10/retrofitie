@@ -23,6 +23,7 @@ import {
   metaEntry,
   planFile,
   stackingFile,
+  wallRouteMismatch,
 } from "../src/lib/config/schema";
 
 const configDir = path.resolve(
@@ -226,8 +227,12 @@ if (stacking) {
   }
 }
 
-if (plan && grants) {
+if (plan && grants && eligibility) {
   const grantIds = new Set(grants.map((entry) => entry.id));
+  const grantsById = new Map(grants.map((entry) => [entry.id, entry]));
+  const ruleSetsById = new Map(
+    eligibility.map((entry) => [entry.ruleSetId, entry]),
+  );
   const placed = new Set<string>();
   const optionValues = new Map(
     questions.map((question) => [
@@ -267,6 +272,46 @@ if (plan && grants) {
   }
 
   for (const step of plan.steps) {
+    const route = step.when?.wallType;
+    const grant = grantsById.get(step.grantId);
+    if (!grant) continue;
+
+    const ruleSet = ruleSetsById.get(grant.eligibility.ruleSetId);
+    if (!ruleSet) continue;
+
+    const wallRules = ruleSet.rules.filter((rule) => rule.type === "wallTypeIn");
+
+    if (wallRules.length === 0) {
+      if (route) {
+        fail(
+          "plan.json",
+          `Step "${step.grantId}" routes wall types but rule set "${ruleSet.ruleSetId}" has no wallTypeIn rule to agree with`,
+        );
+      }
+      continue;
+    }
+
+    if (!route) {
+      fail(
+        "plan.json",
+        `Step "${step.grantId}" has a wallTypeIn eligibility rule but no wall-type route, so it would show for every wall type`,
+      );
+      continue;
+    }
+
+    for (const rule of wallRules) {
+      const mismatch = wallRouteMismatch(route, rule.value);
+
+      if (mismatch) {
+        fail(
+          "plan.json",
+          `Step "${step.grantId}" wall-type route disagrees with ${ruleSet.ruleSetId}/${rule.id}: ${mismatch}`,
+        );
+      }
+    }
+  }
+
+  for (const step of plan.steps) {
     if (!grantIds.has(step.grantId)) {
       fail("plan.json", `Step "${step.grantId}" is not a grant id`);
     }
@@ -280,6 +325,30 @@ if (plan && grants) {
     for (const id of ids) {
       if (!grantIds.has(id)) {
         fail("plan.json", `Work "${work}" points at "${id}", which does not exist`);
+      }
+    }
+  }
+
+  const worksQuestion = optionValues.get("intendedWorks");
+
+  if (worksQuestion) {
+    const mappedWorks = new Set(Object.keys(plan.works));
+
+    for (const work of mappedWorks) {
+      if (!worksQuestion.has(work)) {
+        fail(
+          "plan.json",
+          `Work "${work}" is not an option on the intendedWorks question`,
+        );
+      }
+    }
+
+    for (const work of worksQuestion) {
+      if (work !== NOT_SURE && !mappedWorks.has(work)) {
+        fail(
+          "plan.json",
+          `intendedWorks option "${work}" has no plan mapping, so choosing it would leave out its steps`,
+        );
       }
     }
   }

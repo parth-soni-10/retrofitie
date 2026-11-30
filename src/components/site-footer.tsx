@@ -3,6 +3,13 @@ import { config } from "@/lib/config";
 import { formatIsoDate } from "@/lib/format";
 import { DISCLAIMER, SITE } from "@/lib/site";
 
+const pages = [
+  { href: "/grants", label: "Grants" },
+  { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
+  { href: "/disclaimer", label: "Disclaimer" },
+] as const;
+
 export function SiteFooter() {
   const { meta } = config;
 
@@ -64,12 +71,17 @@ export function SiteFooter() {
           <p className="label">
             Disclaimer {meta.disclaimerVersion}
           </p>
-          <Link
-            href="/#catalogue"
-            className="label rounded-sm transition-colors hover:text-ink"
-          >
-            Catalogue
-          </Link>
+          <nav aria-label="Pages" className="flex flex-wrap gap-x-5 gap-y-2">
+            {pages.map((page) => (
+              <Link
+                key={page.href}
+                href={page.href}
+                className="label rounded-sm transition-colors hover:text-ink"
+              >
+                {page.label}
+              </Link>
+            ))}
+          </nav>
         </div>
       </div>
     </footer>

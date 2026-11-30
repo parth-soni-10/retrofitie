@@ -5,6 +5,7 @@ import { SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const nav = [
+  { href: "/grants", label: "Grants" },
   { href: "/#method", label: "Method" },
   { href: "/#catalogue", label: "Catalogue" },
   { href: "/#appendix", label: "Appendix" },

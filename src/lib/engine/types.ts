@@ -40,7 +40,9 @@ export type PlanCost =
   | { status: "pending" }
   | { status: "range"; low: number; high: number; checked: string };
 
+/** A checked BER range, an entry still being verified, or no BER entry at all. */
 export type PlanBer =
+  | { status: "none" }
   | { status: "pending" }
   | {
       status: "estimate";
@@ -48,8 +50,6 @@ export type PlanBer =
       bandHigh: number;
       savingLow: number;
       savingHigh: number;
-      method: string;
-      checked: string;
     };
 
 export type PlanStep = {

@@ -1,0 +1,266 @@
+import { describe, expect, it } from "vitest";
+import type { GrantEntry } from "@/lib/config";
+import { formatEur } from "@/lib/format";
+import {
+  costEntryFor,
+  grantAmountLabel,
+  grantById,
+  grantPageTitle,
+  grantPath,
+  grantPendingLabel,
+  grantPendingShortLabel,
+  grantSourceLabel,
+  pendingRuleCount,
+  planNeighbours,
+  planStepFor,
+  ruleIsPending,
+  ruleSetFor,
+  stackingFor,
+  verifiedCostRows,
+} from "./grants";
+import { makeCost, makeGrant, makeRule, makeRuleSet } from "./engine/__fixtures";
+
+describe("grantAmountLabel", () => {
+  it("formats a verified percentage without a currency symbol", () => {
+    const entry = makeGrant({
+      id: "percentage",
+      amountEur: 50,
+      amountType: "percentage",
+    });
+
+    expect(grantAmountLabel(entry)).toBe("50%");
+  });
+
+  it("keeps a zero percentage as a real figure", () => {
+    const entry = makeGrant({
+      id: "zero_percentage",
+      amountEur: 0,
+      amountType: "percentage",
+    });
+
+    expect(grantAmountLabel(entry)).toBe("0%");
+  });
+
+  it("formats a verified fixed amount as euro", () => {
+    const entry = makeGrant({
+      id: "fixed",
+      amountEur: 1500,
+      amountType: "fixed",
+    });
+
+    expect(grantAmountLabel(entry)).toBe(formatEur(1500));
+  });
+
+  it("hides an amount that is not verified or absent", () => {
+    const unverified = makeGrant({
+      id: "unverified",
+      status: "NEEDS_VERIFICATION",
+    });
+    const missing = makeGrant({ id: "missing", amountEur: null });
+
+    expect(grantAmountLabel(unverified)).toBeNull();
+    expect(grantAmountLabel(missing)).toBeNull();
+  });
+});
+
+const PAGE_TITLES: Array<[GrantEntry["kind"], string]> = [
+  ["grant", "Example: eligibility and support"],
+  ["scheme", "Example: eligibility and support"],
+  ["finance", "Example: eligibility and repayments"],
+  ["cost_only", "Example: what it is and what it costs"],
+];
+
+describe("grantPageTitle", () => {
+  it.each(PAGE_TITLES)("uses the page title for a %s", (kind, expected) => {
+    const entry = makeGrant({ id: kind, name: "Example", kind });
+
+    expect(grantPageTitle(entry)).toBe(expected);
+  });
+});
+
+const PENDING_COPY: Array<[GrantEntry["kind"], string, string]> = [
+  ["grant", "Grant amount being updated, check SEAI", "Amount pending"],
+  ["scheme", "Scheme amount being updated, check SEAI", "Amount pending"],
+  ["finance", "Rate being updated, check gov.ie", "Rate pending"],
+  ["cost_only", "Typical cost being updated, check SEAI", "Cost pending"],
+];
+
+describe("pending grant copy", () => {
+  it.each(PENDING_COPY)(
+    "uses the right long and short copy for a %s",
+    (kind, long, short) => {
+      const entry = makeGrant({ id: kind, kind });
+
+      expect(grantPendingLabel(entry)).toBe(long);
+      expect(grantPendingShortLabel(entry)).toBe(short);
+    },
+  );
+});
+
+describe("planNeighbours", () => {
+  it("returns the next step for the first plan entry", () => {
+    const { previous, next } = planNeighbours("ber_assessment");
+
+    expect(previous).toBeNull();
+    expect(next?.grantId).toBe("attic_insulation");
+  });
+
+  it("returns both sides for a middle step", () => {
+    const { previous, next } = planNeighbours("windows_and_external_doors");
+
+    expect(previous?.grantId).toBe("wall_insulation_second_measure");
+    expect(next?.grantId).toBe("heating_controls_upgrade");
+  });
+
+  it("returns the previous step for the last plan entry", () => {
+    const { previous, next } = planNeighbours("solar_pv");
+
+    expect(previous?.grantId).toBe("solar_thermal");
+    expect(next).toBeNull();
+  });
+
+  it("returns no neighbours for a support outside the plan", () => {
+    expect(planNeighbours("one_stop_shop")).toEqual({
+      previous: null,
+      next: null,
+    });
+  });
+});
+
+describe("ruleIsPending", () => {
+  it("treats an always rule as complete", () => {
+    expect(ruleIsPending(makeRule("always", null))).toBe(false);
+  });
+
+  it("treats a null non-always threshold as pending", () => {
+    expect(ruleIsPending(makeRule("yearBuiltBefore", null))).toBe(true);
+  });
+
+  it("treats a recorded threshold as complete", () => {
+    expect(ruleIsPending(makeRule("yearBuiltBefore", 2000))).toBe(false);
+  });
+});
+
+describe("pendingRuleCount", () => {
+  it("returns zero without a rule set", () => {
+    expect(pendingRuleCount(undefined)).toBe(0);
+  });
+
+  it("counts only non-always rules whose threshold is null", () => {
+    const ruleSet = makeRuleSet("attic_insulation", [
+      makeRule("always", null, "always"),
+      makeRule("yearBuiltBefore", null, "year"),
+      makeRule("wallTypeIn", ["cavity"], "wall"),
+      makeRule("propertyUseIn", null, "use"),
+    ]);
+
+    expect(pendingRuleCount(ruleSet)).toBe(2);
+  });
+
+  it("treats a recorded zero as a checked threshold", () => {
+    const ruleSet = makeRuleSet("attic_insulation", [
+      makeRule("yearBuiltAfter", 0, "year"),
+    ]);
+
+    expect(pendingRuleCount(ruleSet)).toBe(0);
+  });
+});
+
+describe("verifiedCostRows", () => {
+  it("returns no rows for a missing or unverified entry", () => {
+    const unverified = makeCost("attic_insulation", {
+      semi_detached: [1200, 2400],
+    });
+    unverified.status = "NEEDS_VERIFICATION";
+
+    expect(verifiedCostRows(undefined)).toEqual([]);
+    expect(verifiedCostRows(unverified)).toEqual([]);
+  });
+
+  it("keeps complete rows in home-type order, including zero values", () => {
+    const entry = makeCost("attic_insulation", {
+      detached: [1000, 2000],
+      semi_detached: [1200, 2400],
+      mid_terrace: [0, 0],
+      end_terrace: [null, 1800],
+      apartment: [900, null],
+      other: [null, null],
+    });
+
+    expect(verifiedCostRows(entry)).toEqual([
+      {
+        homeType: "detached",
+        label: "Detached",
+        low: 1000,
+        high: 2000,
+      },
+      {
+        homeType: "semi_detached",
+        label: "Semi-detached",
+        low: 1200,
+        high: 2400,
+      },
+      {
+        homeType: "mid_terrace",
+        label: "Mid-terrace",
+        low: 0,
+        high: 0,
+      },
+    ]);
+  });
+
+  it("returns no rows when every range is still null", () => {
+    expect(verifiedCostRows(makeCost("attic_insulation"))).toEqual([]);
+  });
+});
+
+describe("grantSourceLabel", () => {
+  it.each([
+    ["https://www.seai.ie/grants", "SEAI"],
+    [
+      "https://www.citizensinformation.ie/en/housing",
+      "Citizens Information",
+    ],
+    ["https://www.gov.ie/en/energy", "gov.ie"],
+    ["https://example.com/source", "example.com"],
+  ] as const)("labels %s as %s", (url, expected) => {
+    expect(grantSourceLabel(url)).toBe(expected);
+  });
+
+  it("does not match a lookalike domain", () => {
+    expect(grantSourceLabel("https://notcitizensinformation.ie/page")).toBe(
+      "notcitizensinformation.ie",
+    );
+  });
+
+  it("falls back to Source for a missing or invalid URL", () => {
+    expect(grantSourceLabel(null)).toBe("Source");
+    expect(grantSourceLabel("not a url")).toBe("Source");
+  });
+});
+
+describe("grantPath and config lookups", () => {
+  it("builds the grant path", () => {
+    expect(grantPath("attic_insulation")).toBe("/grants/attic_insulation");
+  });
+
+  it("finds the grant and its linked records", () => {
+    const grant = grantById("heat_pump_system");
+    expect(grant).toBeDefined();
+    if (!grant) throw new Error("heat_pump_system must exist");
+
+    expect(costEntryFor("heat_pump_system")?.id).toBe("heat_pump_system");
+    expect(ruleSetFor(grant)?.grantId).toBe("heat_pump_system");
+    expect(planStepFor("heat_pump_system")?.order).toBe(9);
+    expect(stackingFor("heat_pump_system")?.id).toBe(
+      "boiler_scrappage_with_heat_pump",
+    );
+  });
+
+  it("returns undefined for an unknown grant", () => {
+    expect(grantById("missing")).toBeUndefined();
+    expect(costEntryFor("missing")).toBeUndefined();
+    expect(planStepFor("missing")).toBeUndefined();
+    expect(stackingFor("missing")).toBeUndefined();
+  });
+});

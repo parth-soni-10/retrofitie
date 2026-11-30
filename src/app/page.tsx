@@ -1,11 +1,23 @@
+import type { Metadata } from "next";
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { FaqList, type FaqItem } from "@/components/faq-list";
 import { HeatSection } from "@/components/heat-section";
+import { StructuredData, faqJsonLd } from "@/components/structured-data";
 import { ButtonLink } from "@/components/ui/button";
 import { VerifiedFigure } from "@/components/verified-figure";
-import { config, type GrantEntry } from "@/lib/config";
-import { formatEur, formatIsoDate } from "@/lib/format";
+import { config } from "@/lib/config";
+import { formatIsoDate } from "@/lib/format";
+import {
+  GRANT_KIND_LABELS,
+  grantAmountLabel,
+  grantPath,
+} from "@/lib/grants";
 import { SITE } from "@/lib/site";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 const frame = "mx-auto w-full max-w-[1240px] px-5 sm:px-8";
 
@@ -50,7 +62,7 @@ const faqs: FaqItem[] = [
   {
     question: "How accurate are the figures?",
     answer:
-      "They are ranges, not quotes. Real prices depend on the house, the contractor and what the work turns up. Treat them as the start of a conversation and confirm everything with SEAI and a registered contractor.",
+      "They are ranges, not quotes. Real prices depend on the house, the contractor and what the work turns up. Treat them as the start of a conversation and confirm everything with SEAI and a contractor.",
   },
   {
     question: "Do I need a BER assessment first?",
@@ -69,11 +81,9 @@ const faqs: FaqItem[] = [
   },
 ];
 
-const kindLabels: Record<GrantEntry["kind"], string> = {
-  grant: "Grant",
-  scheme: "Scheme",
-  finance: "Loan",
-  cost_only: "You pay",
+const homeFaqJsonLd = {
+  "@context": "https://schema.org",
+  ...faqJsonLd(faqs),
 };
 
 function SectionRail({ index, title }: { index: string; title: string }) {
@@ -95,6 +105,8 @@ export default function HomePage() {
 
   return (
     <div className={frame}>
+      <StructuredData data={homeFaqJsonLd} />
+
       {/* ---------------------------------------------------------------- *
        * Hero
        * ---------------------------------------------------------------- */}
@@ -278,10 +290,7 @@ export default function HomePage() {
 
           <ul className="mt-10 border-t border-line">
             {grants.map((entry, index) => {
-              const amount =
-                entry.status === "VERIFIED" && entry.amountEur !== null
-                  ? formatEur(entry.amountEur)
-                  : null;
+              const amount = grantAmountLabel(entry);
 
               return (
                 <li
@@ -292,15 +301,18 @@ export default function HomePage() {
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <div className="sm:col-span-6">
-                    <p className="text-[0.95rem] leading-snug text-ink">
+                    <Link
+                      href={grantPath(entry.id)}
+                      className="text-[0.95rem] leading-snug text-ink transition-colors hover:text-heat"
+                    >
                       {entry.name}
-                    </p>
+                    </Link>
                     <p className="mt-1 text-sm leading-relaxed text-muted">
                       {entry.description}
                     </p>
                   </div>
                   <span className="label sm:col-span-2">
-                    {kindLabels[entry.kind]}
+                    {GRANT_KIND_LABELS[entry.kind]}
                   </span>
                   <span
                     className={
@@ -316,10 +328,20 @@ export default function HomePage() {
             })}
           </ul>
 
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+            <ButtonLink href="/grants" variant="secondary" size="sm">
+              All support pages
+              <ArrowRight aria-hidden="true" />
+            </ButtonLink>
+            <p className="max-w-md text-xs leading-relaxed text-muted">
+              Each page carries the rules, the plan position and the source
+              behind the entry.
+            </p>
+          </div>
+
           <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border border-line px-5 py-4">
             <VerifiedFigure
-              amountEur={null}
-              status="NEEDS_VERIFICATION"
+              amountLabel={null}
               sourceUrl="https://www.seai.ie/grants/home-energy-grants"
               lastVerified={meta.lastVerified}
             />

@@ -1,8 +1,8 @@
 # RetrofitIE
 
-An Irish home-retrofit planner. A homeowner answers a dozen questions and gets
+An Irish home-retrofit planner. A homeowner answers twelve questions and gets
 the SEAI grants they may qualify for, a cost range per upgrade, the net cost
-after grant, and an ordered plan — fabric first, heat pump last.
+after grants, and an ordered plan: fabric first, heat pump last.
 
 Free, anonymous, no account. Built to generate qualified contractor leads later.
 
@@ -20,6 +20,25 @@ npm run dev
 
 Open http://localhost:3000.
 
+## Routes
+
+| Route | What it is |
+|-------|------------|
+| `/` | Landing page, method, catalogue, sources and FAQ |
+| `/check` | The twelve-question wizard |
+| `/check/result` | The plan, totals, checklist and quote request. `noindex` |
+| `/grants` | Every grant, scheme, loan and cost, grouped by type |
+| `/grants/[grantId]` | One support: eligibility rules, plan position, cost and FAQs |
+| `/privacy` | Privacy notice, draft for legal review |
+| `/terms` | Terms of use, draft for legal review |
+| `/disclaimer` | Figures, eligibility, BER, loan and contractor disclaimer |
+| `/admin` | Authenticated lead inbox. `noindex` and disallowed in robots |
+| `/admin/login` | Magic-link sign-in or missing-setup state |
+| `/verify` | Development-only config workbench. Renders a 404 in production |
+
+`/sitemap.xml` and `/robots.txt` are generated from `src/app/sitemap.ts` and
+`src/app/robots.ts`.
+
 ## Scripts
 
 | Script | What it does |
@@ -30,10 +49,14 @@ Open http://localhost:3000.
 | `npm run start` | Serve a production build |
 | `npm run lint` | ESLint (Next 16 no longer lints during `build`) |
 | `npm run typecheck` | `tsc --noEmit` |
+| `npm test` | Vitest unit tests |
+| `npm run test:e2e` | Playwright: wizard path, axe checks, grants, legal pages, sitemap |
 | `npm run check:config` | Validate `/config`; warns about unverified entries |
 | `npm run check:config:strict` | Same, but unverified entries are errors |
 | `npm run check:sources` | Compare every source page with its saved snapshot |
-| `npm run test:e2e` | Wizard-to-result path and axe checks in Chromium |
+
+Run `npx playwright install chromium` once on a new machine before the e2e
+suite.
 
 ## Config is the product
 
@@ -47,10 +70,11 @@ eligibility rules are allowed in components or functions.
 | `config/ber-impact.json` | Heuristic BER band movement and bill saving per measure |
 | `config/eligibility.json` | Rule sets referenced by `grants[].eligibility.ruleSetId` |
 | `config/stacking.json` | Combined caps and stacking questions between grants |
+| `config/plan.json` | Plan order, conditional routes and works-to-grants mapping |
 | `config/meta.json` | Last verified date, source list, disclaimer version, retention |
 
 Every entry carries `sourceUrl`, `lastVerified` and `status`. An entry with
-`status: "NEEDS_VERIFICATION"` is never displayed as a number — the UI shows
+`status: "NEEDS_VERIFICATION"` is never displayed as a number. The UI shows
 *"Grant amount being updated, check SEAI"* and leaves it out of totals.
 
 ### Updating a grant amount
@@ -63,13 +87,16 @@ Every entry carries `sourceUrl`, `lastVerified` and `status`. An entry with
 6. Run `npm run check:config`.
 7. Bump `configVersion` in `config/meta.json`.
 
+The source pages, grant names and plan position feed the public `/grants` pages
+automatically. There is no second content file to update.
+
 ### The production gate
 
 `npm run check:config` fails on:
 
 - malformed JSON, or a value the Zod schema rejects
 - duplicate ids, or a grant pointing at a rule set that does not exist
-- `status: "VERIFIED"` with a null amount, or with no source URL
+- `status: "VERIFIED"` with a null amount, or with no source URL or quote
 - a `lastVerified` more than **90 days** old, or in the future
 
 It additionally fails on unverified entries when run with `--strict` /
@@ -77,7 +104,7 @@ It additionally fails on unverified entries when run with `--strict` /
 
 **On Vercel:** add `STRICT_CONFIG=1` to the Production environment and set the
 Build Command to `npm run build:strict`. Until the config is filled in, that
-build is supposed to fail — that is the point of the gate.
+build is supposed to fail. That is the point of the gate.
 
 ### Verifying figures
 
@@ -89,8 +116,45 @@ person can see what moved and when.
 `npm run check:sources` opens every source URL in headless Chromium, hashes the
 visible text and compares it with `config/source-snapshots.json`. A change is a
 prompt to re-check the figure; nothing is edited automatically. After reviewing
-the page, `npm run check:sources -- --accept` records the new content. Run
-`npx playwright install chromium` once on a new machine.
+the page, `npm run check:sources -- --accept` records the new content.
+
+## Grants pages
+
+`/grants` and `/grants/[grantId]` are generated from `/config`. The list groups
+entries by `kind`. Each detail page contains:
+
+- the checked figure, or an explicit pending state, with source and date
+- the eligibility summary and every rule the planner applies
+- whether each threshold is verified, using the same config as the result page
+- the step number in `plan.json`, with the step before and after
+- a verified cost table by house type, when one exists
+- generated FAQs, a source block and links to related supports
+- `WebPage`, `FAQPage` and `BreadcrumbList` JSON-LD
+
+`generateStaticParams` returns every grant id, so the pages are prerendered at
+build time. An unknown id calls `notFound()`. Adding a grant to
+`config/grants.json` adds its page, sitemap entry and structured data without a
+new route file.
+
+Amounts follow one rule: a number appears only when the entry is `VERIFIED` and
+has a source, a quote and a date. `grantAmountLabel` formats percentages and
+euro amounts, and `VerifiedFigure` renders that checked label.
+
+## Search and structured data
+
+- `metadataBase` and canonical URLs come from `NEXT_PUBLIC_SITE_URL`.
+- `sitemap.ts` includes the home page, `/check`, `/grants`, every grant page and
+  the three legal pages.
+- `robots.ts` disallows `/admin`, `/check/result` and `/verify`. The result page
+  also sets `robots: { index: false }`.
+- JSON-LD is rendered server-side by `src/components/structured-data.tsx`:
+  `WebSite` and `Organization` in the root layout, `CollectionPage` and
+  `ItemList` on `/grants`, and `WebPage`, `FAQPage` and `BreadcrumbList` on a
+  grant page. The home page publishes its visible FAQ as `FAQPage`.
+- Set `NEXT_PUBLIC_SITE_URL` to the exact public origin. Do not include a path.
+
+There is no Open Graph image yet. Add one before promoting the site, because a
+shared link currently falls back to the title and description.
 
 ## Measurement
 
@@ -101,28 +165,158 @@ view URLs have their fragment removed before they are sent, because share links
 keep the answers after the `#`. To collect the aggregate counts, enable Web
 Analytics on the Vercel project.
 
+The grants and legal pages are static content. They do not add a second
+analytics script or a cookie banner.
+
+## Quote requests and admin
+
+Phase 4 is implemented, but it needs a live Supabase project, the migration and
+a Resend key before it can store or email a request. With no configuration the
+result page shows a setup state instead of a form, and `/admin/login` shows the
+missing environment variables.
+
+### 1. Supabase
+
+1. Create a Supabase project.
+2. Apply `supabase/migrations/20261130000000_phase4_quotes.sql`. Either paste it
+   into the SQL editor or use the Supabase CLI. It creates `public.leads`, a
+   `created_at` index for the admin list and an `updated_at` trigger.
+3. The table has RLS enabled and no anon or authenticated policies. Only the
+   service role can read or write it, and that key is used only in server-only
+   modules. Never give it a `NEXT_PUBLIC_` name.
+4. Enable Email auth in Supabase Auth. Add these redirect URLs:
+   `http://localhost:3000/admin/auth/callback` and
+   `https://your-domain/admin/auth/callback`.
+5. Set `ADMIN_EMAIL` to the mailbox that may read leads. The first magic-link
+   sign-in creates that Supabase user; the app checks the email against the
+   allowlist on every request.
+
+`src/proxy.ts` refreshes the Supabase session cookies on `/admin` requests, so
+the admin session survives token rotation without a database lookup on every
+page.
+
+### 2. Resend
+
+1. Verify a sending domain in Resend.
+2. Set `RESEND_API_KEY` and `LEAD_FROM_EMAIL` (for example
+   `RetrofitIE <leads@your-domain.ie>`).
+3. Set `LEAD_NOTIFICATION_EMAIL` to the notification inbox. It falls back to
+   `ADMIN_EMAIL` when empty.
+4. A failed notification does not lose the lead: the row is stored first and is
+   still visible in `/admin`.
+
+### 3. Environment
+
+Copy `.env.example` to `.env.local` and fill in:
+
+```bash
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+SUPABASE_URL=
+SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+ADMIN_EMAIL=
+RESEND_API_KEY=
+LEAD_FROM_EMAIL=
+LEAD_NOTIFICATION_EMAIL=
+```
+
+`NEXT_PUBLIC_SITE_URL` must be the exact origin used in the magic link, the
+canonical tags and the sitemap. In production set it to the public https origin.
+The static result page reads the quote setup state during a build, so rebuild
+after changing these values.
+
+### 4. Check it locally
+
+1. Submit the result-page form with a real email and county.
+2. Confirm the row in `/admin`, and the notification email.
+3. Sign out, then open `/admin` in a private window. It should redirect to
+   `/admin/login`.
+4. Use the magic link and confirm only `ADMIN_EMAIL` reaches the inbox.
+
+The lead table stores the contact details, the full answers, the consent wording
+and a snapshot of the plan and figures at the time of the request. The
+`retentionMonths` value in `config/meta.json` is not enforced by a scheduled job
+yet. Add one before launch. Contractor distribution is still manual: `/admin`
+reviews requests and records a status. The consent wording in
+`src/lib/leads/schema.ts` still needs a solicitor's review.
+
+## Legal pages and data
+
+`/privacy`, `/terms` and `/disclaimer` are plain-English drafts. They describe
+the data flows that exist in the code: local storage for the questionnaire, the
+URL fragment for share links, Supabase for quote requests, Resend for the
+notification, Vercel Analytics, magic-link admin sessions, and the contractor
+sharing consent.
+
+They are **not** final legal wording. Every page carries a "Draft for legal
+review" banner and the `disclaimerVersion` from `config/meta.json`. Before
+launch:
+
+1. Set `contactEmail` in `config/meta.json`. Until it is set, the pages say the
+   address is not published.
+2. Have a solicitor review the three pages and the quote consent wording.
+3. Add and test the scheduled deletion job for `retentionMonths`.
+4. Bump `disclaimerVersion` and `configVersion` when the wording or figures
+   change.
+
+The footer repeats the short disclaimer on every page. `DISCLAIMER` lives in
+`src/lib/site.ts` and should not be reworded without a version bump.
+
+## Accessibility
+
+- A skip link is the first focusable item.
+- Focus is visible on every control, with a 2px heat outline.
+- Native `<details>` powers the FAQ lists, so they work without JavaScript.
+- `prefers-reduced-motion` disables the heat animation and smooth scrolling.
+- The print stylesheet removes the chrome and keeps sections from splitting.
+- Playwright runs axe on the landing page, the wizard, the result page, the
+  grants list, a grant detail page, privacy, terms and disclaimer. A serious or
+  critical violation fails the suite.
+
+The dark palette is part of the product. Any light theme means re-checking every
+contrast pair, not inverting the colours.
+
 ## Design system
 
 - Tokens live in `src/app/globals.css` under `@theme` (Tailwind v4, CSS-first).
 - Near-black ground (`--color-ground`), thermal orange for action
   (`--color-heat`), cyan for the sealed state (`--color-cold`). Every text
   pairing used clears WCAG AA.
-- The site is dark by design; a light theme means re-checking every contrast
-  pair, not inverting.
+- No cards, rounded corners, shadows or blurred surfaces. Group with hairlines,
+  a rail and column alignment.
 - Primitives live in `src/components/ui` and are vendored shadcn-style, not
   generated by the CLI.
 - `src/components/verified-figure.tsx` is the only component allowed to render
   a euro figure. It always renders the source and the verification date.
+- No em or en dashes in visible copy.
+
+## Project structure
+
+```
+src/app          routes, metadata files, server actions
+src/components   page components and UI primitives
+src/lib/config   schemas and the single config loader
+src/lib/engine   eligibility, plan, costs, totals, BER
+src/lib/leads    quote schema, snapshot, storage, notification
+src/lib/supabase clients, env checks, session helpers
+config           the product data and its provenance
+supabase         SQL migrations
+e2e              Playwright: plan path, accessibility, public pages
+scripts          config gate and source snapshot check
+```
 
 ## Phase status
 
 - **Phase 1 — done.** Scaffold, config + schemas, config gate, design system,
   landing page, placeholder `/check`.
-- **Phase 2 — next.** Questionnaire wizard, Zod validation, localStorage resume.
-- **Phase 3.** Results engine + Vitest, results page, print stylesheet.
-- **Phase 4.** Supabase migrations and RLS, quote flow, Resend, `/admin`.
-- **Phase 5.** `/grants` SEO pages, legal pages, sitemap/robots/JSON-LD,
-  accessibility pass, analytics, full README.
+- **Phase 2 — done.** Questionnaire wizard, Zod validation, localStorage resume.
+- **Phase 3 — done.** Results engine + Vitest, results page, print stylesheet.
+- **Phase 4 — implemented, live setup pending.** Supabase migration and RLS,
+  quote request, Resend notification, magic-link `/admin`. Apply the migration
+  and add the environment values; see above.
+- **Phase 5 — implemented, legal review pending.** `/grants` index and detail
+  pages, privacy, terms and disclaimer, sitemap, robots, JSON-LD, accessible
+  navigation, structured data tests and this README.
 
 ## Monthly maintenance checklist
 
@@ -131,6 +325,7 @@ Analytics on the Vercel project.
 3. Update `lastVerified` on anything that changed.
 4. Update `lastVerified` in `config/meta.json`.
 5. Run `npm run check:config` and fix what it reports.
-6. Deploy.
+6. Run `npm run typecheck`, `npm test` and `npm run test:e2e`.
+7. Deploy.
 
 See `TODO_VERIFY.md` for every value still missing.
