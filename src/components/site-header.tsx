@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DataFreshness } from "@/components/data-freshness";
 import { buttonVariants } from "@/components/ui/button";
 import { config } from "@/lib/config";
 import { SITE } from "@/lib/site";
@@ -48,6 +49,11 @@ export function SiteHeader() {
         >
           Start the check
         </Link>
+      </div>
+      <div className="border-t border-line">
+        <div className="mx-auto flex w-full max-w-[1240px] items-center px-5 py-2 sm:px-8">
+          <DataFreshness lastVerified={config.meta.lastVerified} />
+        </div>
       </div>
     </header>
   );

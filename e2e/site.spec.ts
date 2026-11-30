@@ -51,6 +51,16 @@ test.describe("public pages", () => {
     expect(text).not.toContain("/admin");
   });
 
+  test("the header shows when SEAI data was last checked", async ({ page }) => {
+    await page.goto("/");
+
+    await expect(page.getByText(/SEAI data checked/)).toBeVisible();
+    await expect(page.locator("header time")).toHaveAttribute(
+      "datetime",
+      /^\d{4}-\d{2}-\d{2}$/,
+    );
+  });
+
   test("a grant page exposes breadcrumb and FAQ structured data", async ({
     page,
   }) => {

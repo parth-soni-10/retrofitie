@@ -85,6 +85,11 @@ Every entry carries `sourceUrl`, `lastVerified` and `status`. An entry with
 `status: "NEEDS_VERIFICATION"` is never displayed as a number. The UI shows
 *"Grant amount being updated, check SEAI"* and leaves it out of totals.
 
+The site header carries a global freshness indicator from `meta.lastVerified`.
+It shows the exact check date, then the age after the page loads. It changes to
+`refresh due` once the date is more than 90 days old, the same limit the config
+gate enforces.
+
 ### Updating a grant amount
 
 1. Check the figure on SEAI (or Citizens Information / gov.ie) and copy the URL.
