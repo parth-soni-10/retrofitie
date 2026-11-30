@@ -201,11 +201,15 @@ function loadSnapshots(): SnapshotFile {
  * The page text, or an error. Cloudflare's interstitial replaces itself once
  * the challenge is solved, so give it a few seconds before giving up.
  */
-/** A PDF is fetched as bytes, then read with poppler's pdftotext. */
+/**
+ * A PDF is fetched as bytes, then read with poppler's pdftotext. The drift hash
+ * uses the raw bytes because pdftotext output differs between poppler builds;
+ * the extracted text is still used for sourceQuote checks.
+ */
 async function readPdf(
   page: Page,
   url: string,
-): Promise<{ text: string | null; error?: string }> {
+): Promise<{ text: string | null; hash?: string; error?: string }> {
   // A 429 here is Cloudflare's rate limit, not a transient network blip.
   // Retrying in a loop only lengthens the block, so report it and let the
   // caller reuse a fresh cache copy only after a rate limit, or fail honestly.
@@ -219,7 +223,9 @@ async function readPdf(
   const file = path.join(directory, "source.pdf");
 
   try {
-    writeFileSync(file, await response.body());
+    const body = await response.body();
+    writeFileSync(file, body);
+    const hash = createHash("sha256").update(body).digest("hex");
     const text = execFileSync("pdftotext", ["-layout", file, "-"], {
       encoding: "utf8",
       maxBuffer: 20 * 1024 * 1024,
@@ -229,7 +235,7 @@ async function readPdf(
       return { text: null, error: "the PDF had no extractable text" };
     }
 
-    return { text };
+    return { text, hash };
   } catch (error) {
     return {
       text: null,
@@ -308,7 +314,12 @@ async function readSource(
   }
 }
 
-type ReadResult = { text: string | null; error?: string; cachedAt?: string };
+type ReadResult = {
+  text: string | null;
+  hash?: string;
+  error?: string;
+  cachedAt?: string;
+};
 
 /**
  * Fetch live. A rate-limited fetch may fall back to a fresh cache copy so the
@@ -447,7 +458,8 @@ async function main() {
       const before =
         previous.sources.find((item) => item.url === url) ?? null;
       const hash =
-        result.text === null ? null : hashContent(normaliseText(result.text));
+        result.hash ??
+        (result.text === null ? null : hashContent(normaliseText(result.text)));
 
       checks.push({
         url,

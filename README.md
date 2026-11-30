@@ -130,10 +130,12 @@ person can see what moved and when.
 
 `npm run check:sources` opens every source URL in headless Chromium, hashes the
 visible text and compares it with `config/source-snapshots.json`. PDFs are
-downloaded and read with `pdftotext` from poppler. It also checks that every
-number in each stored `sourceQuote` appears in the fetched text; a missing
-number is a hard failure, so a hand-edited figure cannot pass as sourced data.
-A change is a prompt to re-check the figure; nothing is edited automatically.
+downloaded, hashed from their raw bytes so the result does not depend on the
+local `pdftotext` build, and read with `pdftotext` for the quote checks. It also
+checks that every number in each stored `sourceQuote` appears in the fetched
+text; a missing number is a hard failure, so a hand-edited figure cannot pass as
+sourced data. A change is a prompt to re-check the figure; nothing is edited
+automatically.
 Live is the default. A normal check never starts from the cache; it fetches every
 source and fails if one cannot be read live. Fresh text is written to
 `.cache/sources`. If a live request is rate limited, a cached copy less than
