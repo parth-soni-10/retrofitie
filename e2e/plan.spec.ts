@@ -73,6 +73,34 @@ test("the wizard finishes on the result page", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("a seeded draft finishes on the result page", async ({ page }) => {
+  await page.evaluate(
+    ({ key, answers }) => {
+      window.localStorage.setItem(
+        key,
+        JSON.stringify({
+          version: 1,
+          answers,
+          step: 5,
+          savedAt: new Date().toISOString(),
+        }),
+      );
+    },
+    { key: DRAFT_KEY, answers: ANSWERS },
+  );
+  await page.reload();
+
+  await expect(
+    page.getByRole("heading", { name: /Twelve answers/ }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Finish" }).click({ force: true });
+
+  await expect(page).toHaveURL(/\/check\/result$/);
+  await expect(
+    page.getByRole("heading", { name: "The bottom line" }),
+  ).toBeVisible();
+});
+
 test("the result page works from a shared link", async ({ page }) => {
   const encoded = Buffer.from(JSON.stringify(ANSWERS), "utf8")
     .toString("base64")
