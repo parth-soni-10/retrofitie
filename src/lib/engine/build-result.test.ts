@@ -91,7 +91,7 @@ describe("buildResult", () => {
     expect(result.plan.map((step) => step.grantId)).toEqual(["a"]);
   });
 
-  it("keeps both wall routes open for a timber-frame house while the rules are unverified", () => {
+  it("sends a timber-frame house to the internal or external wall route", () => {
     const result = buildResult(
       answers({ intendedWorks: ["walls"], wallType: "timber_frame" }),
       SHIPPED,
@@ -101,7 +101,6 @@ describe("buildResult", () => {
     );
 
     expect(wallSteps.map((step) => step.grantId)).toEqual([
-      "cavity_wall_insulation",
       "wall_insulation_internal_external",
     ]);
     expect(wallSteps.every((step) => step.verdict === "unclear")).toBe(true);
@@ -128,24 +127,36 @@ describe("buildResult", () => {
     expect(wallSteps.map((step) => step.grantId)).toEqual(expected);
   });
 
-  it("limits the second wall measure to cavity and solid walls", () => {
+  it("shows the second wall measure only after a cavity or internal wall grant", () => {
     const planFor = (
-      wallType: "cavity" | "solid" | "timber_frame",
+      previousGrants: (
+        | "none"
+        | "cavity_wall"
+        | "internal_wall"
+        | "external_wall"
+      )[],
     ) =>
       buildResult(
         answers({
           intendedWorks: ["walls"],
-          wallType,
-          previousGrants: "wall_insulation",
+          wallType: "cavity",
+          previousGrants,
         }),
         SHIPPED,
       ).plan
         .filter((step) => step.grantId.includes("wall"))
         .map((step) => step.grantId);
 
-    expect(planFor("cavity")).toContain("wall_insulation_second_measure");
-    expect(planFor("solid")).toContain("wall_insulation_second_measure");
-    expect(planFor("timber_frame")).not.toContain(
+    expect(planFor(["none"])).not.toContain(
+      "wall_insulation_second_measure",
+    );
+    expect(planFor(["cavity_wall"])).toContain(
+      "wall_insulation_second_measure",
+    );
+    expect(planFor(["internal_wall"])).toContain(
+      "wall_insulation_second_measure",
+    );
+    expect(planFor(["external_wall"])).not.toContain(
       "wall_insulation_second_measure",
     );
   });

@@ -103,7 +103,7 @@ describe("saveEntry", () => {
     const form = new FormData();
     form.set("rule:built_before", "1950");
     form.set("rule:property_use", "owner_occupier, landlord");
-    form.set("rule:no_attic_insulation", "none, some");
+    form.set("rule:no_previous_attic_grant", "attic");
 
     await saveEntry(
       "eligibility",
@@ -121,6 +121,7 @@ describe("saveEntry", () => {
 
     expect(values.get("built_before")).toBe(1950);
     expect(values.get("property_use")).toEqual(["owner_occupier", "landlord"]);
+    expect(values.get("no_previous_attic_grant")).toEqual(["attic"]);
     expect(attic?.status).toBe("VERIFIED");
   });
 

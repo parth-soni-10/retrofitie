@@ -19,6 +19,7 @@ const NUMBER_RULE_TYPES: ReadonlySet<EligibilityRule["type"]> = new Set([
   "yearBuiltAfter",
   "minFloorAreaM2",
   "maxFloorAreaM2",
+  "heatLossIndicatorAtMost",
 ]);
 
 const LIST_RULE_TYPES: ReadonlySet<EligibilityRule["type"]> = new Set([
@@ -28,6 +29,9 @@ const LIST_RULE_TYPES: ReadonlySet<EligibilityRule["type"]> = new Set([
   "windowTypeIn",
   "mainHeatingFuelIn",
   "requiresAnyMeasure",
+  "previousGrantIn",
+  "previousGrantNotReceived",
+  "doesNotIncludeMeasure",
 ]);
 
 /** A number, with thousands separators allowed and nothing guessed. */

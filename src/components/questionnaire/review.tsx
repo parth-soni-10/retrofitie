@@ -25,7 +25,7 @@ export function Review({
   return (
     <div>
       <h2 className="max-w-[22ch] text-[1.7rem] leading-[1.02] text-ink sm:text-[2.2rem]">
-        Twelve answers. Change any of them.
+        {questions.length} answers. Change any of them.
       </h2>
       <p className="mt-4 max-w-lg text-[0.95rem] leading-relaxed text-muted">
         This is what the plan will be built from. Nothing is sent anywhere until

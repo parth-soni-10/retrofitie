@@ -15,7 +15,7 @@ afterwards.
 | `grants.json` | 15 | 7 | 19 fields (amount, type, quote) |
 | `costs.json` | 12 | 12 | 72 of 72 ranges |
 | `ber-impact.json` | 10 | 10 | 10 of 10 entries |
-| `eligibility.json` | 15 | 12 | 29 thresholds |
+| `eligibility.json` | 15 | 4 | 11 thresholds |
 | `stacking.json` | 1 | 1 | 2 fields |
 | `meta.json` | 1 | n/a | contactEmail set |
 
@@ -71,19 +71,19 @@ the person verifying the entry, not copy for the site.
 
 ### `attic_insulation` (grant `attic_insulation`)
 
-Status: NEEDS_VERIFICATION. Source: <https://www.seai.ie/grants/home-energy-grants/individual-grants>.
+Status: VERIFIED. Source: <https://www.seai.ie/grants/home-energy-grants/individual-grants/attic-insulation>.
 
-- [ ] `built_before` (`yearBuiltBefore`): Set the latest year of construction SEAI allows for this grant. Current value: **null**.
-- [ ] `property_use` (`propertyUseIn`): Set which of owner_occupier / landlord / second_home are allowed. Current value: **null**.
-- [ ] `no_attic_insulation` (`atticInsulationIn`): Set which current attic states (none, some, unknown) can still qualify. Current value: **null**.
+- [x] `built_before` (`yearBuiltBefore`): SEAI requires the home to have been built and occupied before 2011. Current value: 2011.
+- [x] `property_use` (`propertyUseIn`): Owner occupiers, landlords of tenanted homes and holiday homes can apply. Tenants cannot. Current value: ["owner_occupier","landlord","second_home"].
+- [x] `no_previous_attic_grant` (`previousGrantNotReceived`): The source excludes homes with previous funding for an attic insulation grant at this MPRN. Current value: ["attic"].
 
 ### `cavity_wall_insulation` (grant `cavity_wall_insulation`)
 
-Status: NEEDS_VERIFICATION. Source: <https://www.seai.ie/grants/home-energy-grants/individual-grants>.
+Status: VERIFIED. Source: <https://www.seai.ie/grants/home-energy-grants/individual-grants/wall-insulation>.
 
-- [ ] `built_before` (`yearBuiltBefore`): Set the latest year of construction SEAI allows for this grant. Current value: **null**.
-- [ ] `property_use` (`propertyUseIn`): Set which of owner_occupier / landlord / second_home are allowed. Current value: **null**.
-- [ ] `cavity_present` (`wallTypeIn`): Only homes with an unfilled cavity can qualify. Set allowed wall types. Current value: **null**.
+- [x] `built_before` (`yearBuiltBefore`): SEAI requires the home to have been built and occupied before 31 December 2010 for insulation measures. Current value: 2011.
+- [x] `property_use` (`propertyUseIn`): Owner occupiers, landlords of tenanted homes and holiday homes can apply. Tenants cannot. Current value: ["owner_occupier","landlord","second_home"].
+- [x] `cavity_present` (`wallTypeIn`): Cavity wall insulation is injected into cavity walls. Solid and timber-frame walls take the internal or external route. Current value: ["cavity"].
 
 ### `wall_insulation_internal_external` (grant `wall_insulation_internal_external`)
 
@@ -95,19 +95,18 @@ Status: NEEDS_VERIFICATION. Source: <https://www.seai.ie/grants/home-energy-gran
 
 ### `wall_insulation_second_measure` (grant `wall_insulation_second_measure`)
 
-Status: NEEDS_VERIFICATION. Source: <https://www.gov.ie/en/department-of-climate-energy-and-the-environment/publications/energy-upgrades>.
+Status: VERIFIED. Source: <https://www.seai.ie/grants/home-energy-grants/individual-grants/wall-insulation>.
 
-- [ ] `previous_grant` (`previousGrantNotReceivedSince`): This measure only applies to homes that already had a wall insulation grant. Set the look-back window. Current value: **null**.
-- [ ] `wall_route` (`wallTypeIn`): This top-up follows a cavity or internal wall insulation grant. Set allowed wall types. Current value: **null**.
-- [ ] `property_use` (`propertyUseIn`): Set which of owner_occupier / landlord / second_home are allowed. Current value: **null**.
+- [x] `previous_grant` (`previousGrantIn`): A previous external wall grant rules the second measure out. Current value: ["cavity_wall","internal_wall"].
+- [x] `property_use` (`propertyUseIn`): Owner occupiers, landlords of tenanted homes and holiday homes can apply. Tenants cannot. Current value: ["owner_occupier","landlord","second_home"].
 
 ### `heat_pump_system` (grant `heat_pump_system`)
 
-Status: NEEDS_VERIFICATION. Source: <https://www.seai.ie/grants/home-energy-grants/individual-grants>.
+Status: VERIFIED. Source: <https://www.seai.ie/grants/home-energy-grants/individual-grants/heat-pump-systems>.
 
-- [ ] `built_before` (`yearBuiltBefore`): Set the latest year of construction SEAI allows for this grant. Current value: **null**.
-- [ ] `property_use` (`propertyUseIn`): Set which of owner_occupier / landlord / second_home are allowed. Current value: **null**.
-- [ ] `fabric_standard` (`requiresAnyMeasure`): Heat pumps normally require a minimum fabric/heat-loss standard. Set which measures satisfy it. Current value: **null**.
+- [x] `built_before` (`yearBuiltBefore`): SEAI requires the home to have been built and occupied before 2021. Current value: 2021.
+- [x] `property_use` (`propertyUseIn`): Owner occupiers, landlords of tenanted homes and holiday homes can apply. Tenants cannot. Current value: ["owner_occupier","landlord","second_home"].
+- [x] `heat_loss` (`heatLossIndicatorAtMost`): Better Energy Homes requires an HLI of 2.3 W/(K.m2) or lower, unless the home was built from 2007 onwards. Current value: 2.3.
 
 ### `boiler_scrappage` (grant `boiler_scrappage`)
 
@@ -118,10 +117,12 @@ Status: VERIFIED. Source: <https://www.seai.ie/grants/home-energy-grants/individ
 
 ### `heating_controls_upgrade` (grant `heating_controls_upgrade`)
 
-Status: NEEDS_VERIFICATION. Source: <https://www.seai.ie/grants/home-energy-grants/individual-grants>.
+Status: VERIFIED. Source: <https://www.seai.ie/grants/home-energy-grants/individual-grants/heating-upgrade-grants>.
 
-- [ ] `property_use` (`propertyUseIn`): Set which of owner_occupier / landlord / second_home are allowed. Current value: **null**.
-- [ ] `ber_worse_than` (`berAtOrWorseThan`): Set the BER band at or below which this grant applies, if any. Current value: **null**.
+- [x] `built_before` (`yearBuiltBefore`): SEAI requires the home to have been built and occupied before 2011. Current value: 2011.
+- [x] `property_use` (`propertyUseIn`): Owner occupiers, landlords of tenanted homes and holiday homes can apply. Tenants cannot. Current value: ["owner_occupier","landlord","second_home"].
+- [x] `no_heat_pump_grant` (`previousGrantNotReceived`): SEAI excludes homes that have already claimed a heat pump system grant. Current value: ["heat_pump"].
+- [x] `not_installing_heat_pump` (`doesNotIncludeMeasure`): SEAI excludes applications that are also applying for a heat pump system grant. Current value: ["heat_pump"].
 
 ### `solar_pv` (grant `solar_pv`)
 
@@ -154,24 +155,25 @@ Status: NEEDS_VERIFICATION. Source: <https://www.seai.ie/grants/home-energy-gran
 
 ### `ber_assessment` (grant `ber_assessment`)
 
-Status: NEEDS_VERIFICATION. Source: <https://www.seai.ie/grants/home-energy-grants>.
+Status: VERIFIED. Source: <https://www.seai.ie/grants/home-energy-grants/individual-grants/heating-upgrade-grants>.
 
-- [x] `always_required` (`always`): A BER assessment is a cost, not a grant. No eligibility rules apply. Current value: not needed.
+- [x] `always_required` (`always`): A BER assessment is a cost, not a grant. Every grant applicant needs a post-works BER. Current value: not needed.
 
 ### `warmer_homes_scheme` (grant `warmer_homes_scheme`)
 
-Status: NEEDS_VERIFICATION. Source: <https://www.citizensinformation.ie/en/housing/housing-grants-and-schemes/grants-for-home-renovations-and-improvements/warmer-homes-scheme>.
+Status: VERIFIED. Source: <https://www.citizensinformation.ie/en/housing/housing-grants-and-schemes/grants-for-home-renovations-and-improvements/warmer-homes-scheme>.
 
-- [ ] `owner_occupied` (`propertyUseIn`): This scheme is for owner-occupied homes only. Rentals and second homes do not qualify. Current value: **null**.
-- [ ] `qualifying_payment` (`receivesQualifyingWelfarePayment`): Set the qualifying payment types. Do not guess them. Current value: **null**.
-- [ ] `built_before` (`yearBuiltBefore`): Set the latest year of construction SEAI allows for this scheme. Current value: **null**.
+- [x] `owner_occupied` (`propertyUseIn`): This scheme is for owner-occupied homes only. Rentals and second homes do not qualify. Current value: ["owner_occupier"].
+- [ ] `qualifying_payment` (`receivesQualifyingWelfarePayment`): The household answers this directly. The full payment list is on the Citizens Information page. Current value: **null**.
+- [x] `built_before` (`yearBuiltBefore`): The home must have been built and occupied before 2006. Current value: 2006.
 
 ### `one_stop_shop` (grant `one_stop_shop`)
 
-Status: NEEDS_VERIFICATION. Source: <https://www.seai.ie/grants/home-energy-grants/one-stop-shop>.
+Status: VERIFIED. Source: <https://www.citizensinformation.ie/en/housing/housing-grants-and-schemes/grants-for-home-renovations-and-improvements/grants-for-a-home-energy-upgrade/>.
 
-- [ ] `property_use` (`propertyUseIn`): Set which of owner_occupier / landlord are allowed. Second homes normally are not. Current value: **null**.
-- [ ] `ber_target` (`berTargetReachable`): The scheme requires a finished BER of B2 or better. Set the target band. Current value: **null**.
+- [x] `built_before` (`yearBuiltBefore`): The property must have been built and occupied before 2011. Current value: 2011.
+- [x] `property_use` (`propertyUseIn`): Homeowners and private landlords can apply. Second homes are not included in the scheme definition. Current value: ["owner_occupier","landlord"].
+- [x] `ber_target` (`berTargetReachable`): The scheme requires a finished BER of B or above. Current value: `b`.
 
 ### `low_cost_home_upgrade_loan` (grant `low_cost_home_upgrade_loan`)
 
@@ -224,19 +226,20 @@ the page.
 
 | Source | Entries |
 |--------|---------|
-| <https://www.seai.ie/grants/home-energy-grants/individual-grants> | 24 |
-| <https://www.seai.ie/grants/home-energy-grants/one-stop-shop> | 8 |
-| <https://www.gov.ie/en/department-of-climate-energy-and-the-environment/publications/energy-upgrades> | 7 |
-| <https://www.seai.ie/grants/home-energy-grants> | 4 |
+| <https://www.seai.ie/grants/home-energy-grants/individual-grants> | 20 |
+| <https://www.seai.ie/grants/home-energy-grants/one-stop-shop> | 7 |
+| <https://www.gov.ie/en/department-of-climate-energy-and-the-environment/publications/energy-upgrades> | 6 |
+| <https://www.seai.ie/grants/home-energy-grants/individual-grants/heat-pump-systems> | 4 |
 | <https://www.citizensinformation.ie/en/housing/housing-grants-and-schemes/grants-for-home-renovations-and-improvements/warmer-homes-scheme> | 3 |
-| <https://www.seai.ie/grants/home-energy-grants/individual-grants/heat-pump-systems> | 3 |
+| <https://www.seai.ie/grants/home-energy-grants> | 3 |
+| <https://www.seai.ie/grants/home-energy-grants/individual-grants/heating-upgrade-grants> | 3 |
+| <https://www.seai.ie/grants/home-energy-grants/individual-grants/wall-insulation> | 3 |
+| <https://www.seai.ie/grants/home-energy-grants/individual-grants/attic-insulation> | 2 |
 | <https://www.seai.ie/grants/home-energy-grants/individual-grants/solar-electricity-grant> | 2 |
 | <https://www.seai.ie/grants/home-energy-grants/individual-grants/solar-water-heating-grant> | 2 |
 | <https://www.citizensinformation.ie/en/housing/housing-grants-and-schemes/grants-for-home-renovations-and-improvements/grants-for-a-home-energy-upgrade> | 1 |
-| <https://www.seai.ie/grants/home-energy-grants/individual-grants/attic-insulation> | 1 |
-| <https://www.seai.ie/grants/home-energy-grants/individual-grants/heating-upgrade-grants> | 1 |
+| <https://www.citizensinformation.ie/en/housing/housing-grants-and-schemes/grants-for-home-renovations-and-improvements/grants-for-a-home-energy-upgrade/> | 1 |
 | <https://www.seai.ie/grants/home-energy-grants/individual-grants/support-for-individual-grants> | 1 |
-| <https://www.seai.ie/grants/home-energy-grants/individual-grants/wall-insulation> | 1 |
 | <https://www.seai.ie/grants/home-energy-grants/individual-grants/windows-and-doors> | 1 |
 
 ## 8. Definition of done

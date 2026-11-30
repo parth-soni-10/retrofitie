@@ -229,7 +229,7 @@ export default function GrantsPage() {
       <section className="mt-14 border border-line px-5 py-8 sm:px-8">
         <p className="label">Not sure which apply?</p>
         <h2 className="mt-3 max-w-[24ch] text-[1.7rem] leading-[1.02] text-ink sm:text-[2.2rem]">
-          Twelve answers narrow this list to your house.
+          Your answers narrow this list to your house.
         </h2>
         <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted">
           The check applies these rules to your walls, attic, heating and plans,

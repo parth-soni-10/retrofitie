@@ -148,10 +148,11 @@ const ANSWERS: DraftAnswers = {
   atticInsulation: "none",
   windowType: "single",
   heatingFuel: "oil",
+  heatLossIndicator: "2_3_or_lower",
   berRating: "d",
   hasSolarPv: "no",
   intendedWorks: ["attic", "heat_pump"],
-  previousGrants: "none",
+  previousGrants: ["none"],
   propertyUse: "owner_occupier",
   welfarePayment: "no",
 };

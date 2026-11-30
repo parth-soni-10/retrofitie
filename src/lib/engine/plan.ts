@@ -1,5 +1,4 @@
 import type { PlanStepConfig } from "@/lib/config";
-import { isUnsure } from "@/lib/questionnaire/questions";
 import { NOT_SURE, type DraftAnswers } from "@/lib/questionnaire/schema";
 import { berFor } from "./ber";
 import { costFor } from "./costs";
@@ -7,10 +6,15 @@ import type { EngineData, GrantResult, PlanStep } from "./types";
 
 /** A missing or unsure answer cannot rule a condition out. */
 function answerFits(
-  answer: string | undefined,
+  answer: string | readonly string[] | undefined,
   allowed: readonly string[],
 ): boolean {
-  return answer === undefined || isUnsure(answer) || allowed.includes(answer);
+  if (answer === undefined) return true;
+
+  const values = Array.isArray(answer) ? answer : [answer];
+  if (values.length === 0 || values.includes(NOT_SURE)) return true;
+
+  return values.some((value) => allowed.includes(value));
 }
 
 /**

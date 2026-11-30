@@ -6,29 +6,36 @@
       {
         "id": "built_before",
         "type": "yearBuiltBefore",
-        "value": null,
+        "value": 2011,
         "explanation": "The age of your home is checked against this support's build-year limit.",
-        "note": "Set the latest year of construction SEAI allows for this grant."
+        "note": "SEAI requires the home to have been built and occupied before 2011."
       },
       {
         "id": "property_use",
         "type": "propertyUseIn",
-        "value": null,
+        "value": [
+          "owner_occupier",
+          "landlord",
+          "second_home"
+        ],
         "explanation": "Who owns and lives in the home is checked against this support's rules.",
-        "note": "Set which of owner_occupier / landlord / second_home are allowed."
+        "note": "Owner occupiers, landlords of tenanted homes and holiday homes can apply. Tenants cannot."
       },
       {
-        "id": "no_attic_insulation",
-        "type": "atticInsulationIn",
-        "value": null,
-        "explanation": "How much insulation is already in your attic is checked against this support's rules.",
-        "note": "Set which current attic states (none, some, unknown) can still qualify."
+        "id": "no_previous_attic_grant",
+        "type": "previousGrantNotReceived",
+        "value": [
+          "attic"
+        ],
+        "explanation": "Homes that have already received an attic insulation grant cannot claim it again.",
+        "note": "The source excludes homes with previous funding for an attic insulation grant at this MPRN."
       }
     ],
     "unknownAnswerBehaviour": "likely",
-    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
-    "lastVerified": "2026-11-29",
-    "status": "NEEDS_VERIFICATION"
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants/attic-insulation",
+    "sourceQuote": "The home needs to have an MPRN. It must have been built and occupied before 2011. ... The grant is not open to homes with previous funding for an attic insulation grant at this MPRN.",
+    "lastVerified": "2026-11-30",
+    "status": "VERIFIED"
   },
   {
     "ruleSetId": "cavity_wall_insulation",
@@ -37,29 +44,36 @@
       {
         "id": "built_before",
         "type": "yearBuiltBefore",
-        "value": null,
+        "value": 2011,
         "explanation": "The age of your home is checked against this support's build-year limit.",
-        "note": "Set the latest year of construction SEAI allows for this grant."
+        "note": "SEAI requires the home to have been built and occupied before 31 December 2010 for insulation measures."
       },
       {
         "id": "property_use",
         "type": "propertyUseIn",
-        "value": null,
+        "value": [
+          "owner_occupier",
+          "landlord",
+          "second_home"
+        ],
         "explanation": "Who owns and lives in the home is checked against this support's rules.",
-        "note": "Set which of owner_occupier / landlord / second_home are allowed."
+        "note": "Owner occupiers, landlords of tenanted homes and holiday homes can apply. Tenants cannot."
       },
       {
         "id": "cavity_present",
         "type": "wallTypeIn",
-        "value": null,
+        "value": [
+          "cavity"
+        ],
         "explanation": "The type of external walls in your home is checked against this support's rules.",
-        "note": "Only homes with an unfilled cavity can qualify. Set allowed wall types."
+        "note": "Cavity wall insulation is injected into cavity walls. Solid and timber-frame walls take the internal or external route."
       }
     ],
     "unknownAnswerBehaviour": "unclear",
-    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
-    "lastVerified": "2026-11-29",
-    "status": "NEEDS_VERIFICATION"
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants/wall-insulation",
+    "sourceQuote": "It must have been built and occupied before 31 December 2010 for insulation measures. ... Cavity wall insulation is when cavity walls are injected from the outside with insulation.",
+    "lastVerified": "2026-11-30",
+    "status": "VERIFIED"
   },
   {
     "ruleSetId": "wall_insulation_internal_external",
@@ -98,30 +112,31 @@
     "rules": [
       {
         "id": "previous_grant",
-        "type": "previousGrantNotReceivedSince",
-        "value": null,
-        "explanation": "This top-up is for homes that already received a wall insulation grant.",
-        "note": "This measure only applies to homes that already had a wall insulation grant. Set the look-back window."
-      },
-      {
-        "id": "wall_route",
-        "type": "wallTypeIn",
-        "value": null,
-        "explanation": "The top-up follows a cavity or internal wall insulation grant, so the wall construction is checked too.",
-        "note": "This top-up follows a cavity or internal wall insulation grant. Set allowed wall types."
+        "type": "previousGrantIn",
+        "value": [
+          "cavity_wall",
+          "internal_wall"
+        ],
+        "explanation": "This top-up is for homes that already received a cavity or internal wall insulation grant.",
+        "note": "A previous external wall grant rules the second measure out."
       },
       {
         "id": "property_use",
         "type": "propertyUseIn",
-        "value": null,
+        "value": [
+          "owner_occupier",
+          "landlord",
+          "second_home"
+        ],
         "explanation": "Who owns and lives in the home is checked against this support's rules.",
-        "note": "Set which of owner_occupier / landlord / second_home are allowed."
+        "note": "Owner occupiers, landlords of tenanted homes and holiday homes can apply. Tenants cannot."
       }
     ],
     "unknownAnswerBehaviour": "unclear",
-    "sourceUrl": "https://www.gov.ie/en/department-of-climate-energy-and-the-environment/publications/energy-upgrades",
-    "lastVerified": "2026-11-29",
-    "status": "NEEDS_VERIFICATION"
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants/wall-insulation",
+    "sourceQuote": "If you previously received a grant for cavity wall insulation, you can apply for an internal wall insulation grant or an external wall insulation grant. ... If you previously received a grant for external wall insulation, you cannot apply for a second wall insulation measure.",
+    "lastVerified": "2026-11-30",
+    "status": "VERIFIED"
   },
   {
     "ruleSetId": "heat_pump_system",
@@ -130,29 +145,34 @@
       {
         "id": "built_before",
         "type": "yearBuiltBefore",
-        "value": null,
+        "value": 2021,
         "explanation": "The age of your home is checked against this support's build-year limit.",
-        "note": "Set the latest year of construction SEAI allows for this grant."
+        "note": "SEAI requires the home to have been built and occupied before 2021."
       },
       {
         "id": "property_use",
         "type": "propertyUseIn",
-        "value": null,
+        "value": [
+          "owner_occupier",
+          "landlord",
+          "second_home"
+        ],
         "explanation": "Who owns and lives in the home is checked against this support's rules.",
-        "note": "Set which of owner_occupier / landlord / second_home are allowed."
+        "note": "Owner occupiers, landlords of tenanted homes and holiday homes can apply. Tenants cannot."
       },
       {
-        "id": "fabric_standard",
-        "type": "requiresAnyMeasure",
-        "value": null,
-        "explanation": "This support depends on other improvement works being part of the same project.",
-        "note": "Heat pumps normally require a minimum fabric/heat-loss standard. Set which measures satisfy it."
+        "id": "heat_loss",
+        "type": "heatLossIndicatorAtMost",
+        "value": 2.3,
+        "explanation": "SEAI checks the heat loss of the home before paying a heat pump grant.",
+        "note": "Better Energy Homes requires an HLI of 2.3 W/(K.m2) or lower, unless the home was built from 2007 onwards."
       }
     ],
     "unknownAnswerBehaviour": "unclear",
-    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
-    "lastVerified": "2026-11-29",
-    "status": "NEEDS_VERIFICATION"
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants/heat-pump-systems",
+    "sourceQuote": "It must have been built and occupied before 2021. ... You do not need one if your valid BER says your Heat Loss Indicator is equal to or less than 2.3 W/(K.m2).",
+    "lastVerified": "2026-11-30",
+    "status": "VERIFIED"
   },
   {
     "ruleSetId": "boiler_scrappage",
@@ -191,24 +211,47 @@
     "grantId": "heating_controls_upgrade",
     "rules": [
       {
-        "id": "property_use",
-        "type": "propertyUseIn",
-        "value": null,
-        "explanation": "Who owns and lives in the home is checked against this support's rules.",
-        "note": "Set which of owner_occupier / landlord / second_home are allowed."
+        "id": "built_before",
+        "type": "yearBuiltBefore",
+        "value": 2011,
+        "explanation": "The age of your home is checked against this support's build-year limit.",
+        "note": "SEAI requires the home to have been built and occupied before 2011."
       },
       {
-        "id": "ber_worse_than",
-        "type": "berAtOrWorseThan",
-        "value": null,
-        "explanation": "Your home's current BER rating is checked against this support's limit.",
-        "note": "Set the BER band at or below which this grant applies, if any."
+        "id": "property_use",
+        "type": "propertyUseIn",
+        "value": [
+          "owner_occupier",
+          "landlord",
+          "second_home"
+        ],
+        "explanation": "Who owns and lives in the home is checked against this support's rules.",
+        "note": "Owner occupiers, landlords of tenanted homes and holiday homes can apply. Tenants cannot."
+      },
+      {
+        "id": "no_heat_pump_grant",
+        "type": "previousGrantNotReceived",
+        "value": [
+          "heat_pump"
+        ],
+        "explanation": "The heating controls grant is not available after a heat pump grant.",
+        "note": "SEAI excludes homes that have already claimed a heat pump system grant."
+      },
+      {
+        "id": "not_installing_heat_pump",
+        "type": "doesNotIncludeMeasure",
+        "value": [
+          "heat_pump"
+        ],
+        "explanation": "The heating controls grant is not available alongside a heat pump grant.",
+        "note": "SEAI excludes applications that are also applying for a heat pump system grant."
       }
     ],
     "unknownAnswerBehaviour": "likely",
-    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
-    "lastVerified": "2026-11-29",
-    "status": "NEEDS_VERIFICATION"
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants/heating-upgrade-grants",
+    "sourceQuote": "It must have been built and occupied before 2011. ... The grant is not available if you are applying for, or have previously claimed, a heat pump system grant.",
+    "lastVerified": "2026-11-30",
+    "status": "VERIFIED"
   },
   {
     "ruleSetId": "solar_pv",
@@ -332,13 +375,14 @@
         "type": "always",
         "value": null,
         "explanation": "No eligibility conditions apply to this step.",
-        "note": "A BER assessment is a cost, not a grant. No eligibility rules apply."
+        "note": "A BER assessment is a cost, not a grant. Every grant applicant needs a post-works BER."
       }
     ],
     "unknownAnswerBehaviour": "likely",
-    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants",
-    "lastVerified": "2026-11-29",
-    "status": "NEEDS_VERIFICATION"
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants/heating-upgrade-grants",
+    "sourceQuote": "All grant applicants must carry out a post-works BER assessment. This is required before drawing down the grant.",
+    "lastVerified": "2026-11-30",
+    "status": "VERIFIED"
   },
   {
     "ruleSetId": "warmer_homes_scheme",
@@ -347,7 +391,9 @@
       {
         "id": "owner_occupied",
         "type": "propertyUseIn",
-        "value": null,
+        "value": [
+          "owner_occupier"
+        ],
         "explanation": "Who owns and lives in the home is checked against this support's rules.",
         "note": "This scheme is for owner-occupied homes only. Rentals and second homes do not qualify."
       },
@@ -356,44 +402,56 @@
         "type": "receivesQualifyingWelfarePayment",
         "value": null,
         "explanation": "This support is for households that receive a qualifying social welfare payment.",
-        "note": "Set the qualifying payment types. Do not guess them."
+        "note": "The household answers this directly. The full payment list is on the Citizens Information page."
       },
       {
         "id": "built_before",
         "type": "yearBuiltBefore",
-        "value": null,
+        "value": 2006,
         "explanation": "The age of your home is checked against this support's build-year limit.",
-        "note": "Set the latest year of construction SEAI allows for this scheme."
+        "note": "The home must have been built and occupied before 2006."
       }
     ],
     "unknownAnswerBehaviour": "unclear",
     "sourceUrl": "https://www.citizensinformation.ie/en/housing/housing-grants-and-schemes/grants-for-home-renovations-and-improvements/warmer-homes-scheme",
-    "lastVerified": "2026-11-29",
-    "status": "NEEDS_VERIFICATION"
+    "sourceQuote": "You must own your home and be living in it ... Your home must have been built and occupied before 2006 ... You must be getting one of these social welfare payments",
+    "lastVerified": "2026-11-30",
+    "status": "VERIFIED"
   },
   {
     "ruleSetId": "one_stop_shop",
     "grantId": "one_stop_shop",
     "rules": [
       {
+        "id": "built_before",
+        "type": "yearBuiltBefore",
+        "value": 2011,
+        "explanation": "The age of your home is checked against this support's build-year limit.",
+        "note": "The property must have been built and occupied before 2011."
+      },
+      {
         "id": "property_use",
         "type": "propertyUseIn",
-        "value": null,
+        "value": [
+          "owner_occupier",
+          "landlord"
+        ],
         "explanation": "Who owns and lives in the home is checked against this support's rules.",
-        "note": "Set which of owner_occupier / landlord are allowed. Second homes normally are not."
+        "note": "Homeowners and private landlords can apply. Second homes are not included in the scheme definition."
       },
       {
         "id": "ber_target",
         "type": "berTargetReachable",
-        "value": null,
+        "value": "b",
         "explanation": "This support checks whether the finished home can reach its required BER rating.",
-        "note": "The scheme requires a finished BER of B2 or better. Set the target band."
+        "note": "The scheme requires a finished BER of B or above."
       }
     ],
     "unknownAnswerBehaviour": "unclear",
-    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/one-stop-shop",
-    "lastVerified": "2026-11-29",
-    "status": "NEEDS_VERIFICATION"
+    "sourceUrl": "https://www.citizensinformation.ie/en/housing/housing-grants-and-schemes/grants-for-home-renovations-and-improvements/grants-for-a-home-energy-upgrade/",
+    "sourceQuote": "Be the owner of a property built and occupied before 2011 ... Reach a BER of at least B after the work",
+    "lastVerified": "2026-11-30",
+    "status": "VERIFIED"
   },
   {
     "ruleSetId": "low_cost_home_upgrade_loan",

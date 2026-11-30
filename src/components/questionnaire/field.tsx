@@ -93,14 +93,21 @@ export function CheckboxOptions({
   describedBy,
 }: CheckboxOptionsProps) {
   function toggle(optionValue: string) {
-    if (optionValue === NOT_SURE) {
-      onChange(value.includes(NOT_SURE) ? [] : [NOT_SURE]);
+    // "Not sure" and "none" answer the whole question, so they clear the
+    // others. Any other choice clears them in turn.
+    if (optionValue === NOT_SURE || optionValue === "none") {
+      onChange(value.includes(optionValue) ? [] : [optionValue]);
       return;
     }
 
     const next = value.includes(optionValue)
       ? value.filter((item) => item !== optionValue)
-      : [...value.filter((item) => item !== NOT_SURE), optionValue];
+      : [
+          ...value.filter(
+            (item) => item !== NOT_SURE && item !== "none",
+          ),
+          optionValue,
+        ];
 
     onChange(next);
   }

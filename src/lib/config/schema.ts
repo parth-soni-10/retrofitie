@@ -131,9 +131,13 @@ export const ruleType = z.enum([
   "mainHeatingFuelIn",
   "noSolarPvInstalled",
   "previousGrantNotReceivedSince",
+  "previousGrantIn",
+  "previousGrantNotReceived",
   "receivesQualifyingWelfarePayment",
   "requiresMeasure",
   "requiresAnyMeasure",
+  "doesNotIncludeMeasure",
+  "heatLossIndicatorAtMost",
 ]);
 export type RuleType = z.infer<typeof ruleType>;
 

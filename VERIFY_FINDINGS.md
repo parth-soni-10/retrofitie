@@ -17,15 +17,31 @@ of it is not in `/config` yet.
 | Solar thermal | €1,200 fixed | Same for every property type. |
 | Boiler scrappage | €2,000 fixed | Oil, gas, electric storage or solid fuel heating removed. |
 
-Eligibility applied: solar PV and solar thermal require a home built and
-occupied before 2025; solar PV also requires no previous PV grant. Boiler
-scrappage requires oil, gas, solid fuel or electric storage heating and a heat
-pump in the same project. All three rule sets are now `VERIFIED`, with the
-source quote and date stored beside them.
+Eleven of the fifteen rule sets are now `VERIFIED`, each with the source quote
+and date stored beside it:
 
-The four per-type grants and heating controls have a checked amount. Their
-eligibility rule sets are still `NEEDS_VERIFICATION`, because the survey does
-not yet collect the prior-grant and fabric facts those rules need.
+| Rule set | Conditions applied |
+|----------|--------------------|
+| Attic insulation | Built before 2011; owner occupier, landlord or holiday home; no previous attic grant |
+| Cavity wall insulation | Built before 2011; owner occupier, landlord or holiday home; cavity walls |
+| Heat pump system | Built before 2021; owner occupier, landlord or holiday home; HLI 2.3 or lower, or built from 2007 |
+| Heating controls | Built before 2011; owner occupier, landlord or holiday home; no heat pump grant in the same project or before |
+| Second wall measure | A previous cavity or internal wall grant; owner occupier, landlord or holiday home |
+| Solar PV | Built before 2025; no previous PV grant |
+| Solar thermal | Built before 2025 |
+| Boiler scrappage | Oil, gas, solid fuel or electric storage; heat pump in the same project |
+| BER assessment | Always required; no eligibility test |
+| Warmer Homes | Owner occupied; built before 2006; a qualifying payment |
+| One Stop Shop | Built before 2011; owner occupier or private landlord; finished BER B or above |
+
+The four still pending are internal or external wall insulation, windows and
+doors, ventilation, and the low-cost loan. They need the internal/external split,
+the windows fabric condition, the ventilation project condition and the loan's
+20% BER improvement test.
+
+The survey now collects the detailed prior-grant list and a heat-loss answer,
+which is what made the attic, heating-controls, second-wall and heat-pump rules
+evaluable.
 
 ## Amounts vary by home type
 
@@ -127,13 +143,10 @@ null. They need your signed-off ranges, not a source lookup.
 
 ## Questionnaire gaps
 
-These facts are needed for the remaining eligibility rules and amounts, and the
-survey does not ask for them:
+These facts are still needed for the remaining eligibility rules and amounts,
+and the survey does not ask for them:
 
-- which grant was received before: attic, cavity, internal, external, heat pump
-  or solar PV
 - whether walls and attic already meet the "good" insulation test for windows
-- the heat loss indicator or technical assessment for a heat pump
 - solar PV system size and whether a battery is included
 - how many external doors are being replaced
 
@@ -143,13 +156,12 @@ survey does not ask for them:
   measures in one entry, the second wall measure has no separate amount,
   ventilation is priced only inside a One Stop Shop project, and Warmer Homes,
   One Stop Shop, the loan and the BER assessment are not single grant amounts.
-- Step 10: all 15 rule sets are still pending. The survey lacks the prior-grant
-  type, wall insulation state, heat loss indicator, PV size and battery, and
-  door count those rules need.
+- Step 10: 11 of 15 rule sets are verified. Internal or external wall, windows,
+  ventilation and the low-cost loan remain open.
 - Step 12 needs a range source or a median display mode.
 - Step 13 needs your sign-off.
-- Step 14 cannot pass while 42 entries remain `NEEDS_VERIFICATION`.
-- Step 16 has config version 0.3.0 but is not committed.
+- Step 14 cannot pass while 34 entries remain `NEEDS_VERIFICATION`.
+- Step 16 has config version 0.4.0.
 - Step 17 is done: `contactEmail` is set to the launch address.
 
 ## Sources

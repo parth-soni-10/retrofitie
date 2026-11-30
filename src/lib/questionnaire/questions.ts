@@ -23,6 +23,8 @@ export type Question = {
   /** One short paragraph, opened by the "why we ask" disclosure. */
   why: string;
   options: readonly Option[];
+  /** Checkboxes instead of radios: the answer is a list. */
+  multiple?: boolean;
 };
 
 export type Step = {
@@ -140,6 +142,23 @@ const heatingQuestion: Question = {
   ],
 };
 
+const heatLossQuestion: Question = {
+  id: "heatLossIndicator",
+  prompt: "Has your home had a heat loss assessment?",
+  hint: "A BER or technical assessment gives a Heat Loss Indicator. SEAI looks for 2.3 or lower for a heat pump grant, unless the home was built from 2007 onwards.",
+  why: "A heat pump works best in a well-insulated home. SEAI checks the heat loss before it pays a heat pump grant.",
+  options: [
+    { value: "2_3_or_lower", label: "Yes, 2.3 or lower" },
+    { value: "above_2_3", label: "Yes, above 2.3" },
+    { value: "not_assessed", label: "No assessment yet" },
+    {
+      value: NOT_SURE,
+      label: "I am not sure",
+      note: "The heat pump grant is marked unclear rather than likely.",
+    },
+  ],
+};
+
 const berQuestion: Question = {
   id: "berRating",
   prompt: "Do you know the BER?",
@@ -184,6 +203,7 @@ const solarQuestion: Question = {
 
 const worksQuestion: Question = {
   id: "intendedWorks",
+  multiple: true,
   prompt: "What are you thinking of doing?",
   hint: "Pick everything you are considering. We will tell you if the order is wrong.",
   why: "The plan is ordered by building physics, not by what you ticked, but this decides where it starts.",
@@ -206,17 +226,22 @@ const worksQuestion: Question = {
 
 const grantsQuestion: Question = {
   id: "previousGrants",
-  prompt: "Have you had SEAI grants before?",
-  hint: "Include grants claimed by a previous owner, if you know about them.",
-  why: "Some measures cannot be grant aided twice, and the second measure top up depends on what was claimed before.",
+  multiple: true,
+  prompt: "Have you had any of these SEAI grants before?",
+  hint: "Select every one you know about, including grants claimed by a previous owner.",
+  why: "Some measures cannot be grant aided twice, and the second wall measure depends on which wall grant came before.",
   options: [
+    { value: "attic", label: "Attic insulation grant" },
+    { value: "cavity_wall", label: "Cavity wall insulation grant" },
+    { value: "internal_wall", label: "Internal wall insulation grant" },
+    { value: "external_wall", label: "External wall insulation grant" },
+    { value: "heat_pump", label: "Heat pump grant" },
+    { value: "solar_pv", label: "Solar PV grant" },
     { value: "none", label: "No, none" },
-    { value: "wall_insulation", label: "Yes, wall insulation" },
-    { value: "other", label: "Yes, something else" },
     {
       value: NOT_SURE,
       label: "I am not sure",
-      note: "Top up grants are marked unclear.",
+      note: "Grants that depend on what was claimed before are marked unclear.",
     },
   ],
 };
@@ -240,8 +265,8 @@ const propertyUseQuestion: Question = {
 
 const welfareQuestion: Question = {
   id: "welfarePayment",
-  prompt: "Does anyone in the house get a qualifying social welfare payment?",
-  hint: "The Fuel Allowance, Jobseeker's, Disability Allowance or the State Pension, for example. We never ask which one.",
+  prompt: "Do you get a qualifying social welfare payment?",
+  hint: "For example, the Fuel Allowance, Working Family Payment, Jobseeker's Allowance, Disability Allowance or Carer's Allowance. We never ask which one.",
   why: "The Warmer Homes Scheme is free for households on certain payments, and it changes which route we point you towards. The answer is not attached to your name.",
   options: [
     { value: "yes", label: "Yes" },
@@ -268,7 +293,12 @@ export const steps: readonly Step[] = [
   {
     id: "heat",
     title: "Heat and BER",
-    questions: [heatingQuestion, berQuestion, solarQuestion],
+    questions: [
+      heatingQuestion,
+      heatLossQuestion,
+      berQuestion,
+      solarQuestion,
+    ],
   },
   {
     id: "plans",

@@ -20,7 +20,7 @@
     {
       "grantId": "cavity_wall_insulation",
       "order": 3,
-      "when": { "wallType": ["cavity", "timber_frame"] }
+      "when": { "wallType": ["cavity"] }
     },
     {
       "grantId": "wall_insulation_internal_external",
@@ -31,8 +31,7 @@
       "grantId": "wall_insulation_second_measure",
       "order": 5,
       "when": {
-        "previousGrants": ["wall_insulation"],
-        "wallType": ["cavity", "solid"]
+        "previousGrants": ["cavity_wall", "internal_wall"]
       }
     },
     { "grantId": "windows_and_external_doors", "order": 6 },

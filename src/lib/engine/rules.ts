@@ -168,8 +168,73 @@ export function evaluateRule(
     case "previousGrantNotReceivedSince": {
       // "None" rules the look-back window out entirely. A past grant does not,
       // because the questionnaire asks whether, not when.
-      if (answers.previousGrants === "none") return result("pass");
+      const previous = answers.previousGrants;
+      if (previous?.includes("none")) return result("pass");
+      if (!previous || previous.length === 0 || previous.includes(NOT_SURE)) {
+        return result("unknown", "unsure");
+      }
       if (rule.value === null) return result("unknown", "unverified");
+      return result("unknown", "unsure");
+    }
+    case "previousGrantNotReceived": {
+      const excluded = asList(rule.value);
+      if (!excluded) return result("unknown", "unverified");
+
+      const previous = answers.previousGrants;
+      if (!previous || previous.length === 0 || previous.includes(NOT_SURE)) {
+        return result("unknown", "unsure");
+      }
+      if (previous.includes("none")) return result("pass");
+
+      return result(
+        previous.some((grant) => excluded.includes(grant)) ? "fail" : "pass",
+      );
+    }
+    case "previousGrantIn": {
+      const required = asList(rule.value);
+      if (!required) return result("unknown", "unverified");
+
+      const previous = answers.previousGrants;
+      if (!previous || previous.length === 0 || previous.includes(NOT_SURE)) {
+        return result("unknown", "unsure");
+      }
+
+      return result(
+        previous.some((grant) => required.includes(grant)) ? "pass" : "fail",
+      );
+    }
+    case "doesNotIncludeMeasure": {
+      const blocked = asList(rule.value);
+      if (!blocked) return result("unknown", "unverified");
+
+      const works = answers.intendedWorks;
+      if (!works || works.length === 0 || works.includes(NOT_SURE)) {
+        return result("unknown", "unsure");
+      }
+
+      return result(
+        works.some((work) => blocked.includes(work)) ? "fail" : "pass",
+      );
+    }
+    case "heatLossIndicatorAtMost": {
+      const limit = Number(rule.value);
+      if (!Number.isFinite(limit)) return result("unknown", "unverified");
+
+      const band = answers.buildYear
+        ? BUILD_YEAR_BAND[answers.buildYear]
+        : undefined;
+      // A home built from 2007 can self-declare: SEAI treats the fabric as
+      // likely sufficient without measuring the HLI.
+      if (band && band[0] >= 2007) return result("pass");
+
+      const answer = answers.heatLossIndicator;
+      if (!answer || answer === NOT_SURE || answer === "not_assessed") {
+        return result("unknown", "unsure");
+      }
+      if (answer === "2_3_or_lower") return result("pass");
+
+      // Above the limit, fabric works can still bring it down. Never rule the
+      // heat pump out on a number the household may be able to change.
       return result("unknown", "unsure");
     }
     case "receivesQualifyingWelfarePayment": {

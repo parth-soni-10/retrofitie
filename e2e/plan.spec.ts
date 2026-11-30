@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { steps } from "../src/lib/questionnaire/questions";
+import { questions, steps } from "../src/lib/questionnaire/questions";
 
 const DRAFT_KEY = "retrofitie.questionnaire.v1";
 const REVIEW_STEP = steps.length;
@@ -12,10 +12,11 @@ const ANSWERS = {
   atticInsulation: "none",
   windowType: "single",
   heatingFuel: "oil",
+  heatLossIndicator: "not_assessed",
   berRating: "d",
   hasSolarPv: "no",
   intendedWorks: ["attic", "heat_pump"],
-  previousGrants: "none",
+  previousGrants: ["none"],
   propertyUse: "owner_occupier",
   welfarePayment: "no",
 };
@@ -68,6 +69,7 @@ test("the wizard finishes on the result page", async ({ page }) => {
   await page.getByRole("button", { name: "Continue" }).click();
 
   await choose(page, "Oil");
+  await choose(page, "No assessment yet");
   await choose(page, "D");
   await choose(page, "No");
   await page.getByRole("button", { name: "Continue" }).click();
@@ -82,7 +84,9 @@ test("the wizard finishes on the result page", async ({ page }) => {
   await page.getByRole("button", { name: "Continue" }).click();
 
   await expect(
-    page.getByRole("heading", { name: /Twelve answers/ }),
+    page.getByRole("heading", {
+      name: new RegExp(`${questions.length} answers`),
+    }),
   ).toBeVisible();
   // The client-side navigation detaches the submit button before Playwright
   // can finish its post-click checks. The URL and heading below still verify
@@ -102,7 +106,9 @@ test("a seeded draft finishes on the result page", async ({ page }) => {
   await seedReviewDraft(page);
 
   await expect(
-    page.getByRole("heading", { name: /Twelve answers/ }),
+    page.getByRole("heading", {
+      name: new RegExp(`${questions.length} answers`),
+    }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Finish" }).click();
 

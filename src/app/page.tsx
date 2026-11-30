@@ -101,6 +101,9 @@ function SectionRail({ index, title }: { index: string; title: string }) {
 export default function HomePage() {
   const { grants, meta } = config;
   const confirmed = grants.filter(hasVerifiedAmount).length;
+  const rulesConfirmed = config.eligibility.filter(
+    (entry) => entry.status === "VERIFIED",
+  ).length;
 
   return (
     <div className={frame}>
@@ -150,7 +153,7 @@ export default function HomePage() {
           </div>
 
           <p className="mt-5 label">
-            Free / No account / Twelve questions
+            Free / No account / A short check
           </p>
         </div>
 
@@ -165,7 +168,10 @@ export default function HomePage() {
               {[
                 ["Supports tracked", String(grants.length)],
                 ["Amounts confirmed", `${confirmed} / ${grants.length}`],
-                ["Rules confirmed", `0 / ${grants.length}`],
+                [
+                  "Rule sets confirmed",
+                  `${rulesConfirmed} / ${config.eligibility.length}`,
+                ],
                 ["Last checked", formatIsoDate(meta.lastVerified)],
               ].map(([label, value]) => (
                 <div
@@ -422,7 +428,7 @@ export default function HomePage() {
       <section className="py-14 sm:py-20">
         <div className="bg-heat px-6 py-12 text-ground sm:px-12 sm:py-16">
           <p className="font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-ground">
-            Twelve questions / Two minutes
+            A short check / Two minutes
           </p>
           <h2 className="mt-5 max-w-[24ch] text-[2rem] leading-[0.98] text-ground sm:text-[3.2rem]">
             Find out what your house needs before you spend a euro on it.

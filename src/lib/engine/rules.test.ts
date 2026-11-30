@@ -160,7 +160,7 @@ describe("evaluateRule", () => {
       expect(
         evaluateRule(
           makeRule("previousGrantNotReceivedSince", "2011-01-01"),
-          answers({ previousGrants: "none" }),
+          answers({ previousGrants: ["none"] }),
         ).outcome,
       ).toBe("pass");
     });
@@ -168,10 +168,44 @@ describe("evaluateRule", () => {
     it("cannot rule a past grant in or out without a date", () => {
       const result = evaluateRule(
         makeRule("previousGrantNotReceivedSince", "2011-01-01"),
-        answers({ previousGrants: "wall_insulation" }),
+        answers({ previousGrants: ["cavity_wall"] }),
       );
 
       expect(result).toMatchObject({ outcome: "unknown", reason: "unsure" });
+    });
+
+    it("fails when the excluded grant was claimed", () => {
+      expect(
+        evaluateRule(
+          makeRule("previousGrantNotReceived", ["attic"]),
+          answers({ previousGrants: ["attic", "cavity_wall"] }),
+        ).outcome,
+      ).toBe("fail");
+    });
+
+    it("passes previousGrantNotReceived when another grant was claimed", () => {
+      expect(
+        evaluateRule(
+          makeRule("previousGrantNotReceived", ["attic"]),
+          answers({ previousGrants: ["cavity_wall"] }),
+        ).outcome,
+      ).toBe("pass");
+    });
+
+    it("passes previousGrantIn only when a required grant was claimed", () => {
+      expect(
+        evaluateRule(
+          makeRule("previousGrantIn", ["cavity_wall", "internal_wall"]),
+          answers({ previousGrants: ["internal_wall"] }),
+        ).outcome,
+      ).toBe("pass");
+
+      expect(
+        evaluateRule(
+          makeRule("previousGrantIn", ["cavity_wall"]),
+          answers({ previousGrants: ["none"] }),
+        ).outcome,
+      ).toBe("fail");
     });
   });
 
@@ -230,6 +264,65 @@ describe("evaluateRule", () => {
           answers({ intendedWorks: ["walls"] }),
         ).outcome,
       ).toBe("pass");
+    });
+
+    it("fails doesNotIncludeMeasure when the excluded work is selected", () => {
+      expect(
+        evaluateRule(
+          makeRule("doesNotIncludeMeasure", ["heat_pump"]),
+          answers({ intendedWorks: ["attic", "heat_pump"] }),
+        ).outcome,
+      ).toBe("fail");
+    });
+
+    it("passes doesNotIncludeMeasure when the excluded work is absent", () => {
+      expect(
+        evaluateRule(
+          makeRule("doesNotIncludeMeasure", ["heat_pump"]),
+          answers({ intendedWorks: ["attic"] }),
+        ).outcome,
+      ).toBe("pass");
+    });
+  });
+
+  describe("heat loss indicator", () => {
+    it("passes at 2.3 or lower", () => {
+      expect(
+        evaluateRule(
+          makeRule("heatLossIndicatorAtMost", 2.3),
+          answers({ buildYear: "1940_1970", heatLossIndicator: "2_3_or_lower" }),
+        ).outcome,
+      ).toBe("pass");
+    });
+
+    it("stays unsure above 2.3 because fabric works can still fix it", () => {
+      expect(
+        evaluateRule(
+          makeRule("heatLossIndicatorAtMost", 2.3),
+          answers({ buildYear: "1940_1970", heatLossIndicator: "above_2_3" }),
+        ),
+      ).toMatchObject({ outcome: "unknown", reason: "unsure" });
+    });
+
+    it("passes for a home built from 2007 even without an assessment", () => {
+      expect(
+        evaluateRule(
+          makeRule("heatLossIndicatorAtMost", 2.3),
+          answers({
+            buildYear: "2016_or_later",
+            heatLossIndicator: "not_assessed",
+          }),
+        ).outcome,
+      ).toBe("pass");
+    });
+
+    it("stays unsure for an older home with no assessment", () => {
+      expect(
+        evaluateRule(
+          makeRule("heatLossIndicatorAtMost", 2.3),
+          answers({ buildYear: "1940_1970", heatLossIndicator: "not_assessed" }),
+        ),
+      ).toMatchObject({ outcome: "unknown", reason: "unsure" });
     });
   });
 

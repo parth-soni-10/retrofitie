@@ -96,10 +96,10 @@ function QuestionField({
       ) : null}
 
       <div className="mt-5">
-        {question.id === "intendedWorks" ? (
+        {question.multiple ? (
           <Controller
             control={control}
-            name="intendedWorks"
+            name={question.id}
             render={({ field }) => (
               <CheckboxOptions
                 options={question.options}

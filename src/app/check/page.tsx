@@ -4,7 +4,7 @@ import { Wizard } from "@/components/questionnaire/wizard";
 export const metadata: Metadata = {
   title: "Home energy check",
   description:
-    "Twelve questions about your home, then the supports you may qualify for, what each job costs and the order to do it in.",
+    "A short check about your home, then the supports you may qualify for, what each job costs and the order to do it in.",
 };
 
 export default function CheckPage() {
@@ -13,7 +13,7 @@ export default function CheckPage() {
       <div className="max-w-2xl">
         <p className="label">Home energy check</p>
         <h1 className="mt-4 max-w-[18ch] text-[2rem] leading-[0.98] text-ink sm:text-[2.8rem]">
-          Twelve questions, then the plan.
+          A short check, then the plan.
         </h1>
         <p className="mt-4 text-[0.95rem] leading-relaxed text-muted">
           No account and no charge. Answers stay in this browser, and you can

@@ -601,7 +601,7 @@ export default async function GrantPage({ params }: Props) {
 
       <section className="mt-14 bg-heat px-6 py-10 text-ground sm:px-10">
         <p className="font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-ground">
-          Twelve questions / Two minutes
+          A short check / Two minutes
         </p>
         <h2 className="mt-4 max-w-[24ch] text-[1.8rem] leading-[1] text-ground sm:text-[2.4rem]">
           See whether this fits your house.

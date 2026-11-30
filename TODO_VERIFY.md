@@ -4,9 +4,10 @@ Everything in here is a value **we refused to guess**. Fill these in from SEAI,
 Citizens Information, gov.ie or Revenue, then run `npm run check:config`.
 
 > **30 November 2026:** attic, cavity, heat pump, windows, heating controls,
-> solar PV, solar thermal and boiler scrappage have checked figures.
-> `VERIFY_FINDINGS.md` records the per-home-type table and the model gaps that
-> block the rest.
+> solar PV, solar thermal and boiler scrappage have checked figures. Eleven of
+> the fifteen eligibility rule sets are verified. The remaining four are
+> internal or external wall, windows, ventilation and the low-cost loan.
+> `VERIFY_FINDINGS.md` records the exact conditions and the model gaps.
 
 Nothing below is required for development. The app runs, builds and reads
 correctly with every value `null` — it just says *“Grant amount being updated,
@@ -45,29 +46,22 @@ should add as a `finance` or `grant` entry? We did not invent one.
 
 ## 2. Eligibility thresholds — `config/eligibility.json`
 
-Every `rule.value` is `null`. A `null` threshold is never treated as a pass.
+Eleven rule sets are verified. The four still open are:
 
 | Rule set | What to set |
 |----------|-------------|
-| `attic_insulation` | Latest year built; allowed property uses; which current attic states still qualify |
-| `cavity_wall_insulation` | Latest year built; allowed property uses; which wall types qualify |
 | `wall_insulation_internal_external` | Latest year built; allowed property uses; allowed wall types |
-| `wall_insulation_second_measure` | Look-back window for the earlier grant; allowed wall types; allowed property uses |
-| `heat_pump_system` | Latest year built; allowed property uses; which measures satisfy the fabric/heat-loss standard |
-| `boiler_scrappage` | Which current fuels qualify; which measure must accompany it |
-| `heating_controls_upgrade` | Allowed property uses; BER band at or below which it applies |
-| `solar_pv` | **The year cut-off has changed more than once — set the one that applies now**; allowed property uses |
-| `solar_thermal` | Latest year built; allowed property uses |
-| `windows_and_external_doors` | Latest year built; allowed property uses; which existing window types qualify |
+| `windows_and_external_doors` | Latest year built; allowed property uses; the attic and wall insulation condition; which existing window types qualify |
 | `ventilation` | Which wider works must accompany it |
-| `warmer_homes_scheme` | The **exact** list of qualifying DSP payments; latest year built; owner-occupier only |
-| `one_stop_shop` | Allowed property uses; target BER band |
-| `low_cost_home_upgrade_loan` | Allowed property uses; minimum works value or BER uplift |
+| `low_cost_home_upgrade_loan` | Allowed property uses; the 20% BER improvement test |
 
-⚠️ **`warmer_homes_scheme` is the highest-risk entry in the app.** Getting this
-wrong tells a vulnerable household they may get a free upgrade when they may
-not. Keep it at `unclear` / “there is a scheme, confirm with SEAI” unless the
-rule values are exact.
+Verified on 30 November 2026: attic, cavity, heat pump, heating controls,
+second wall measure, solar PV, solar thermal, boiler scrappage, BER assessment,
+Warmer Homes and One Stop Shop. `VERIFY_FINDINGS.md` lists the conditions.
+
+⚠️ **`warmer_homes_scheme` remains the highest-risk entry.** It is now exact
+(owner-occupied, built before 2006, a qualifying payment), but the payment list
+can change. Re-check it every month.
 
 **Decision needed:** does county or Eircode affect eligibility for anything? We
 assume not — county is currently collected only for lead routing. If any
@@ -106,7 +100,7 @@ on how each range was reached.
 
 ## 5. Meta and legal — `config/meta.json`
 
-- [ ] `contactEmail` — the address for data requests and GDPR contact (currently `null`). The privacy, terms and disclaimer pages read it. Until it is set, they say the address is not published.
+- [x] `contactEmail` — set to `soni.soni.parth@gmail.com`. The privacy, terms and disclaimer pages read it.
 - [ ] `retentionMonths` — currently 12. Confirm before launch, then add and test the scheduled deletion job. The privacy page says automated deletion is not running yet.
 - [ ] `disclaimerVersion` — currently `DRAFT-0.2.0`. Bump when a solicitor reviews the wording.
 - [ ] `lastVerified` — update every month when you re-check the sources
@@ -146,7 +140,7 @@ incomplete rather than deducting both grants blindly.
 ## 9. Phase 5 launch checks
 
 - [ ] Set `NEXT_PUBLIC_SITE_URL` to the exact public https origin. It drives canonical tags, JSON-LD, the sitemap and the magic-link origin.
-- [ ] Set `contactEmail` in `config/meta.json`, then rebuild so the legal pages pick it up.
+- [x] Set `contactEmail` in `config/meta.json`, then rebuild so the legal pages pick it up.
 - [ ] Have a solicitor review the three legal pages and the quote consent wording. Bump `disclaimerVersion` afterwards.
 - [ ] Add the scheduled deletion job for `retentionMonths`, test it, then update the privacy page so it no longer says deletion is manual.
 - [ ] Validate one grant page and the home page with the Schema Markup Validator or Rich Results Test.

@@ -78,12 +78,21 @@ const intendedWorks = z.enum([
   NOT_SURE,
 ], REQUIRED);
 
-const previousGrants = z.enum([
+const previousGrant = z.enum([
+  "attic",
+  "cavity_wall",
+  "internal_wall",
+  "external_wall",
+  "heat_pump",
+  "solar_pv",
   "none",
-  "wall_insulation",
-  "other",
   NOT_SURE,
 ], REQUIRED);
+
+const heatLossIndicator = z.enum(
+  ["2_3_or_lower", "above_2_3", "not_assessed", NOT_SURE],
+  REQUIRED,
+);
 
 const propertyUse = z.enum([
   "owner_occupier",
@@ -100,6 +109,7 @@ export const answersSchema = z.object({
   atticInsulation,
   windowType,
   heatingFuel,
+  heatLossIndicator,
   berRating,
   hasSolarPv: yesNoUnsure,
   intendedWorks: z
@@ -107,7 +117,11 @@ export const answersSchema = z.object({
       error: "Pick at least one, or choose not sure yet",
     })
     .min(1, "Pick at least one, or choose not sure yet"),
-  previousGrants,
+  previousGrants: z
+    .array(previousGrant, {
+      error: "Pick at least one, or choose not sure",
+    })
+    .min(1, "Pick at least one, or choose not sure"),
   propertyUse,
   welfarePayment: yesNoUnsure,
 });

@@ -143,7 +143,7 @@ const WALL_PLAN: PlanConfig = {
       grantId: "wall_topup",
       order: 3,
       when: {
-        previousGrants: ["wall_insulation"],
+        previousGrants: ["cavity_wall", "internal_wall"],
         wallType: ["cavity", "solid"],
       },
     },
@@ -214,7 +214,7 @@ describe("buildPlan wall steps", () => {
   it("limits the second measure to cavity and solid walls after a wall grant", () => {
     const planFor = (
       wallType: "cavity" | "solid" | "timber_frame",
-      previousGrants: "none" | "wall_insulation",
+      previousGrants: ("none" | "cavity_wall" | "internal_wall")[],
     ) =>
       buildPlan(
         wallData(),
@@ -222,19 +222,19 @@ describe("buildPlan wall steps", () => {
         answers({ intendedWorks: ["walls"], wallType, previousGrants }),
       );
 
-    expect(planFor("cavity", "none").map((step) => step.grantId)).toEqual([
+    expect(planFor("cavity", ["none"]).map((step) => step.grantId)).toEqual([
       "wall_cavity",
     ]);
-    expect(planFor("cavity", "wall_insulation").map((step) => step.grantId)).toEqual([
+    expect(planFor("cavity", ["cavity_wall"]).map((step) => step.grantId)).toEqual([
       "wall_cavity",
       "wall_topup",
     ]);
-    expect(planFor("solid", "wall_insulation").map((step) => step.grantId)).toEqual([
+    expect(planFor("solid", ["internal_wall"]).map((step) => step.grantId)).toEqual([
       "wall_solid",
       "wall_topup",
     ]);
     expect(
-      planFor("timber_frame", "wall_insulation").map((step) => step.grantId),
+      planFor("timber_frame", ["cavity_wall"]).map((step) => step.grantId),
     ).toEqual(["wall_cavity", "wall_solid"]);
   });
 });
