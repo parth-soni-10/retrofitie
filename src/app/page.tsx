@@ -399,7 +399,7 @@ export default function HomePage() {
        * ---------------------------------------------------------------- */}
       <section className="py-14 sm:py-20">
         <div className="bg-heat px-6 py-12 text-ground sm:px-12 sm:py-16">
-          <p className="font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-ground/70">
+          <p className="font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-ground">
             Twelve questions / Two minutes
           </p>
           <h2 className="mt-5 max-w-[24ch] text-[2rem] leading-[0.98] text-ground sm:text-[3.2rem]">
@@ -418,7 +418,7 @@ export default function HomePage() {
                 className="transition-transform duration-300 group-hover:translate-x-1"
               />
             </ButtonLink>
-            <p className="font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-ground/70">
+            <p className="font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-ground">
               No account. We ask for your name only if you request quotes.
             </p>
           </div>

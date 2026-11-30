@@ -17,7 +17,6 @@ export function SiteHeader() {
         <Link
           href="/"
           className="flex items-baseline gap-3 rounded-sm text-ink"
-          aria-label={`${SITE.name} home`}
         >
           <span className="font-display text-[1.15rem] font-semibold tracking-tight">
             {SITE.name}
