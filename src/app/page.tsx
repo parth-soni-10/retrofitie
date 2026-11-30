@@ -79,7 +79,7 @@ const faqs: FaqItem[] = [
   {
     question: "Do you sell my details?",
     answer:
-      "No. Your answers stay with us unless you tick the consent box on the quote request, which shares the project details with up to three local contractors. Nothing else is shared or sold.",
+      "No. There are no details to sell. Your answers stay in this browser and are not sent to us. A share link contains the answers until you clear it.",
   },
 ];
 
@@ -449,7 +449,7 @@ export default function HomePage() {
               />
             </ButtonLink>
             <p className="font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-ground">
-              No account. We ask for your name only if you request quotes.
+              No account. No name. Your answers stay in this browser.
             </p>
           </div>
         </div>

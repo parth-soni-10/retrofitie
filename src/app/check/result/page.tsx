@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { ResultView } from "@/components/result/result-view";
 import { config } from "@/lib/config";
 import { formatIsoDate } from "@/lib/format";
-import { isQuoteStorageConfigured } from "@/lib/supabase/config";
 
 export const metadata: Metadata = {
   title: "Your result",
@@ -34,7 +33,7 @@ export default function ResultPage() {
       </header>
 
       <div className="mt-10 sm:mt-12">
-        <ResultView quoteEnabled={isQuoteStorageConfigured()} />
+        <ResultView />
       </div>
     </div>
   );

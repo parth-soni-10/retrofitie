@@ -4,7 +4,6 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Link2, Printer, RotateCcw } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { QuoteRequest } from "@/components/result/quote-request";
 import { config, type GrantEntry } from "@/lib/config";
 import {
   buildResult,
@@ -345,7 +344,7 @@ function Checklist() {
  * The saved draft is read a tick after mount so the first paint is the static
  * shell and the report can never disagree with it.
  */
-export function ResultView({ quoteEnabled }: { quoteEnabled: boolean }) {
+export function ResultView() {
   const router = useRouter();
   const [result, setResult] = useState<EngineResult | null>(null);
   const [missing, setMissing] = useState(false);
@@ -559,10 +558,6 @@ export function ResultView({ quoteEnabled }: { quoteEnabled: boolean }) {
       {plan.length > 0 ? <BottomLine totals={totals} /> : null}
 
       {plan.length > 0 ? <Checklist /> : null}
-
-      {plan.length > 0 && answers ? (
-        <QuoteRequest answers={answers} enabled={quoteEnabled} />
-      ) : null}
 
       <section className="mt-14">
         <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line pb-3">

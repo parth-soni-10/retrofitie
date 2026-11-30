@@ -19,7 +19,7 @@ export default function TermsPage() {
   return (
     <LegalPage
       title="Terms of use"
-      intro="These are the terms for using RetrofitIE. They are short because the service is simple: a free planning tool, not a grant application, a quote or professional advice."
+      intro="These are the terms for using RetrofitIE. They are short because the service is simple: a free planning tool, not a grant application or professional advice."
     >
       <LegalSection title="Using the site">
         <p>
@@ -71,20 +71,6 @@ export default function TermsPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="Quote requests">
-        <p>
-          If you request quotes, you confirm that the contact details are yours
-          and that you consent to them being shared with up to three local
-          contractors. Contractors are independent businesses, not employees or
-          agents of RetrofitIE. We do not guarantee a response, a price or the
-          quality of any work.
-        </p>
-        <p>
-          The privacy notice explains what is stored, who processes it and how
-          to withdraw consent.
-        </p>
-      </LegalSection>
-
       <LegalSection title="Acceptable use">
         <p>You agree not to:</p>
         <ul className="grid list-disc gap-2 pl-5">
@@ -95,9 +81,8 @@ export default function TermsPage() {
           </li>
           <li>
             interfere with the site, its security or another person&apos;s use
-            of it;
+            of it.
           </li>
-          <li>submit someone else&apos;s contact details without consent.</li>
         </ul>
       </LegalSection>
 

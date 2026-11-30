@@ -7,13 +7,12 @@ import {
   legalLinkClass,
 } from "@/components/legal-page";
 import { config } from "@/lib/config";
-import { QUOTE_CONSENT_TEXT } from "@/lib/leads/schema";
 import { absoluteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Privacy notice",
   description:
-    "What RetrofitIE stores, why a quote request needs your details, who they are shared with, and how long they are kept.",
+    "What RetrofitIE stores, how the questionnaire uses your browser, and what leaves your device.",
   alternates: { canonical: absoluteUrl("/privacy") },
 };
 
@@ -23,7 +22,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy notice"
-      intro="What this site does with your answers, your quote request, and the small amount of data it needs to run. It is written in plain English because a privacy notice nobody reads is not much of a notice."
+      intro="What this site does with your answers and the small amount of data it needs to run. It is written in plain English because a privacy notice nobody reads is not much of a notice."
     >
       <LegalSection title="Who is responsible">
         <p>
@@ -56,34 +55,6 @@ export default function PrivacyPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="Quote requests">
-        <p>
-          A quote request sends us the name, email address, optional phone
-          number and county you enter, together with your questionnaire
-          answers, a snapshot of the plan and figures you saw, the consent
-          record and the time of the request.
-        </p>
-        <p>
-          The request is stored in a PostgreSQL database hosted by Supabase. A
-          notification email is sent through Resend. Only a mailbox on the
-          administrator allowlist can sign in to read requests, using a magic
-          link sent by Supabase Auth.
-        </p>
-        <p>
-          With your consent, the request can be shared with up to three local
-          contractors so they can contact you about a quote. We do not sell your
-          details and we do not share them for anything else. The consent
-          wording on the form is:
-        </p>
-        <blockquote className="border-l-2 border-heat pl-4 text-sm leading-relaxed text-ink">
-          {QUOTE_CONSENT_TEXT}
-        </blockquote>
-        <p>
-          You can withdraw consent at any time. Withdrawing it stops future
-          sharing. It does not undo sharing that has already happened.
-        </p>
-      </LegalSection>
-
       <LegalSection title="Analytics">
         <p>
           This version of the site does not run third-party analytics or
@@ -97,38 +68,32 @@ export default function PrivacyPage() {
 
       <LegalSection title="Cookies and local storage">
         <p>
-          The public site sets no cookies. Supabase sets session cookies only
-          when an administrator signs in. The questionnaire uses local storage,
-          not a cookie.
+          The site sets no cookies. The questionnaire uses local storage, not a
+          cookie.
         </p>
       </LegalSection>
 
       <LegalSection title="The legal basis">
         <p>
-          For a quote request and contractor sharing, we rely on your consent.
-          For running and securing the site, we rely on our legitimate interest
-          in keeping it available and safe.
+          We rely on our legitimate interest in keeping the site available and
+          safe. The questionnaire answers stay in your browser and are not sent
+          to us.
         </p>
       </LegalSection>
 
       <LegalSection title="How long we keep it">
         <p>
-          A quote request is kept for {meta.retentionMonths} months from the
-          date it was submitted. A scheduled deletion job removes requests
-          older than that each day and records only the number removed.
-        </p>
-        <p>
-          A questionnaire draft stays in your browser until you clear it. An
-          administrator session ends when the session expires or the
-          administrator signs out.
+          A questionnaire draft stays in your browser until you clear it. This
+          site does not store your answers on a server.
         </p>
       </LegalSection>
 
       <LegalSection title="Your rights">
         <p>
-          Under the GDPR you can ask for access to your data, correction,
-          erasure, restriction or portability, and you can object to processing
-          or withdraw consent. Use the contact address above.
+          This site does not create an account or hold a server-side profile of
+          you. If you believe we hold personal data about you, you can ask for
+          access, correction, erasure, restriction or portability, or object to
+          processing, using the contact address above.
         </p>
         <p>
           You can also complain to the Data Protection Commission at{" "}
@@ -146,10 +111,9 @@ export default function PrivacyPage() {
 
       <LegalSection title="Who processes data for us">
         <p>
-          Cloudflare (hosting), Supabase (database) and Resend (email delivery)
-          process data for us. Their own notices describe where they process
-          data and what safeguards they use. We do not send data to anyone else
-          except the contractors you consent to.
+          Cloudflare (hosting) processes requests for us. Its own notice
+          describes where it processes data and what safeguards it uses. We do
+          not send data to anyone else.
         </p>
       </LegalSection>
 

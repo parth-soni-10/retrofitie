@@ -285,7 +285,6 @@ push(
   "## 5. Meta and legal",
   "",
   `- [${meta.contactEmail === null ? " " : "x"}] \`contactEmail\`: ${meta.contactEmail ?? "**null**"}. Required before launch.`,
-  `- [ ] \`retentionMonths\`: ${meta.retentionMonths}. Confirm it, then make the Supabase deletion job match.`,
   `- [ ] \`disclaimerVersion\`: \`${meta.disclaimerVersion}\`. Bump after legal review.`,
   `- [ ] \`lastVerified\`: \`${meta.lastVerified}\`. Update in the same pass as the data.`,
   "",
@@ -312,7 +311,6 @@ push(
   "- [ ] `npm run check:config:strict` exits 0.",
   "- [ ] `npm run build:strict` succeeds.",
   "- [ ] Every legal page has had solicitor review and `disclaimerVersion` is bumped.",
-  "- [ ] The Supabase deletion job matches `retentionMonths` and has been tested.",
   "",
 );
 

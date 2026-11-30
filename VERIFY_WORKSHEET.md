@@ -193,8 +193,7 @@ Grants: `boiler_scrappage` and `heat_pump_system`.
 ## 5. Meta and legal
 
 - [x] `contactEmail`: soni.soni.parth@gmail.com. Required before launch.
-- [ ] `retentionMonths`: 12. Confirm it, then make the Supabase deletion job match.
-- [ ] `disclaimerVersion`: `DRAFT-0.4.0`. Bump after legal review.
+- [ ] `disclaimerVersion`: `DRAFT-0.5.0`. Bump after legal review.
 - [ ] `lastVerified`: `2026-11-30`. Update in the same pass as the data.
 
 ## 6. Source pages
@@ -229,4 +228,3 @@ the page.
 - [ ] `npm run check:config:strict` exits 0.
 - [ ] `npm run build:strict` succeeds.
 - [ ] Every legal page has had solicitor review and `disclaimerVersion` is bumped.
-- [ ] The Supabase deletion job matches `retentionMonths` and has been tested.

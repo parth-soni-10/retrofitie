@@ -186,7 +186,6 @@ export const metaEntry = z.object({
   configVersion: z.string().min(1),
   lastVerified: isoDate,
   disclaimerVersion: z.string().min(1),
-  retentionMonths: z.number().int().positive(),
   contactEmail: z
     .string()
     .regex(/^[^@\s]+@[^@\s]+\.[^@\s]+$/, "Must look like an email address")

@@ -108,7 +108,7 @@ test("the wizard finishes on the result page", async ({ page }) => {
   await expect(page.getByText(/SEAI median €/).first()).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Request quotes" }),
-  ).toBeVisible();
+  ).toHaveCount(0);
 });
 
 test("a seeded draft finishes on the result page", async ({ page }) => {

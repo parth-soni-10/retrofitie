@@ -83,10 +83,9 @@ export default function DisclaimerPage() {
 
       <LegalSection title="Contractors are independent">
         <p>
-          RetrofitIE does not employ, vet or endorse contractors. If you consent
-          to a quote request, your details may be shared with up to three local
-          contractors. They are independent businesses, and any contract for
-          work is between you and them.
+          RetrofitIE does not employ, vet or endorse contractors. If you hire
+          one, they are an independent business and any contract for work is
+          between you and them. We do not pass your details to contractors.
         </p>
       </LegalSection>
 

@@ -48,7 +48,7 @@ test.describe("public pages", () => {
 
     const text = await robots.text();
     expect(text).toContain("Sitemap:");
-    expect(text).toContain("/admin");
+    expect(text).not.toContain("/admin");
   });
 
   test("a grant page exposes breadcrumb and FAQ structured data", async ({

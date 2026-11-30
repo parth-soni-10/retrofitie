@@ -26,7 +26,7 @@ describe("sitemap", () => {
   });
 
   it("does not list noindex routes", () => {
-    for (const path of ["/admin", "/verify", "/check/result"]) {
+    for (const path of ["/verify", "/check/result"]) {
       const prefix = `${absoluteUrl(path)}/`;
       expect(
         urls.some((url) => url === absoluteUrl(path) || url.startsWith(prefix)),

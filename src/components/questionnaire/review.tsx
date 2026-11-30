@@ -28,8 +28,8 @@ export function Review({
         {questions.length} answers. Change any of them.
       </h2>
       <p className="mt-4 max-w-lg text-[0.95rem] leading-relaxed text-muted">
-        This is what the plan will be built from. Nothing is sent anywhere until
-        you ask for quotes.
+        This is what the plan will be built from. Your answers stay in this
+        browser.
       </p>
 
       <ol className="mt-10 border-t border-line">
