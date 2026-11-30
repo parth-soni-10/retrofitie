@@ -119,7 +119,15 @@ Not written by us, because it is legal wording:
 
 ---
 
-## 7. Decisions we made for you (change any of these)
+## 7. Stacking and caps — `config/stacking.json`
+
+`boiler_scrappage_with_heat_pump` records that the Boiler Scrappage grant and
+the heat pump grant may interact, without saying how. Set `rule` to `stackable`
+or `combined_cap`, set `capEur` if it is a combined cap, add the quoted wording
+and flip the status. While it is unverified, the result page's net total stays
+incomplete rather than deducting both grants blindly.
+
+## 8. Decisions we made for you (change any of these)
 
 1. **15 supports, not 12.** Added `boiler_scrappage`, `solar_thermal`, `wall_insulation_second_measure`; the low-cost loan covers your “loan-based support” item.
 2. **No “registered” claim in copy.** Until you actually check the SEAI register, the app should say “local contractors”, not “registered contractors”. This is in the quote form copy, so it lands in Phase 4.

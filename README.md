@@ -32,6 +32,8 @@ Open http://localhost:3000.
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run check:config` | Validate `/config`; warns about unverified entries |
 | `npm run check:config:strict` | Same, but unverified entries are errors |
+| `npm run check:sources` | Compare every source page with its saved snapshot |
+| `npm run test:e2e` | Wizard-to-result path and axe checks in Chromium |
 
 ## Config is the product
 
@@ -44,6 +46,7 @@ eligibility rules are allowed in components or functions.
 | `config/costs.json` | Typical installed cost range per measure, per home type |
 | `config/ber-impact.json` | Heuristic BER band movement and bill saving per measure |
 | `config/eligibility.json` | Rule sets referenced by `grants[].eligibility.ruleSetId` |
+| `config/stacking.json` | Combined caps and stacking questions between grants |
 | `config/meta.json` | Last verified date, source list, disclaimer version, retention |
 
 Every entry carries `sourceUrl`, `lastVerified` and `status`. An entry with
@@ -75,6 +78,26 @@ It additionally fails on unverified entries when run with `--strict` /
 **On Vercel:** add `STRICT_CONFIG=1` to the Production environment and set the
 Build Command to `npm run build:strict`. Until the config is filled in, that
 build is supposed to fail — that is the point of the gate.
+
+### Verifying figures
+
+Run `npm run dev` and open `/verify` for the development-only workbench: every
+null figure with its source, a quote field, the last-change diff and a one-click
+status flip. Each save appends a line to `config/changelog.jsonl`, so the next
+person can see what moved and when.
+
+`npm run check:sources` opens every source URL in headless Chromium, hashes the
+visible text and compares it with `config/source-snapshots.json`. A change is a
+prompt to re-check the figure; nothing is edited automatically. After reviewing
+the page, `npm run check:sources -- --accept` records the new content. Run
+`npx playwright install chromium` once on a new machine.
+
+## Measurement
+
+The questionnaire sends cookieless event names such as
+`funnel_complete_fabric` to Vercel Analytics. The event name is the whole
+payload: no answers, no identifiers, no cookies, and no custom properties. To
+collect the aggregate counts, enable Web Analytics on the Vercel project.
 
 ## Design system
 
