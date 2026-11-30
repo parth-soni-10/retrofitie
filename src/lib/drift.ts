@@ -32,6 +32,60 @@ export type SourceCheck = {
   error?: string;
 };
 
+/** The cache is a diagnostic aid after a rate-limited fetch, never a pass. */
+export const SOURCE_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+export function isRateLimitError(error: string | undefined): boolean {
+  return /\b429\b|rate[\s-]?limit(?:ed)?|error 1015|access denied/i.test(
+    error ?? "",
+  );
+}
+
+/** A cache entry is usable only with a real timestamp no more than seven days old. */
+export function isCacheFresh(checkedAt: string, now = Date.now()): boolean {
+  const captured = Date.parse(checkedAt);
+  if (!Number.isFinite(captured)) return false;
+  const age = now - captured;
+  return age >= 0 && age <= SOURCE_CACHE_TTL_MS;
+}
+
+export type CachedSource = {
+  url: string;
+  checkedAt: string;
+  text: string;
+};
+
+/**
+ * Validate a parsed cache file. An invalid or future timestamp makes the whole
+ * entry unusable; it must never be treated as a fresh copy.
+ */
+export function parseCachedSource(
+  value: unknown,
+  url: string,
+  now = Date.now(),
+): CachedSource | null {
+  if (typeof value !== "object" || value === null) return null;
+
+  const source = value as {
+    url?: unknown;
+    checkedAt?: unknown;
+    text?: unknown;
+  };
+  const { checkedAt, text } = source;
+
+  if (
+    source.url !== url ||
+    typeof checkedAt !== "string" ||
+    typeof text !== "string" ||
+    text.trim().length === 0 ||
+    !isCacheFresh(checkedAt, now)
+  ) {
+    return null;
+  }
+
+  return { url, checkedAt, text };
+}
+
 /**
  * The browser gives us innerText, which already has one line per block, so all
  * that is left is to flatten runs of whitespace. Layout differences then cannot

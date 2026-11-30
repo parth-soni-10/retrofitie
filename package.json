@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "npm run check:config && next build",
+    "build:live": "npm run check:sources && npm run build:strict",
     "build:strict": "npm run check:config:strict && next build",
     "start": "next start",
     "lint": "eslint",
