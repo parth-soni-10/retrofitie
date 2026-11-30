@@ -1,7 +1,41 @@
+import type { PlanStepConfig } from "@/lib/config";
+import { isUnsure } from "@/lib/questionnaire/questions";
 import { NOT_SURE, type DraftAnswers } from "@/lib/questionnaire/schema";
 import { berFor } from "./ber";
 import { costFor } from "./costs";
 import type { EngineData, GrantResult, PlanStep } from "./types";
+
+/** A missing or unsure answer cannot rule a condition out. */
+function answerFits(
+  answer: string | undefined,
+  allowed: readonly string[],
+): boolean {
+  return answer === undefined || isUnsure(answer) || allowed.includes(answer);
+}
+
+/**
+ * Does this step's plan condition fit the answers?
+ *
+ * Wall-type fit is not checked here. eligibility.json owns that fact, and the
+ * engine turns its `wallTypeIn` rules into a verdict before the plan is built,
+ * so the plan does not keep a second copy that could drift. Only a definite
+ * answer can rule a condition out; "not sure" leaves the step in place.
+ */
+function whenMatches(
+  when: PlanStepConfig["when"],
+  answers: DraftAnswers,
+): boolean {
+  if (!when) return true;
+
+  if (
+    when.previousGrants &&
+    !answerFits(answers.previousGrants, when.previousGrants)
+  ) {
+    return false;
+  }
+
+  return true;
+}
 
 /**
  * The plan, in building-physics order.
@@ -31,6 +65,7 @@ export function buildPlan(
 
   return data.plan.steps
     .filter((step) => selected.has(step.grantId))
+    .filter((step) => whenMatches(step.when, answers))
     .filter((step) => verdicts.get(step.grantId) !== "not_eligible")
     .sort((a, b) => a.order - b.order)
     .map((step) => {

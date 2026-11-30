@@ -19,7 +19,11 @@
     { "grantId": "attic_insulation", "order": 2 },
     { "grantId": "cavity_wall_insulation", "order": 3 },
     { "grantId": "wall_insulation_internal_external", "order": 4 },
-    { "grantId": "wall_insulation_second_measure", "order": 5 },
+    {
+      "grantId": "wall_insulation_second_measure",
+      "order": 5,
+      "when": { "previousGrants": ["wall_insulation"] }
+    },
     { "grantId": "windows_and_external_doors", "order": 6 },
     { "grantId": "heating_controls_upgrade", "order": 7 },
     { "grantId": "ventilation", "order": 8 },

@@ -123,3 +123,108 @@ describe("buildPlan", () => {
     expect(plan.map((step) => step.grantId)).toEqual(["ber"]);
   });
 });
+
+/** Three wall grants. Their wall-type fit comes from eligibility, not from here. */
+const WALL_PLAN: PlanConfig = {
+  works: { walls: ["wall_cavity", "wall_solid", "wall_topup"] },
+  alwaysInclude: [],
+  steps: [
+    { grantId: "wall_cavity", order: 1 },
+    { grantId: "wall_solid", order: 2 },
+    {
+      grantId: "wall_topup",
+      order: 3,
+      when: { previousGrants: ["wall_insulation"] },
+    },
+  ],
+};
+
+const WALL_RESULTS = results({
+  wall_cavity: "eligible",
+  wall_solid: "eligible",
+  wall_topup: "eligible",
+});
+
+function wallData() {
+  return makeData({
+    grants: [
+      makeGrant({ id: "wall_cavity" }),
+      makeGrant({ id: "wall_solid" }),
+      makeGrant({ id: "wall_topup", standalone: false }),
+    ],
+    plan: WALL_PLAN,
+  });
+}
+
+describe("buildPlan wall steps", () => {
+  it("keeps both wall candidates for a cavity-walled house", () => {
+    const plan = buildPlan(
+      wallData(),
+      WALL_RESULTS,
+      answers({ intendedWorks: ["walls"], wallType: "cavity" }),
+    );
+
+    expect(plan.map((step) => step.grantId)).toEqual([
+      "wall_cavity",
+      "wall_solid",
+    ]);
+  });
+
+  it("keeps the candidates for a timber-frame house", () => {
+    const plan = buildPlan(
+      wallData(),
+      WALL_RESULTS,
+      answers({ intendedWorks: ["walls"], wallType: "timber_frame" }),
+    );
+
+    expect(plan.map((step) => step.grantId)).toEqual([
+      "wall_cavity",
+      "wall_solid",
+    ]);
+  });
+
+  it("drops a wall candidate the eligibility rules rule out", () => {
+    const plan = buildPlan(
+      wallData(),
+      results({
+        wall_cavity: "eligible",
+        wall_solid: "not_eligible",
+        wall_topup: "eligible",
+      }),
+      answers({ intendedWorks: ["walls"], wallType: "cavity" }),
+    );
+
+    expect(plan.map((step) => step.grantId)).toEqual(["wall_cavity"]);
+  });
+
+  it("adds the second measure only after a wall insulation grant", () => {
+    const none = buildPlan(
+      wallData(),
+      WALL_RESULTS,
+      answers({
+        intendedWorks: ["walls"],
+        wallType: "cavity",
+        previousGrants: "none",
+      }),
+    );
+    const prior = buildPlan(
+      wallData(),
+      WALL_RESULTS,
+      answers({
+        intendedWorks: ["walls"],
+        wallType: "cavity",
+        previousGrants: "wall_insulation",
+      }),
+    );
+
+    expect(none.map((step) => step.grantId)).toEqual([
+      "wall_cavity",
+      "wall_solid",
+    ]);
+    expect(prior.map((step) => step.grantId)).toEqual([
+      "wall_cavity",
+      "wall_solid",
+      "wall_topup",
+    ]);
+  });
+});
