@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "url": "https://www.citizensinformation.ie/en/housing/housing-grants-and-schemes/grants-for-home-renovations-and-improvements/warmer-homes-scheme",
+      "hash": "a1d27d28b8f028e519fff565d595b19f3c2a4170539b03b8f681b30dba2eb0b3",
+      "checkedAt": "2026-11-29"
+    },
+    {
+      "url": "https://www.gov.ie/en/department-of-climate-energy-and-the-environment/publications/energy-upgrades",
+      "hash": "7adc498b77b592daa39ff94976a7e68ae911e3cd68f4be6c989aac44a1f4800e",
+      "checkedAt": "2026-11-29"
+    },
+    {
+      "url": "https://www.seai.ie/grants/home-energy-grants",
+      "hash": "728daa8e86a511c6e9ba0f16d1be9dbe14fe4c3b9c2cd71df83418d59b9ac760",
+      "checkedAt": "2026-11-29"
+    },
+    {
+      "url": "https://www.seai.ie/grants/home-energy-grants/individual-grants",
+      "hash": "2b7157132c01fe79f0498d5f2be1f921de88da8123bea375ebf8772a6cc75aa2",
+      "checkedAt": "2026-11-29"
+    },
+    {
+      "url": "https://www.seai.ie/grants/home-energy-grants/individual-grants/support-for-individual-grants",
+      "hash": "03f220553d28f142f0e67c24b4cea27e8b94c3bf25cdaf59ab7449ad59d86961",
+      "checkedAt": "2026-11-29"
+    },
+    {
+      "url": "https://www.seai.ie/grants/home-energy-grants/one-stop-shop",
+      "hash": "473883bd6409c344cd3cb475e814b0e22ae9376204bc9d1a2e34c3b91051c533",
+      "checkedAt": "2026-11-29"
+    }
+  ]
+}

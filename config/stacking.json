@@ -1,0 +1,15 @@
+[
+  {
+    "id": "boiler_scrappage_with_heat_pump",
+    "label": "Boiler Scrappage and the heat pump grant",
+    "grantIds": ["boiler_scrappage", "heat_pump_system"],
+    "rule": null,
+    "capEur": null,
+    "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants/support-for-individual-grants",
+    "sourceQuote": null,
+    "lastVerified": "2026-11-29",
+    "status": "NEEDS_VERIFICATION",
+    "effectiveFrom": null,
+    "validUntil": null
+  }
+]

@@ -41,6 +41,8 @@ export type EurRange = z.infer<typeof eurRange>;
 /** Fields every config entry carries so the UI can always show provenance. */
 const provenance = {
   sourceUrl: httpUrl.nullable(),
+  /** The words on the source page that the figure was read from. */
+  sourceQuote: z.string().min(1).nullable().default(null),
   lastVerified: isoDate,
   status: configStatus,
   effectiveFrom: isoDate.nullable().default(null),
@@ -161,15 +163,56 @@ export const metaEntry = z.object({
 export type MetaEntry = z.infer<typeof metaEntry>;
 
 /**
+ * A route or sequencing condition on a plan step.
+ *
+ * The step appears only when the named answer is one of these values. Wall-type
+ * fit is deliberately absent: eligibility.json owns that fact, and the engine
+ * already turns its `wallTypeIn` rules into a verdict. `heatingFuel` is a
+ * routing hint for boiler scrappage, which cannot apply to a home that has
+ * moved off fossil fuel, even while the matching eligibility rule is still
+ * unverified. A condition is only consulted for a definite answer: "not sure"
+ * leaves the step in place.
+ */
+export const planCondition = z.strictObject({
+  heatingFuel: z.array(z.string().min(1)).min(1).optional(),
+  previousGrants: z.array(z.string().min(1)).min(1).optional(),
+});
+export type PlanCondition = z.infer<typeof planCondition>;
+
+/**
  * Plan ordering and the works-to-grants mapping.
  *
  * This file carries no provenance on purpose: it encodes structure (which step
  * follows which), not a claim about what SEAI offers, so it cannot go stale the
  * way an amount or a threshold can.
  */
+export const stackingRule = z.enum(["stackable", "combined_cap"]);
+export type StackingRule = z.infer<typeof stackingRule>;
+
+/**
+ * How two or more grants behave when they appear in the same project.
+ *
+ * `rule` is null until the relationship has been read from a source: we know
+ * these grants interact, we do not know how. A verified combined_cap needs a
+ * real ceiling; anything else would be a guess.
+ */
+export const stackingEntry = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  grantIds: z.array(z.string().min(1)).min(2),
+  rule: stackingRule.nullable(),
+  capEur: z.number().nonnegative().nullable(),
+  ...provenance,
+});
+export type StackingEntry = z.infer<typeof stackingEntry>;
+
+export const stackingFile = z.array(stackingEntry);
+
 export const planStep = z.object({
   grantId: z.string().min(1),
   order: z.number().int().positive(),
+  /** Narrow this step to the answers it follows. Omitted means every house. */
+  when: planCondition.optional(),
 });
 export type PlanStepConfig = z.infer<typeof planStep>;
 

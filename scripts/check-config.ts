@@ -13,6 +13,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { ZodType } from "zod";
 import { UNVERIFIED_AMOUNT_COPY } from "../src/lib/config/copy";
+import { NOT_SURE } from "../src/lib/questionnaire/schema";
+import { questions } from "../src/lib/questionnaire/questions";
 import {
   berImpactFile,
   costsFile,
@@ -20,6 +22,7 @@ import {
   grantsFile,
   metaEntry,
   planFile,
+  stackingFile,
 } from "../src/lib/config/schema";
 
 const configDir = path.resolve(
@@ -93,6 +96,7 @@ type ProvenanceEntry = {
   status: "NEEDS_VERIFICATION" | "VERIFIED";
   amountEur?: number | null;
   sourceUrl?: string | null;
+  sourceQuote?: string | null;
 };
 
 /**
@@ -111,6 +115,9 @@ function checkProvenance(file: string, entry: ProvenanceEntry) {
   if (!entry.sourceUrl) {
     fail(file, `${label}: VERIFIED with no sourceUrl`);
   }
+  if (!entry.sourceQuote) {
+    fail(file, `${label}: VERIFIED with no sourceQuote`);
+  }
 }
 
 function checkDuplicates(file: string, ids: string[]) {
@@ -127,6 +134,7 @@ const berImpact = load("ber-impact.json", berImpactFile);
 const eligibility = load("eligibility.json", eligibilityFile);
 const meta = load("meta.json", metaEntry);
 const plan = load("plan.json", planFile);
+const stacking = load("stacking.json", stackingFile);
 
 if (grants) {
   checkDuplicates("grants.json", grants.map((entry) => entry.id));
@@ -194,9 +202,69 @@ if (eligibility) {
   }
 }
 
+if (stacking) {
+  checkDuplicates("stacking.json", stacking.map((entry) => entry.id));
+  const grantIds = new Set((grants ?? []).map((entry) => entry.id));
+
+  for (const entry of stacking) {
+    checkProvenance("stacking.json", entry);
+
+    for (const id of entry.grantIds) {
+      if (grants && !grantIds.has(id)) {
+        fail("stacking.json", `"${entry.id}" references "${id}", which is not a grant`);
+      }
+    }
+
+    if (entry.status !== "VERIFIED") continue;
+    if (entry.rule === null) {
+      fail("stacking.json", `${entry.id}: VERIFIED with no stacking rule`);
+    } else if (entry.rule === "combined_cap" && entry.capEur === null) {
+      fail("stacking.json", `${entry.id}: combined_cap with no capEur`);
+    } else if (entry.rule === "stackable" && entry.capEur !== null) {
+      fail("stacking.json", `${entry.id}: stackable with a cap`);
+    }
+  }
+}
+
 if (plan && grants) {
   const grantIds = new Set(grants.map((entry) => entry.id));
   const placed = new Set<string>();
+  const optionValues = new Map(
+    questions.map((question) => [
+      question.id as string,
+      new Set(question.options.map((option) => option.value)),
+    ]),
+  );
+
+  for (const step of plan.steps) {
+    if (!step.when) continue;
+
+    for (const [field, values] of Object.entries(step.when)) {
+      const allowed = optionValues.get(field);
+
+      if (!allowed) {
+        fail(
+          "plan.json",
+          `Step "${step.grantId}" conditions on "${field}", which is not a questionnaire question`,
+        );
+        continue;
+      }
+
+      for (const value of values ?? []) {
+        if (value === NOT_SURE) {
+          fail(
+            "plan.json",
+            `Step "${step.grantId}" conditions on not_sure, which never filters`,
+          );
+        } else if (!allowed.has(value)) {
+          fail(
+            "plan.json",
+            `Step "${step.grantId}" conditions on ${field} = "${value}", which is not an option`,
+          );
+        }
+      }
+    }
+  }
 
   for (const step of plan.steps) {
     if (!grantIds.has(step.grantId)) {
@@ -248,6 +316,7 @@ const unverified = [
   ...(costs ?? []),
   ...(berImpact ?? []),
   ...(eligibility ?? []),
+  ...(stacking ?? []),
 ].filter((entry) => entry.status === "NEEDS_VERIFICATION").length;
 
 if (unverified > 0) {
@@ -295,7 +364,8 @@ if (errors.length > 0) {
 } else {
   console.log(
     `OK — ${grants?.length ?? 0} grants, ${costs?.length ?? 0} cost entries, ` +
-      `${berImpact?.length ?? 0} BER impact entries, ${eligibility?.length ?? 0} rule sets.`,
+      `${berImpact?.length ?? 0} BER impact entries, ${eligibility?.length ?? 0} rule sets, ` +
+      `${stacking?.length ?? 0} stacking rules.`,
   );
   console.log(
     warnings.length === 0

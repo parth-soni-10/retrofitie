@@ -4,6 +4,7 @@ import eligibilityRaw from "../../../config/eligibility.json";
 import grantsRaw from "../../../config/grants.json";
 import metaRaw from "../../../config/meta.json";
 import planRaw from "../../../config/plan.json";
+import stackingRaw from "../../../config/stacking.json";
 import {
   berImpactFile,
   costsFile,
@@ -11,6 +12,7 @@ import {
   grantsFile,
   metaEntry,
   planFile,
+  stackingFile,
 } from "./schema";
 
 /**
@@ -27,6 +29,7 @@ export const config = {
   eligibility: eligibilityFile.parse(eligibilityRaw),
   meta: metaEntry.parse(metaRaw),
   plan: planFile.parse(planRaw),
+  stacking: stackingFile.parse(stackingRaw),
 } as const;
 
 export { UNVERIFIED_AMOUNT_COPY } from "./copy";
@@ -40,4 +43,6 @@ export type {
   HomeType,
   MetaEntry,
   PlanConfig,
+  PlanStepConfig,
+  StackingEntry,
 } from "./schema";
