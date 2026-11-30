@@ -73,9 +73,9 @@ export type NetTotal =
   | { status: "complete"; low: number; high: number; grants: number }
   | {
       status: "incomplete";
-      missingCosts: string[];
+      /** Missing costs are not repeated here; CostTotal already names them. */
       missingGrants: string[];
-      missingStacking?: string[];
+      missingStacking: string[];
     };
 
 export type PlanTotals = {

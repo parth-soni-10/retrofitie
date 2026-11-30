@@ -82,9 +82,10 @@ function BottomLine({ totals }: { totals: PlanTotals }) {
       </div>
 
       <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">
-        Sums of the checked figures in the plan. A step with an unchecked cost
-        or grant keeps the total incomplete rather than quietly dropping out of
-        it.
+        Sums of the checked figures in the plan. Only grants marked Meets the
+        rules are deducted; grants still marked Unclear are left out. A missing
+        checked cost, or an unchecked amount for a grant that meets the rules,
+        keeps the total incomplete.
       </p>
 
       <dl className="mt-8 grid gap-px border border-line bg-line sm:grid-cols-2">
@@ -107,7 +108,7 @@ function BottomLine({ totals }: { totals: PlanTotals }) {
         </div>
 
         <div className="bg-ground px-4 py-5 sm:px-5">
-          <dt className="label">After grants</dt>
+          <dt className="label">After grants that meet the rules</dt>
           <dd className="mt-3">
             {net.status === "complete" ? (
               <>
@@ -121,10 +122,9 @@ function BottomLine({ totals }: { totals: PlanTotals }) {
             ) : (
               <>
                 <p className="label text-heat">Incomplete</p>
-                {net.missingCosts.length > 0 ? (
+                {cost.status === "incomplete" ? (
                   <p className="mt-2 text-sm leading-relaxed text-muted">
-                    Waiting on a checked cost for{" "}
-                    {missingFigures(net.missingCosts)}.
+                    Waiting on the installed cost.
                   </p>
                 ) : null}
                 {net.missingGrants.length > 0 ? (
@@ -133,7 +133,7 @@ function BottomLine({ totals }: { totals: PlanTotals }) {
                     {missingFigures(net.missingGrants)}.
                   </p>
                 ) : null}
-                {net.missingStacking && net.missingStacking.length > 0 ? (
+                {net.missingStacking.length > 0 ? (
                   <p className="mt-2 text-sm leading-relaxed text-muted">
                     Waiting on a verified combined limit for{" "}
                     {net.missingStacking.length === 1
@@ -149,8 +149,9 @@ function BottomLine({ totals }: { totals: PlanTotals }) {
       </dl>
 
       <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">
-        Assumes every step is done and every grant shown is approved. Top-up
-        grants come off the work they belong to.
+        Assumes every step is done and every deducted grant is approved. Grants
+        that do not meet the rules are left out. Top-up grants come off the work
+        they belong to.
       </p>
     </section>
   );

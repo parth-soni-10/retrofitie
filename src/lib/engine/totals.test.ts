@@ -49,7 +49,7 @@ describe("totalsFor", () => {
 
     expect(totalsFor(plan, [makeGrant({ id: "a" }), makeGrant({ id: "b" })])).toEqual({
       cost: { status: "incomplete", missing: ["Walls"] },
-      net: { status: "incomplete", missingCosts: ["Walls"], missingGrants: [] },
+      net: { status: "incomplete", missingGrants: [], missingStacking: [] },
     });
   });
 
@@ -62,7 +62,7 @@ describe("totalsFor", () => {
       ]),
     ).toEqual({
       cost: { status: "complete", low: 1000, high: 2000 },
-      net: { status: "incomplete", missingCosts: [], missingGrants: ["Attic"] },
+      net: { status: "incomplete", missingGrants: ["Attic"], missingStacking: [] },
     });
   });
 
@@ -75,8 +75,8 @@ describe("totalsFor", () => {
       ]).net,
     ).toEqual({
       status: "incomplete",
-      missingCosts: [],
       missingGrants: ["Attic"],
+      missingStacking: [],
     });
   });
 
@@ -99,6 +99,54 @@ describe("totalsFor", () => {
     ).toEqual({
       cost: { status: "complete", low: 1000, high: 2000 },
       net: { status: "complete", low: 500, high: 1500, grants: 500 },
+    });
+  });
+
+  it("deducts only grants marked meets the rules", () => {
+    const plan = [
+      step({ grantId: "eligible", cost: RANGE(1000, 2000) }),
+      step({
+        grantId: "unclear_checked",
+        name: "Unclear with a checked amount",
+        verdict: "unclear",
+        cost: RANGE(500, 800),
+      }),
+      step({
+        grantId: "unclear_unchecked",
+        name: "Unclear without an amount",
+        verdict: "unclear",
+        cost: RANGE(300, 400),
+      }),
+    ];
+    const grants = [
+      makeGrant({ id: "eligible", amountEur: 300 }),
+      makeGrant({ id: "unclear_checked", amountEur: 500 }),
+      makeGrant({
+        id: "unclear_unchecked",
+        amountEur: null,
+        status: "NEEDS_VERIFICATION",
+      }),
+    ];
+
+    expect(
+      totalsFor(plan, grants, [
+        {
+          id: "pair",
+          label: "Two grants",
+          grantIds: ["eligible", "unclear_checked"],
+          rule: null,
+          capEur: null,
+          sourceUrl: "https://example.ie",
+          sourceQuote: "Quoted wording",
+          lastVerified: "2026-11-29",
+          status: "NEEDS_VERIFICATION",
+          effectiveFrom: null,
+          validUntil: null,
+        },
+      ]),
+    ).toEqual({
+      cost: { status: "complete", low: 1800, high: 3200 },
+      net: { status: "complete", low: 1500, high: 2900, grants: 300 },
     });
   });
 
@@ -148,7 +196,6 @@ describe("totalsFor", () => {
       ]).net,
     ).toEqual({
       status: "incomplete",
-      missingCosts: [],
       missingGrants: [],
       missingStacking: ["Two grants"],
     });
@@ -200,8 +247,8 @@ describe("totalsFor", () => {
 
     expect(totalsFor(plan, []).net).toEqual({
       status: "incomplete",
-      missingCosts: [],
       missingGrants: ["Unknown"],
+      missingStacking: [],
     });
   });
 });
