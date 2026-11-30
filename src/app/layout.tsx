@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Analytics } from "@vercel/analytics/next";
+import { SiteAnalytics } from "@/components/site-analytics";
 import {
   Bricolage_Grotesque,
   IBM_Plex_Mono,
@@ -67,7 +67,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <SiteFooter />
-        <Analytics />
+        <SiteAnalytics />
       </body>
     </html>
   );

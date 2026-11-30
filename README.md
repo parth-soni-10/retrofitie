@@ -96,8 +96,10 @@ the page, `npm run check:sources -- --accept` records the new content. Run
 
 The questionnaire sends cookieless event names such as
 `funnel_complete_fabric` to Vercel Analytics. The event name is the whole
-payload: no answers, no identifiers, no cookies, and no custom properties. To
-collect the aggregate counts, enable Web Analytics on the Vercel project.
+payload: no answers, no identifiers, no cookies, and no custom properties. Page
+view URLs have their fragment removed before they are sent, because share links
+keep the answers after the `#`. To collect the aggregate counts, enable Web
+Analytics on the Vercel project.
 
 ## Design system
 
