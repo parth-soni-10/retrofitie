@@ -30,15 +30,6 @@ export function LegalPage({
         <p className="mt-4 text-[0.95rem] leading-relaxed text-muted">{intro}</p>
       </header>
 
-      <div className="mt-8 max-w-3xl border border-line px-4 py-4">
-        <p className="label text-heat">Draft for legal review</p>
-        <p className="mt-2 text-sm leading-relaxed text-muted">
-          This page describes what the app actually does today. It has not been
-          reviewed by a solicitor and will change before launch. It is not legal
-          advice.
-        </p>
-      </div>
-
       <div className="mt-12 max-w-3xl">{children}</div>
     </div>
   );

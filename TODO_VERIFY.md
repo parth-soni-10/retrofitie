@@ -49,8 +49,9 @@ These are deliberate, not missing data:
 
 ## Before launch
 
-- [ ] Have a solicitor review `/privacy`, `/terms` and `/disclaimer`. Bump
-      `disclaimerVersion` afterwards.
+- [x] Finalize `/privacy`, `/terms` and `/disclaimer` without external legal
+      review, by explicit owner decision. Revisit if the service starts
+      collecting personal data or the business structure changes.
 - [x] Set `NEXT_PUBLIC_SITE_URL` to the exact public https origin.
 - [ ] Validate one grant page and the home page with the Schema Markup Validator
       or Rich Results Test.

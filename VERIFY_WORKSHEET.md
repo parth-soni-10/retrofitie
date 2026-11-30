@@ -193,7 +193,7 @@ Grants: `boiler_scrappage` and `heat_pump_system`.
 ## 5. Meta and legal
 
 - [x] `contactEmail`: soni.soni.parth@gmail.com. Required before launch.
-- [ ] `disclaimerVersion`: `DRAFT-0.5.0`. Bump after legal review.
+- [ ] `disclaimerVersion`: `1.0.0`. Bump after a wording change.
 - [ ] `lastVerified`: `2026-11-30`. Update in the same pass as the data.
 
 ## 6. Source pages
@@ -227,4 +227,4 @@ the page.
 - [ ] `npm run check:config` reports no unverified entries.
 - [ ] `npm run check:config:strict` exits 0.
 - [ ] `npm run build:strict` succeeds.
-- [ ] Every legal page has had solicitor review and `disclaimerVersion` is bumped.
+- [ ] Every legal page is current and `disclaimerVersion` is bumped.

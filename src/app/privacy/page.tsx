@@ -26,8 +26,9 @@ export default function PrivacyPage() {
     >
       <LegalSection title="Who is responsible">
         <p>
-          RetrofitIE operates this site. For anything in this notice, the
-          contact address is <ContactEmail />.
+          RetrofitIE operates this site and is the data controller for the
+          personal data described in this notice. For anything in this notice,
+          including a data protection request, contact <ContactEmail />.
         </p>
         <p>
           RetrofitIE is an independent planning tool. It is not SEAI and is not
@@ -126,8 +127,7 @@ export default function PrivacyPage() {
       <LegalSection title="Changes">
         <p>
           This notice is version {meta.disclaimerVersion}. If the way the site
-          handles data changes, this page and the version will change. The page
-          is a draft and will be reviewed before launch.
+          handles data changes, this page and the version will change.
         </p>
         <p>
           Read the{" "}

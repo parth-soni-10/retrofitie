@@ -29,8 +29,8 @@ Open http://localhost:3000.
 | `/check/result` | The plan, totals, checklist and share link. `noindex` |
 | `/grants` | Every grant, scheme, loan and cost, grouped by type |
 | `/grants/[grantId]` | One support: eligibility rules, plan position, cost and FAQs |
-| `/privacy` | Privacy notice, draft for legal review |
-| `/terms` | Terms of use, draft for legal review |
+| `/privacy` | Privacy notice |
+| `/terms` | Terms of use |
 | `/disclaimer` | Figures, eligibility, BER, loan and contractor disclaimer |
 | `/verify` | Development-only config workbench. Renders a 404 in production |
 
@@ -221,18 +221,15 @@ Cloudflare, update the privacy notice and rebuild.
 
 ## Legal pages and data
 
-`/privacy`, `/terms` and `/disclaimer` are plain-English drafts. They describe
+`/privacy`, `/terms` and `/disclaimer` are plain-English notices. They describe
 the data flows that exist in the code: local storage for the questionnaire, the
 URL fragment for share links, and Cloudflare hosting.
 
-They are **not** final legal wording. Every page carries a "Draft for legal
-review" banner and the `disclaimerVersion` from `config/meta.json`. Before
-launch:
+Every page shows the `disclaimerVersion` from `config/meta.json`. Before launch:
 
-1. Set `contactEmail` in `config/meta.json`. Until it is set, the pages say the
-   address is not published.
-2. Have a solicitor review the three pages.
-3. Bump `disclaimerVersion` and `configVersion` when the wording or figures
+1. Confirm `contactEmail` in `config/meta.json`. Every page uses it for data
+   protection and legal contact.
+2. Bump `disclaimerVersion` and `configVersion` when the wording or figures
    change.
 
 The footer repeats the short disclaimer on every page. `DISCLAIMER` lives in
@@ -286,9 +283,9 @@ scripts          config gate and source snapshot check
 - **Phase 3 — done.** Results engine + Vitest, results page, print stylesheet.
 - **Phase 4 — removed.** Quote requests, lead storage, email notifications and
   the admin inbox were removed. The product is the anonymous checker and plan.
-- **Phase 5 — implemented, legal review pending.** `/grants` index and detail
-  pages, privacy, terms and disclaimer, sitemap, robots, JSON-LD, accessible
-  navigation, structured data tests and this README.
+- **Phase 5 — done.** `/grants` index and detail pages, privacy, terms and
+  disclaimer, sitemap, robots, JSON-LD, accessible navigation, structured data
+  tests and this README.
 
 ## Monthly maintenance checklist
 
