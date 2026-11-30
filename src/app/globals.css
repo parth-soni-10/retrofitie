@@ -170,3 +170,70 @@
     animation-duration: 0.01ms !important;
   }
 }
+
+/* ------------------------------------------------------------------------- *
+ * Print: the plan is the artifact that leaves the screen.
+ *
+ * A paper report is black on white, keeps its sections together, and drops the
+ * site chrome and every control that does nothing on paper.
+ * ------------------------------------------------------------------------- */
+
+@media print {
+  :root {
+    color-scheme: light;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  body > header,
+  body > footer,
+  .print-hide {
+    display: none !important;
+  }
+
+  main {
+    padding: 0 !important;
+  }
+
+  .text-ink,
+  .text-heat,
+  .text-cold {
+    color: #000 !important;
+  }
+
+  .text-muted,
+  .label {
+    color: #3a3a3a !important;
+  }
+
+  .bg-ground,
+  .bg-raised,
+  .bg-line {
+    background: transparent !important;
+  }
+
+  * {
+    border-color: #999 !important;
+    box-shadow: none !important;
+  }
+
+  a {
+    color: #000 !important;
+    text-decoration: underline;
+  }
+
+  section,
+  tr {
+    break-inside: avoid;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+}

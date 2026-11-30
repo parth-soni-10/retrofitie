@@ -31,22 +31,31 @@ const SHIPPED = {
   grants: config.grants,
   eligibility: config.eligibility,
   costs: config.costs,
+  berImpact: config.berImpact,
+  stacking: config.stacking,
   plan: config.plan,
 };
 
 describe("buildResult", () => {
-  it("counts every verdict", () => {
+  it("counts the verdicts the page reports", () => {
     const result = buildResult(answers({ intendedWorks: ["attic"] }), DATA);
 
-    expect(result.summary).toMatchObject({
-      tracked: 2,
-      eligible: 1,
-      notEligible: 1,
-    });
+    expect(result.summary).toMatchObject({ eligible: 1, unclear: 0 });
+    expect(result.grants.map((grant) => grant.verdict)).toEqual([
+      "eligible",
+      "not_eligible",
+    ]);
   });
 
   it("counts verified amounts", () => {
     expect(buildResult(answers(), DATA).summary.amountsConfirmed).toBe(2);
+  });
+
+  it("leaves both totals incomplete while the shipped figures are null", () => {
+    const result = buildResult(answers(), SHIPPED);
+
+    expect(result.totals.cost.status).toBe("incomplete");
+    expect(result.totals.net.status).toBe("incomplete");
   });
 
   it("counts nothing when the amounts are still null", () => {
@@ -86,7 +95,7 @@ describe("buildResult", () => {
     const result = buildResult({}, makeData());
 
     expect(result.plan).toEqual([]);
-    expect(result.summary.tracked).toBe(0);
+    expect(result.grants).toEqual([]);
   });
 
   it("only calls a shipped grant eligible when every rule passed", () => {

@@ -1,8 +1,9 @@
-import { isUnsure } from "@/lib/questionnaire/questions";
-import type { DraftAnswers, QuestionId } from "@/lib/questionnaire/schema";
+import { isUnsure, questions } from "@/lib/questionnaire/questions";
+import type { DraftAnswers } from "@/lib/questionnaire/schema";
 import { evaluateGrant } from "./eligibility";
 import { buildPlan } from "./plan";
-import type { EngineData, EngineResult, Verdict } from "./types";
+import { totalsFor } from "./totals";
+import type { EngineData, EngineResult } from "./types";
 
 export type * from "./types";
 
@@ -25,33 +26,26 @@ export function buildResult(
     evaluateGrant(grant, ruleSets.get(grant.eligibility.ruleSetId), answers),
   );
 
-  const counts: Record<Verdict, number> = {
-    eligible: 0,
-    likely: 0,
-    unclear: 0,
-    not_eligible: 0,
-  };
-
-  for (const grant of grants) counts[grant.verdict] += 1;
-
   const amountsConfirmed = data.grants.filter(
     (grant) => grant.status === "VERIFIED" && grant.amountEur !== null,
   ).length;
 
-  const unsureFields = Object.entries(answers)
-    .filter(([, value]) => isUnsure(value))
-    .map(([field]) => field as QuestionId);
+  // Questionnaire order, so the list reads in the order the questions were
+  // asked rather than the order the object happened to be built in.
+  const unsureFields = questions
+    .map((question) => question.id)
+    .filter((id) => isUnsure(answers[id]));
+
+  const plan = buildPlan(data, grants, answers);
 
   return {
     grants,
-    plan: buildPlan(data, grants, answers),
+    plan,
+    totals: totalsFor(plan, data.grants, data.stacking),
     unsureFields,
     summary: {
-      tracked: data.grants.length,
-      eligible: counts.eligible,
-      likely: counts.likely,
-      unclear: counts.unclear,
-      notEligible: counts.not_eligible,
+      eligible: grants.filter((grant) => grant.verdict === "eligible").length,
+      unclear: grants.filter((grant) => grant.verdict === "unclear").length,
       amountsConfirmed,
     },
   };

@@ -1,4 +1,5 @@
 import type {
+  BerImpactEntry,
   CostEntry,
   EligibilityEntry,
   EligibilityRule,
@@ -19,6 +20,7 @@ import type { EngineData, GrantResult } from "./types";
 
 const PROVENANCE = {
   sourceUrl: "https://www.seai.ie/grants/home-energy-grants",
+  sourceQuote: "Fixture wording, verified for tests only",
   lastVerified: "2026-11-29",
   status: "VERIFIED" as const,
   effectiveFrom: null,
@@ -95,7 +97,25 @@ export function makeCost(
   };
 }
 
-export const EMPTY_PLAN: PlanConfig = {
+export function makeBer(
+  id: string,
+  bandSteps: [number | null, number | null],
+  saving: [number | null, number | null],
+  status: BerImpactEntry["status"] = "VERIFIED",
+): BerImpactEntry {
+  return {
+    id,
+    name: id,
+    description: `${id} BER`,
+    bandSteps,
+    annualSavingPercent: saving,
+    method: "Fixture method",
+    ...PROVENANCE,
+    status,
+  };
+}
+
+const EMPTY_PLAN: PlanConfig = {
   works: {},
   alwaysInclude: [],
   steps: [],
@@ -107,13 +127,15 @@ export function makeData(overrides: Partial<EngineData> = {}): EngineData {
       grants: [],
       eligibility: [],
       costs: [],
+      berImpact: [],
+      stacking: [],
       plan: EMPTY_PLAN,
     } satisfies EngineData,
     overrides,
   );
 }
 
-export const ANSWERS: DraftAnswers = {
+const ANSWERS: DraftAnswers = {
   homeType: "semi_detached",
   buildYear: "1940_1970",
   wallType: "cavity",

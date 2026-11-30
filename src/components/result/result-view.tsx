@@ -2,28 +2,27 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, RotateCcw } from "lucide-react";
+import { ArrowLeft, Link2, Printer, RotateCcw } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { config } from "@/lib/config";
 import {
   buildResult,
-  type EngineData,
   type EngineResult,
   type GrantResult,
-  type MoneyRange,
+  type PlanTotals,
   type Verdict,
 } from "@/lib/engine";
 import { formatEur, formatIsoDate } from "@/lib/format";
-import { questionNumber, questions } from "@/lib/questionnaire/questions";
+import { questions } from "@/lib/questionnaire/questions";
+import type { DraftAnswers } from "@/lib/questionnaire/schema";
 import { clearDraft, loadDraft } from "@/lib/questionnaire/storage";
+import { readShareHash, shareHash } from "@/lib/share";
 import { cn } from "@/lib/utils";
 
-const DATA: EngineData = {
-  grants: config.grants,
-  eligibility: config.eligibility,
-  costs: config.costs,
-  plan: config.plan,
-};
+const GRANTS_BY_ID = new Map(config.grants.map((entry) => [entry.id, entry]));
+const RULE_SETS_BY_ID = new Map(
+  config.eligibility.map((entry) => [entry.ruleSetId, entry]),
+);
 
 const VERDICTS: Record<Verdict, { label: string; tone: string }> = {
   eligible: { label: "Meets the rules", tone: "text-cold" },
@@ -32,25 +31,217 @@ const VERDICTS: Record<Verdict, { label: string; tone: string }> = {
   not_eligible: { label: "Not eligible", tone: "text-muted" },
 };
 
-function costText(cost: MoneyRange): string | null {
-  if (cost.low === null || cost.high === null) return null;
-  return `${formatEur(cost.low)} to ${formatEur(cost.high)}`;
+type RuleDetail = { note: string; why: string };
+
+/**
+ * The exact rules behind a verdict, in the config's own words. A generic
+ * "figures not verified" hides which threshold is missing; the note is what
+ * turns that into a phone call.
+ */
+function ruleDetails(grant: GrantResult): RuleDetail[] {
+  const entry = GRANTS_BY_ID.get(grant.grantId);
+  const ruleSet = entry
+    ? RULE_SETS_BY_ID.get(entry.eligibility.ruleSetId)
+    : undefined;
+  if (!ruleSet) return [];
+
+  return grant.rules.flatMap((result, index) => {
+    const rule = ruleSet.rules[index];
+    if (!rule || result.outcome === "pass") return [];
+
+    const why =
+      result.outcome === "fail"
+        ? "Not met"
+        : result.reason === "unverified"
+          ? "Not verified yet"
+          : result.reason === "unsure"
+            ? "You answered not sure"
+            : "Not checkable here";
+
+    return [{ note: rule.note, why }];
+  });
 }
 
-/** Why a support is not a plain yes, in the household's own terms. */
-function reasonFor(grant: GrantResult): string | null {
-  if (grant.verdict === "eligible") return null;
-  if (grant.verdict === "not_eligible") return "One or more rules not met";
+/** Step names, shortened to a phrase that still names what is missing. */
+function missingFigures(names: string[]): string {
+  const shown = names.slice(0, 3).join(", ");
+  const rest = names.length > 3 ? ` and ${names.length - 3} more` : "";
+  if (names.length === 1) return `${shown}${rest}`;
+  return `${names.length} steps: ${shown}${rest}`;
+}
 
-  const reasons = new Set(
-    grant.rules
-      .filter((rule) => rule.outcome === "unknown")
-      .map((rule) => rule.reason),
+/** The plan's sums, or an explicit statement of what they are waiting on. */
+function BottomLine({ totals }: { totals: PlanTotals }) {
+  const { cost, net } = totals;
+
+  return (
+    <section className="mt-14">
+      <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line pb-3">
+        <h2 className="text-xl text-ink sm:text-2xl">The bottom line</h2>
+        <span className="label">Checked figures only</span>
+      </div>
+
+      <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">
+        Sums of the checked figures in the plan. A step with an unchecked cost
+        or grant keeps the total incomplete rather than quietly dropping out of
+        it.
+      </p>
+
+      <dl className="mt-8 grid gap-px border border-line bg-line sm:grid-cols-2">
+        <div className="bg-ground px-4 py-5 sm:px-5">
+          <dt className="label">Installed cost before grants</dt>
+          <dd className="mt-3">
+            {cost.status === "complete" ? (
+              <p className="font-mono text-lg tabular-nums text-ink">
+                {formatEur(cost.low)} to {formatEur(cost.high)}
+              </p>
+            ) : (
+              <>
+                <p className="label text-heat">Incomplete</p>
+                <p className="mt-2 text-sm leading-relaxed text-muted">
+                  Waiting on a checked cost for {missingFigures(cost.missing)}.
+                </p>
+              </>
+            )}
+          </dd>
+        </div>
+
+        <div className="bg-ground px-4 py-5 sm:px-5">
+          <dt className="label">After grants</dt>
+          <dd className="mt-3">
+            {net.status === "complete" ? (
+              <>
+                <p className="font-mono text-lg tabular-nums text-ink">
+                  {formatEur(net.low)} to {formatEur(net.high)}
+                </p>
+                <p className="label mt-2">
+                  {formatEur(net.grants)} in grants deducted
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="label text-heat">Incomplete</p>
+                {net.missingCosts.length > 0 ? (
+                  <p className="mt-2 text-sm leading-relaxed text-muted">
+                    Waiting on a checked cost for{" "}
+                    {missingFigures(net.missingCosts)}.
+                  </p>
+                ) : null}
+                {net.missingGrants.length > 0 ? (
+                  <p className="mt-2 text-sm leading-relaxed text-muted">
+                    Waiting on fixed grant amounts for{" "}
+                    {missingFigures(net.missingGrants)}.
+                  </p>
+                ) : null}
+                {net.missingStacking && net.missingStacking.length > 0 ? (
+                  <p className="mt-2 text-sm leading-relaxed text-muted">
+                    Waiting on a verified combined limit for{" "}
+                    {net.missingStacking.length === 1
+                      ? net.missingStacking[0]
+                      : `${net.missingStacking.length} groups: ${net.missingStacking.join(", ")}`}
+                    .
+                  </p>
+                ) : null}
+              </>
+            )}
+          </dd>
+        </div>
+      </dl>
+
+      <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">
+        Assumes every step is done and every grant shown is approved. Top-up
+        grants come off the work they belong to.
+      </p>
+    </section>
   );
+}
 
-  if (reasons.has("unverified")) return "SEAI figures not verified yet";
-  if (reasons.has("unsupported")) return "Not checkable by this version";
-  return "You answered not sure";
+const CHECKLIST = [
+  {
+    step: "Get written approval before you book any work.",
+    evidence: "Approval letter",
+  },
+  {
+    step: "Have the BER assessment done before work starts.",
+    evidence: "BER certificate",
+  },
+  {
+    step: "Keep the quotes and the final invoices.",
+    evidence: "Quotes and invoices",
+  },
+  {
+    step: "Have the second BER assessment done after the work.",
+    evidence: "Final BER certificate",
+  },
+  {
+    step: "Submit the grant claim once the work and final BER are complete.",
+    evidence: "Claim reference",
+  },
+  {
+    step: "Keep the approval and payment letters.",
+    evidence: "Payment letter",
+  },
+] as const;
+
+/** The paper half of the plan: dates and evidence, with no invented deadline. */
+function Checklist() {
+  return (
+    <section className="mt-14">
+      <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line pb-3">
+        <h2 className="text-xl text-ink sm:text-2xl">After the plan</h2>
+        <span className="label">Keep the evidence</span>
+      </div>
+
+      <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">
+        Most claims fail on sequencing rather than eligibility. Work down this
+        list, write the date beside each step, and keep the paperwork.
+      </p>
+
+      <table className="mt-6 w-full border-collapse text-left">
+        <caption className="sr-only">
+          Application checklist with dates and evidence
+        </caption>
+        <thead>
+          <tr className="border-b border-line">
+            <th scope="col" className="label py-3 pr-4">
+              Done
+            </th>
+            <th scope="col" className="label py-3 pr-4">
+              Step
+            </th>
+            <th scope="col" className="label py-3 pr-4">
+              Evidence to keep
+            </th>
+            <th scope="col" className="label py-3">
+              Date
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {CHECKLIST.map((item) => (
+            <tr key={item.step} className="border-b border-line align-top">
+              <td className="py-4 pr-4">
+                <input
+                  type="checkbox"
+                  aria-label={`Done: ${item.step}`}
+                  className="size-4 accent-heat"
+                />
+              </td>
+              <td className="py-4 pr-4 text-sm leading-relaxed text-ink">
+                {item.step}
+              </td>
+              <td className="py-4 pr-4 text-sm leading-relaxed text-muted">
+                {item.evidence}
+              </td>
+              <td className="py-4">
+                <span className="block h-5 w-24 border-b border-line" />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
 }
 
 /**
@@ -61,16 +252,25 @@ export function ResultView() {
   const router = useRouter();
   const [result, setResult] = useState<EngineResult | null>(null);
   const [missing, setMissing] = useState(false);
+  const [answers, setAnswers] = useState<DraftAnswers | null>(null);
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "manual">(
+    "idle",
+  );
+  const [shareUrl, setShareUrl] = useState<string | null>(null);
 
   useEffect(() => {
     const id = window.setTimeout(() => {
-      const draft = loadDraft();
-      if (!draft || Object.keys(draft.answers).length === 0) {
+      const shared = readShareHash(window.location.hash);
+      const draft = shared ? null : loadDraft();
+      const chosen = shared ?? draft?.answers;
+
+      if (!chosen || Object.keys(chosen).length === 0) {
         setMissing(true);
         return;
       }
 
-      setResult(buildResult(draft.answers, DATA));
+      setAnswers(chosen);
+      setResult(buildResult(chosen, config));
     }, 0);
 
     return () => window.clearTimeout(id);
@@ -79,6 +279,20 @@ export function ResultView() {
   function restart() {
     clearDraft();
     router.push("/check");
+  }
+
+  async function copyShareLink() {
+    if (!answers) return;
+
+    const url = `${window.location.origin}/check/result#${shareHash(answers)}`;
+    setShareUrl(url);
+
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopyState("copied");
+    } catch {
+      setCopyState("manual");
+    }
   }
 
   if (missing) {
@@ -107,14 +321,12 @@ export function ResultView() {
     );
   }
 
-  const { grants, plan, unsureFields, summary } = result;
-  const entries = new Map(config.grants.map((entry) => [entry.id, entry]));
-
+  const { grants, plan, totals, unsureFields, summary } = result;
   const stats: [string, string | number][] = [
-    ["Supports tracked", summary.tracked],
+    ["Supports tracked", grants.length],
     ["Meet the rules", summary.eligible],
     ["Unclear", summary.unclear],
-    ["Amounts confirmed", `${summary.amountsConfirmed} / ${summary.tracked}`],
+    ["Amounts confirmed", `${summary.amountsConfirmed} / ${grants.length}`],
   ];
 
   return (
@@ -130,6 +342,34 @@ export function ResultView() {
         ))}
       </dl>
 
+      <div className="mt-6 flex flex-wrap items-center gap-3 print-hide">
+        <Button variant="secondary" onClick={copyShareLink}>
+          <Link2 aria-hidden="true" />
+          Copy share link
+        </Button>
+        <Button variant="secondary" onClick={() => window.print()}>
+          <Printer aria-hidden="true" />
+          Print the plan
+        </Button>
+        <span className="label" aria-live="polite">
+          {copyState === "copied" ? "Link copied" : ""}
+        </span>
+      </div>
+
+      {copyState === "manual" && shareUrl ? (
+        <input
+          readOnly
+          value={shareUrl}
+          aria-label="Share link"
+          className="mt-3 w-full max-w-xl border border-line bg-raised px-3 py-2 font-mono text-xs text-ink print-hide"
+        />
+      ) : null}
+
+      <p className="mt-2 max-w-xl text-xs leading-relaxed text-muted print-hide">
+        The link carries your answers after the #, which the browser never sends
+        to a server. Anyone you send it to can read them.
+      </p>
+
       <section className="mt-14">
         <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line pb-3">
           <h2 className="text-xl text-ink sm:text-2xl">The order to do it in</h2>
@@ -137,9 +377,9 @@ export function ResultView() {
         </div>
 
         <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">
-          Fabric first, heat pump last. A cost appears only when both ends of
-          the range have been checked, so nothing here is an estimate dressed up
-          as a price.
+          Fabric first, heat pump last. A cost or BER estimate appears only
+          when every figure behind it has been checked, so nothing here is an
+          estimate dressed up as a price.
         </p>
 
         {plan.length === 0 ? (
@@ -151,7 +391,6 @@ export function ResultView() {
           <ol className="mt-8 border-t border-line">
             {plan.map((step, index) => {
               const verdict = VERDICTS[step.verdict];
-              const cost = costText(step.cost);
               const pending =
                 step.kind === "scheme" || step.kind === "finance"
                   ? "No fixed cost"
@@ -179,19 +418,29 @@ export function ResultView() {
                   </div>
 
                   <div className="col-span-12 sm:col-span-4 sm:text-right">
-                    {cost ? (
+                    {step.cost.status === "range" ? (
                       <>
                         <p className="font-mono text-sm tabular-nums text-ink">
-                          {cost}
+                          {formatEur(step.cost.low)} to {formatEur(step.cost.high)}
                         </p>
-                        {step.costChecked ? (
-                          <p className="label mt-1">
-                            Checked {formatIsoDate(step.costChecked)}
-                          </p>
-                        ) : null}
+                        <p className="label mt-1">
+                          Checked {formatIsoDate(step.cost.checked)}
+                        </p>
                       </>
                     ) : (
                       <p className="label text-heat">{pending}</p>
+                    )}
+
+                    {step.ber.status === "estimate" ? (
+                      <p className="label mt-2">
+                        BER +{step.ber.bandLow} to +{step.ber.bandHigh} bands /
+                        bill {step.ber.savingLow}% to {step.ber.savingHigh}%
+                        saved
+                      </p>
+                    ) : (
+                      <p className="label mt-1 text-heat">
+                        BER and bill impact being verified
+                      </p>
                     )}
                   </div>
                 </li>
@@ -201,6 +450,10 @@ export function ResultView() {
         )}
       </section>
 
+      {plan.length > 0 ? <BottomLine totals={totals} /> : null}
+
+      {plan.length > 0 ? <Checklist /> : null}
+
       <section className="mt-14">
         <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line pb-3">
           <h2 className="text-xl text-ink sm:text-2xl">Every support, checked</h2>
@@ -209,9 +462,12 @@ export function ResultView() {
 
         <ul className="mt-2 border-t border-line">
           {grants.map((grant, index) => {
-            const entry = entries.get(grant.grantId);
+            const entry = GRANTS_BY_ID.get(grant.grantId);
             const verdict = VERDICTS[grant.verdict];
-            const reason = reasonFor(grant);
+            const details = ruleDetails(grant);
+            const ruleSet = entry
+              ? RULE_SETS_BY_ID.get(entry.eligibility.ruleSetId)
+              : undefined;
 
             return (
               <li
@@ -225,7 +481,30 @@ export function ResultView() {
                   <p className="text-sm leading-snug text-ink">
                     {entry?.name ?? grant.grantId}
                   </p>
-                  {reason ? <p className="label mt-1">{reason}</p> : null}
+                  {details.length > 0 ? (
+                    <ul className="mt-2 grid gap-1">
+                      {details.map((detail, position) => (
+                        <li
+                          key={`${detail.note}-${position}`}
+                          className="text-xs leading-relaxed text-muted"
+                        >
+                          {detail.note}{" "}
+                          <span className="label text-heat">{detail.why}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+
+                  {ruleSet?.sourceQuote ? (
+                    <details className="mt-2">
+                      <summary className="label cursor-pointer">
+                        Source wording
+                      </summary>
+                      <blockquote className="mt-1 border-l border-line pl-3 text-xs leading-relaxed text-muted">
+                        {ruleSet.sourceQuote}
+                      </blockquote>
+                    </details>
+                  ) : null}
                 </div>
                 <span
                   className={cn(
@@ -260,13 +539,14 @@ export function ResultView() {
           </p>
           <ul className="mt-5 grid gap-2">
             {unsureFields.map((id) => {
-              const question = questions.find((item) => item.id === id);
+              const position = questions.findIndex((item) => item.id === id);
+              const question = questions[position];
               if (!question) return null;
 
               return (
                 <li key={id} className="flex items-baseline gap-3">
                   <span className="label tabular-nums">
-                    {String(questionNumber(id)).padStart(2, "0")}
+                    {String(position + 1).padStart(2, "0")}
                   </span>
                   <span className="text-sm text-ink">{question.prompt}</span>
                 </li>
@@ -276,7 +556,7 @@ export function ResultView() {
         </section>
       ) : null}
 
-      <div className="mt-12 flex flex-wrap items-center gap-3">
+      <div className="mt-12 flex flex-wrap items-center gap-3 print-hide">
         <ButtonLink href="/check" variant="secondary">
           <ArrowLeft aria-hidden="true" />
           Change an answer

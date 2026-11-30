@@ -33,16 +33,15 @@ const ANSWER_ONLY: ReadonlySet<EligibilityRule["type"]> = new Set([
   "previousGrantNotReceivedSince",
 ]);
 
-function make(
-  rule: EligibilityRule,
-  outcome: RuleOutcome,
-  reason?: UnknownReason,
-): RuleResult {
-  return { ruleId: rule.id, type: rule.type, outcome, reason };
+function result(outcome: RuleOutcome, reason?: UnknownReason): RuleResult {
+  return reason ? { outcome, reason } : { outcome };
 }
 
-function stringList(value: EligibilityRule["value"]): string[] | null {
+/** A rule value as a list, whether the author wrote one string or an array. */
+function asList(value: EligibilityRule["value"]): string[] | null {
+  if (typeof value === "string") return [value];
   if (!Array.isArray(value)) return null;
+
   const items = value.filter((item): item is string => typeof item === "string");
   return items.length > 0 ? items : null;
 }
@@ -56,11 +55,11 @@ function answerIn(
   rule: EligibilityRule,
   answer: string | undefined,
 ): RuleResult {
-  const allowed = stringList(rule.value);
-  if (!allowed) return make(rule, "unknown", "unverified");
-  if (!answer || answer === NOT_SURE) return make(rule, "unknown", "unsure");
+  const allowed = asList(rule.value);
+  if (!allowed) return result("unknown", "unverified");
+  if (!answer || answer === NOT_SURE) return result("unknown", "unsure");
 
-  return make(rule, allowed.includes(answer) ? "pass" : "fail");
+  return result(allowed.includes(answer) ? "pass" : "fail");
 }
 
 function compareBuildYear(
@@ -68,22 +67,22 @@ function compareBuildYear(
   answers: DraftAnswers,
 ): RuleResult {
   const band = answers.buildYear ? BUILD_YEAR_BAND[answers.buildYear] : undefined;
-  if (!band) return make(rule, "unknown", "unsure");
+  if (!band) return result("unknown", "unsure");
 
   const limit = Number(rule.value);
-  if (!Number.isFinite(limit)) return make(rule, "unknown", "unverified");
+  if (!Number.isFinite(limit)) return result("unknown", "unverified");
 
   // A band that straddles the cut-off cannot be answered either way: the house
   // might be on either side of it.
   if (rule.type === "yearBuiltBefore") {
-    if (band[1] < limit) return make(rule, "pass");
-    if (band[0] >= limit) return make(rule, "fail");
-    return make(rule, "unknown", "unsure");
+    if (band[1] < limit) return result("pass");
+    if (band[0] >= limit) return result("fail");
+    return result("unknown", "unsure");
   }
 
-  if (band[0] > limit) return make(rule, "pass");
-  if (band[1] <= limit) return make(rule, "fail");
-  return make(rule, "unknown", "unsure");
+  if (band[0] > limit) return result("pass");
+  if (band[1] <= limit) return result("fail");
+  return result("unknown", "unsure");
 }
 
 function compareBer(
@@ -91,58 +90,40 @@ function compareBer(
   answers: DraftAnswers,
 ): RuleResult {
   const target = typeof rule.value === "string" ? rule.value : null;
-  if (!target || berIndex(target) === -1) {
-    return make(rule, "unknown", "unverified");
-  }
+  const targetIndex = target ? berIndex(target) : -1;
+  if (targetIndex === -1) return result("unknown", "unverified");
 
   const current = answers.berRating;
   if (!current || current === NOT_SURE || current === "none") {
-    return make(rule, "unknown", "unsure");
+    return result("unknown", "unsure");
   }
 
-  return make(
-    rule,
-    berIndex(current) >= berIndex(target) ? "pass" : "fail",
-  );
-}
+  const currentIndex = berIndex(current);
 
-function compareBerTarget(
-  rule: EligibilityRule,
-  answers: DraftAnswers,
-): RuleResult {
-  const target = typeof rule.value === "string" ? rule.value : null;
-  if (!target || berIndex(target) === -1) {
-    return make(rule, "unknown", "unverified");
+  // Reaching B2 depends on the works done. Only a home already at the target
+  // can be called now; everything else waits for the plan.
+  if (rule.type === "berTargetReachable") {
+    return currentIndex <= targetIndex
+      ? result("pass")
+      : result("unknown", "unsure");
   }
 
-  const current = answers.berRating;
-  if (!current || current === NOT_SURE || current === "none") {
-    return make(rule, "unknown", "unsure");
-  }
-
-  // Reaching B2 depends on the works done. Only a home already at or above the
-  // target can be called now; everything else waits for the plan.
-  return berIndex(current) <= berIndex(target)
-    ? make(rule, "pass")
-    : make(rule, "unknown", "unsure");
+  return currentIndex >= targetIndex ? result("pass") : result("fail");
 }
 
 function compareMeasures(
   rule: EligibilityRule,
   answers: DraftAnswers,
 ): RuleResult {
-  const required =
-    stringList(rule.value) ??
-    (typeof rule.value === "string" ? [rule.value] : null);
-  if (!required) return make(rule, "unknown", "unverified");
+  const required = asList(rule.value);
+  if (!required) return result("unknown", "unverified");
 
   const works = answers.intendedWorks;
   if (!works || works.length === 0 || works.includes(NOT_SURE)) {
-    return make(rule, "unknown", "unsure");
+    return result("unknown", "unsure");
   }
 
-  return make(
-    rule,
+  return result(
     works.some((work) => required.includes(work)) ? "pass" : "fail",
   );
 }
@@ -153,13 +134,13 @@ export function evaluateRule(
   ruleSetVerified = true,
 ): RuleResult {
   // Nothing to verify: this rule is always satisfied.
-  if (rule.type === "always") return make(rule, "pass");
+  if (rule.type === "always") return result("pass");
 
   // A value that exists but belongs to an unverified rule set is still a number
   // nobody has checked, so it is treated exactly like null.
-  if (!ruleSetVerified) return make(rule, "unknown", "unverified");
+  if (!ruleSetVerified) return result("unknown", "unverified");
   if (rule.value === null && !ANSWER_ONLY.has(rule.type)) {
-    return make(rule, "unknown", "unverified");
+    return result("unknown", "unverified");
   }
 
   switch (rule.type) {
@@ -167,9 +148,8 @@ export function evaluateRule(
     case "yearBuiltAfter":
       return compareBuildYear(rule, answers);
     case "berAtOrWorseThan":
-      return compareBer(rule, answers);
     case "berTargetReachable":
-      return compareBerTarget(rule, answers);
+      return compareBer(rule, answers);
     case "propertyUseIn":
       return answerIn(rule, answers.propertyUse);
     case "wallTypeIn":
@@ -181,28 +161,29 @@ export function evaluateRule(
     case "mainHeatingFuelIn":
       return answerIn(rule, answers.heatingFuel);
     case "noSolarPvInstalled": {
-      if (answers.hasSolarPv === "no") return make(rule, "pass");
-      if (answers.hasSolarPv === "yes") return make(rule, "fail");
-      return make(rule, "unknown", "unsure");
+      if (answers.hasSolarPv === "no") return result("pass");
+      if (answers.hasSolarPv === "yes") return result("fail");
+      return result("unknown", "unsure");
     }
     case "previousGrantNotReceivedSince": {
       // "None" rules the look-back window out entirely. A past grant does not,
       // because the questionnaire asks whether, not when.
-      if (answers.previousGrants === "none") return make(rule, "pass");
-      if (rule.value === null) return make(rule, "unknown", "unverified");
-      return make(rule, "unknown", "unsure");
+      if (answers.previousGrants === "none") return result("pass");
+      if (rule.value === null) return result("unknown", "unverified");
+      return result("unknown", "unsure");
     }
     case "receivesQualifyingWelfarePayment": {
-      if (answers.welfarePayment === "yes") return make(rule, "pass");
-      if (answers.welfarePayment === "no") return make(rule, "fail");
-      return make(rule, "unknown", "unsure");
+      if (answers.welfarePayment === "yes") return result("pass");
+      if (answers.welfarePayment === "no") return result("fail");
+      return result("unknown", "unsure");
     }
     case "requiresMeasure":
     case "requiresAnyMeasure":
       return compareMeasures(rule, answers);
-    default:
-      // A rule type this engine has not implemented. Reporting a verdict would
-      // be inventing one, so it stays unknown.
-      return make(rule, "unknown", "unsupported");
+    // Named rather than defaulted: adding a rule type to the config now fails
+    // this switch at compile time instead of silently becoming "unsupported".
+    case "minFloorAreaM2":
+    case "maxFloorAreaM2":
+      return result("unknown", "unsupported");
   }
 }

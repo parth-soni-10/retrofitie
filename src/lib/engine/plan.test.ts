@@ -98,18 +98,23 @@ describe("buildPlan", () => {
     expect(plan.map((step) => step.grantId)).toEqual(["ber", "walls_topup"]);
   });
 
-  it("attaches the cost range for the home type", () => {
+  it("attaches the checked cost range for the home type", () => {
     const plan = buildPlan(data(), ALL_OK, answers({ intendedWorks: ["attic"] }));
     const attic = plan.find((step) => step.grantId === "attic");
 
-    expect(attic?.cost).toEqual({ low: 1200, high: 2400 });
+    expect(attic?.cost).toEqual({
+      status: "range",
+      low: 1200,
+      high: 2400,
+      checked: "2026-11-29",
+    });
   });
 
-  it("leaves a range null when it has not been verified", () => {
+  it("leaves the cost pending when it has not been verified", () => {
     const plan = buildPlan(data(), ALL_OK, answers({ intendedWorks: ["walls"] }));
     const walls = plan.find((step) => step.grantId === "walls");
 
-    expect(walls?.cost).toEqual({ low: null, high: null });
+    expect(walls?.cost).toEqual({ status: "pending" });
   });
 
   it("ignores a work with no mapping", () => {

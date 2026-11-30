@@ -1,9 +1,10 @@
 import type {
+  BerImpactEntry,
   CostEntry,
   EligibilityEntry,
-  EligibilityRule,
   GrantEntry,
   PlanConfig,
+  StackingEntry,
 } from "@/lib/config";
 import type { QuestionId } from "@/lib/questionnaire/schema";
 
@@ -21,8 +22,6 @@ export type RuleOutcome = "pass" | "fail" | "unknown";
 export type UnknownReason = "unverified" | "unsure" | "unsupported";
 
 export type RuleResult = {
-  ruleId: string;
-  type: EligibilityRule["type"];
   outcome: RuleOutcome;
   reason?: UnknownReason;
 };
@@ -33,22 +32,55 @@ export type GrantResult = {
   rules: RuleResult[];
 };
 
-export type MoneyRange = {
-  low: number | null;
-  high: number | null;
-};
+/**
+ * A step's cost, in the only two states that exist: a checked range, or none
+ * yet. A half-filled range is not a state the page has to handle.
+ */
+export type PlanCost =
+  | { status: "pending" }
+  | { status: "range"; low: number; high: number; checked: string };
+
+export type PlanBer =
+  | { status: "pending" }
+  | {
+      status: "estimate";
+      bandLow: number;
+      bandHigh: number;
+      savingLow: number;
+      savingHigh: number;
+      method: string;
+      checked: string;
+    };
 
 export type PlanStep = {
   grantId: string;
   name: string;
   description: string;
   kind: GrantEntry["kind"];
-  order: number;
   verdict: Verdict;
-  cost: MoneyRange;
-  /** Provenance for the range, shown only when the range itself is real. */
-  costSource: string | null;
-  costChecked: string | null;
+  /** False for top-ups: money off a job already in the plan, not its own cost. */
+  standalone: boolean;
+  cost: PlanCost;
+  ber: PlanBer;
+};
+
+/** A sum that either has every figure it needs, or names what is missing. */
+export type CostTotal =
+  | { status: "complete"; low: number; high: number }
+  | { status: "incomplete"; missing: string[] };
+
+export type NetTotal =
+  | { status: "complete"; low: number; high: number; grants: number }
+  | {
+      status: "incomplete";
+      missingCosts: string[];
+      missingGrants: string[];
+      missingStacking?: string[];
+    };
+
+export type PlanTotals = {
+  cost: CostTotal;
+  net: NetTotal;
 };
 
 /** Everything the engine is allowed to read. Passed in, never imported. */
@@ -56,20 +88,21 @@ export type EngineData = {
   grants: readonly GrantEntry[];
   eligibility: readonly EligibilityEntry[];
   costs: readonly CostEntry[];
+  berImpact: readonly BerImpactEntry[];
+  stacking: readonly StackingEntry[];
   plan: PlanConfig;
 };
 
 export type EngineResult = {
   grants: GrantResult[];
   plan: PlanStep[];
-  /** Questions answered "not sure", in the order the engine saw them. */
+  /** The plan's sums, or why they cannot be shown yet. */
+  totals: PlanTotals;
+  /** Questions answered "not sure", in questionnaire order. */
   unsureFields: QuestionId[];
   summary: {
-    tracked: number;
     eligible: number;
-    likely: number;
     unclear: number;
-    notEligible: number;
     /** Grants whose amount is a real, verified figure. Never inferred. */
     amountsConfirmed: number;
   };
