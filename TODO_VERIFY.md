@@ -51,16 +51,21 @@ These are deliberate, not missing data:
 
 - [ ] Have a solicitor review `/privacy`, `/terms`, `/disclaimer` and the quote
       consent wording. Bump `disclaimerVersion` afterwards.
-- [ ] Confirm `retentionMonths`, apply
+- [x] Confirm `retentionMonths`, apply
       `supabase/migrations/20261130000001_lead_retention.sql`, confirm the
-      `purge-expired-leads` cron job, test a deletion on a disposable project,
-      and update the privacy page so it no longer says deletion is manual.
-- [ ] Set `NEXT_PUBLIC_SITE_URL` to the exact public https origin.
+      `purge-expired-leads` cron job, test a deletion on a disposable aged
+      request, and update the privacy page so it no longer says deletion is
+      manual.
+- [x] Set `NEXT_PUBLIC_SITE_URL` to the exact public https origin.
 - [ ] Validate one grant page and the home page with the Schema Markup Validator
       or Rich Results Test.
 - [ ] Check `/sitemap.xml` and `/robots.txt` on the deployed origin.
-- [ ] Configure the Supabase project and Resend domain before collecting real
-      leads.
+- [x] Configure the Supabase project, apply both migrations, verify RLS, and
+      submit a disposable quote through `/admin`.
+- [ ] Complete one real magic-link sign-in from the admin inbox and confirm
+      only `ADMIN_EMAIL` is accepted.
+- [ ] Configure a Resend sending domain and `RESEND_API_KEY` before sending
+      notification email.
 - [ ] Publish production only with explicit authorization.
 - [ ] Re-check the volatile sources every month: Warmer Homes payment list,
       grant amounts, loan terms and median costs.

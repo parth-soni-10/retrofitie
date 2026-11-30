@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { signOutAdmin, updateLeadStatus } from "@/app/admin/actions";
 import { Button } from "@/components/ui/button";
 import {
@@ -242,6 +243,10 @@ type AdminPageProps = {
 };
 
 export default async function AdminPage({ searchParams }: AdminPageProps) {
+  // Leads are live and the dates are formatted at request time. Without this,
+  // Next tries to prerender the page and rejects `new Date()` in formatDateTime.
+  await connection();
+
   const params = await searchParams;
 
   if (!isAdminLoginConfigured()) {

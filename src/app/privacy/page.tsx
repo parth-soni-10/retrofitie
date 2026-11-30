@@ -113,14 +113,9 @@ export default function PrivacyPage() {
 
       <LegalSection title="How long we keep it">
         <p>
-          Automated deletion is not running yet, so we do not currently enforce
-          a retention period for quote requests. A request stays in the
-          database until an administrator removes it manually.
-        </p>
-        <p>
-          Before launch, we will set a retention period, add and test a
-          scheduled deletion job, and update this notice. Do not treat any
-          retention period as live until this notice says it is.
+          A quote request is kept for {meta.retentionMonths} months from the
+          date it was submitted. A scheduled deletion job removes requests
+          older than that each day and records only the number removed.
         </p>
         <p>
           A questionnaire draft stays in your browser until you clear it. An

@@ -194,7 +194,7 @@ Grants: `boiler_scrappage` and `heat_pump_system`.
 
 - [x] `contactEmail`: soni.soni.parth@gmail.com. Required before launch.
 - [ ] `retentionMonths`: 12. Confirm it, then make the Supabase deletion job match.
-- [ ] `disclaimerVersion`: `DRAFT-0.3.0`. Bump after legal review.
+- [ ] `disclaimerVersion`: `DRAFT-0.4.0`. Bump after legal review.
 - [ ] `lastVerified`: `2026-11-30`. Update in the same pass as the data.
 
 ## 6. Source pages

@@ -223,26 +223,39 @@ Cloudflare, update the privacy notice and rebuild.
 
 ## Quote requests and admin
 
-Phase 4 is implemented, but it needs a live Supabase project, the migration and
-a Resend key before it can store or email a request. With no configuration the
-result page shows a setup state instead of a form, and `/admin/login` shows the
-missing environment variables.
+Phase 4 is implemented and the Supabase project, both migrations and the admin
+path are configured. A Resend key is still required to send notification email.
+With no configuration the result page shows a setup state instead of a form, and
+`/admin/login` shows the missing environment variables.
 
 ### 1. Supabase
 
-1. Create a Supabase project.
-2. Apply `supabase/migrations/20261130000000_phase4_quotes.sql`. Either paste it
-   into the SQL editor or use the Supabase CLI. It creates `public.leads`, a
-   `created_at` index for the admin list and an `updated_at` trigger.
+1. Create a Supabase project. This workspace uses a dedicated `retrofitie`
+   project in `eu-west-1`.
+2. Apply `supabase/migrations/20261130000000_phase4_quotes.sql` and
+   `supabase/migrations/20261130000001_lead_retention.sql`. Either paste each
+   one into the SQL editor or use the Supabase CLI. The first creates
+   `public.leads`, a `created_at` index for the admin list and an `updated_at`
+   trigger. The second adds the daily `purge-expired-leads` job and its
+   count-only log.
 3. The table has RLS enabled and no anon or authenticated policies. Only the
    service role can read or write it, and that key is used only in server-only
    modules. Never give it a `NEXT_PUBLIC_` name.
 4. Enable Email auth in Supabase Auth. Add these redirect URLs:
-   `http://localhost:3000/admin/auth/callback` and
-   `https://your-domain/admin/auth/callback`.
+   `http://localhost:3000/admin/auth/callback`,
+   `http://127.0.0.1:3000/admin/auth/callback`,
+   `https://retrofitie-hhevi6-preview.freebuff.site/admin/auth/callback` and
+   `https://retrofitie-hhevi6.freebuff.site/admin/auth/callback`.
 5. Set `ADMIN_EMAIL` to the mailbox that may read leads. The first magic-link
    sign-in creates that Supabase user; the app checks the email against the
    allowlist on every request.
+
+In this workspace, the project is created, both migrations are applied, the
+`purge-expired-leads` job is active at 03:15 UTC, and the admin inbox has been
+exercised with a disposable request. The anon key gets HTTP 401 on `leads`; the
+table has RLS on and no anon or authenticated policies. Resend is not
+configured, so notification is skipped and the stored request remains visible
+in the inbox.
 
 `src/proxy.ts` refreshes the Supabase session cookies on `/admin` requests, so
 the admin session survives token rotation without a database lookup on every
@@ -295,11 +308,11 @@ The lead table stores the contact details, the full answers, the consent wording
 and a snapshot of the plan and figures at the time of the request. The
 `retentionMonths` value in `config/meta.json` is 12. The migration
 `supabase/migrations/20261130000001_lead_retention.sql` adds the daily
-`purge-expired-leads` pg_cron job and its count-only log. It has not been applied
-or tested against a live project yet; apply it and confirm the cron job before
-launch. Contractor distribution is still manual: `/admin` reviews requests and
-records a status. The consent wording in `src/lib/leads/schema.ts` still needs a
-solicitor's review.
+`purge-expired-leads` pg_cron job and its count-only log. It is applied in the
+current project; the job is active at 03:15 UTC and the function was tested
+against a disposable aged request. Contractor distribution is still manual:
+`/admin` reviews requests and records a status. The consent wording in
+`src/lib/leads/schema.ts` still needs a solicitor's review.
 
 ## Legal pages and data
 
@@ -316,8 +329,8 @@ launch:
 1. Set `contactEmail` in `config/meta.json`. Until it is set, the pages say the
    address is not published.
 2. Have a solicitor review the three pages and the quote consent wording.
-3. Apply the retention migration, confirm the pg_cron job, and test a deletion
-   against a disposable Supabase project.
+3. The retention migration is applied and its job was tested against a
+   disposable request. Re-check the job when the project moves.
 4. Bump `disclaimerVersion` and `configVersion` when the wording or figures
    change.
 
@@ -373,9 +386,10 @@ scripts          config gate and source snapshot check
   landing page, placeholder `/check`.
 - **Phase 2 — done.** Questionnaire wizard, Zod validation, localStorage resume.
 - **Phase 3 — done.** Results engine + Vitest, results page, print stylesheet.
-- **Phase 4 — implemented, live setup pending.** Supabase migration and RLS,
-  quote request, Resend notification, magic-link `/admin`. Apply the migration
-  and add the environment values; see above.
+- **Phase 4 — Supabase configured; Resend and magic-link sign-in pending.** The
+  migrations, RLS, quote request and `/admin` gate are implemented and tested
+  locally. Complete a real magic-link sign-in and add a Resend key before
+  launch; see above.
 - **Phase 5 — implemented, legal review pending.** `/grants` index and detail
   pages, privacy, terms and disclaimer, sitemap, robots, JSON-LD, accessible
   navigation, structured data tests and this README.
