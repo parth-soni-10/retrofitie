@@ -256,6 +256,11 @@ function htmlToText(html: string): string {
       { selector: "style", format: "skip" },
       { selector: "noscript", format: "skip" },
       { selector: "svg", format: "skip" },
+      // Citizens Information embeds hidden relevance scores that differ by IP.
+      { selector: ".score", format: "skip" },
+      { selector: '[style*="display:none"]', format: "skip" },
+      { selector: '[style*="display: none"]', format: "skip" },
+      { selector: "[hidden]", format: "skip" },
       { selector: "a", options: { ignoreHref: true } },
     ],
   });
