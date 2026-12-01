@@ -5,10 +5,9 @@ name: Source drift
 # rather than opening an issue, so the repository owner is notified by the
 # normal Actions failure. Nothing in the repository is ever written by this job.
 #
-# A scheduled run gets a fresh GitHub-hosted IP, which is how it gets a live
-# read without a proxy. If SEAI rate-limits it and the check falls back to a
-# fresh cache, the run is marked CACHED and fails, so it never passes on old
-# data.
+# SEAI's HTML pages are challenged by Cloudflare, so the check verifies those
+# figures against the official SEAI PDFs. If a check falls back to a fresh
+# cache, the run is marked CACHED and fails, so it never passes on old data.
 
 on:
   schedule:
@@ -35,11 +34,6 @@ jobs:
       # entry fails, which is the monthly check the README asks for.
       - name: Check config dates and structure
         run: npm run check:config
-
-      # The source pages sit behind a Cloudflare challenge, so the watch reads
-      # them with a real browser rather than fetch().
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
 
       - name: Install PDF text extractor
         run: sudo apt-get update && sudo apt-get install -y poppler-utils

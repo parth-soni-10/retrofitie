@@ -87,9 +87,9 @@ export function parseCachedSource(
 }
 
 /**
- * The browser gives us innerText, which already has one line per block, so all
- * that is left is to flatten runs of whitespace. Layout differences then cannot
- * masquerade as a change in wording.
+ * The scraper emits one line per block, so all that is left is to flatten runs
+ * of whitespace. Layout differences then cannot masquerade as a change in
+ * wording.
  */
 export function normaliseText(text: string): string {
   return text.replace(/\s+/g, " ").trim();

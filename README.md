@@ -52,7 +52,7 @@ Open http://localhost:3000.
 | `npm run test:e2e` | Playwright: wizard path, axe checks, grants, legal pages, sitemap |
 | `npm run check:config` | Validate `/config`; warns about unverified entries |
 | `npm run check:config:strict` | Same, but unverified entries are errors |
-| `npm run check:sources` | Fetch every source live and compare it with its snapshot; a rate-limited cache fallback is marked CACHED and fails |
+| `npm run check:sources` | Fetch every source over HTTP and compare it with its snapshot; SEAI HTML is checked against official PDFs, and a rate-limited cache fallback is marked CACHED and fails |
 | `npm run verify:worksheet` | Regenerate `VERIFY_WORKSHEET.md` from the config |
 
 Run `npx playwright install chromium` once on a new machine before the e2e
@@ -128,14 +128,19 @@ null figure with its source, a quote field, the last-change diff and a one-click
 status flip. Each save appends a line to `config/changelog.jsonl`, so the next
 person can see what moved and when.
 
-`npm run check:sources` opens every source URL in headless Chromium, hashes the
-visible text and compares it with `config/source-snapshots.json`. PDFs are
-downloaded, hashed from their raw bytes so the result does not depend on the
-local `pdftotext` build, and read with `pdftotext` for the quote checks. It also
-checks that every number in each stored `sourceQuote` appears in the fetched
-text; a missing number is a hard failure, so a hand-edited figure cannot pass as
-sourced data. A change is a prompt to re-check the figure; nothing is edited
-automatically.
+`npm run check:sources` fetches every source URL over HTTP, converts the HTML
+to readable text and compares it with `config/source-snapshots.json`. Citizens
+Information and the PDFs are fetched directly. SEAI's public grant pages sit
+behind a Cloudflare challenge, so the check maps those eight pages in
+`scripts/check-sources.ts` to the official SEAI application guides and the
+Citizens Information One Stop Shop summary, which carry the same figures and
+rules. The public `sourceUrl` shown on the site stays the SEAI page. No browser
+or third-party unlocker is launched. PDFs are downloaded, hashed from their raw
+bytes so the result does not depend on the local `pdftotext` build, and read
+with `pdftotext` for the quote checks. It also checks that every number in each
+stored `sourceQuote` appears in the fetched text; a missing number is a hard
+failure, so a hand-edited figure cannot pass as sourced data. A change is a
+prompt to re-check the figure; nothing is edited automatically.
 Live is the default. A normal check never starts from the cache; it fetches every
 source and fails if one cannot be read live. Fresh text is written to
 `.cache/sources`. If a live request is rate limited, a cached copy less than
@@ -144,17 +149,8 @@ Each such source is labelled CACHED, its quote check is skipped, and the run
 exits non-zero, so old text can never pass as a live check. After reviewing the
 page, `npm run check:sources -- --accept` records the new content. It refuses a
 cached copy.
-
-The check runs at build and CI time, not in the browser when someone uses the
-planner. SEAI sits behind a Cloudflare bot challenge and rate-limits repeated
-automated requests; a request-time fetch would fail for users and could get the
-site blocked. The supported way around that is a fresh GitHub-hosted runner:
-`npm run build:live` fetches every source live before every CI build, and the
-daily source-drift job does the same. Both fail rather than ship a stale rate.
-A developer IP can hit SEAI's limit. The check then labels the affected sources
-CACHED and fails; run it again when the limit clears. A cached run is never a
-pass. PDF extraction needs `pdftotext` from poppler
-(`sudo apt-get install poppler-utils` on Ubuntu).
+PDF extraction needs `pdftotext` from poppler (`sudo apt-get install
+poppler-utils` on Ubuntu).
 
 `npm run verify:worksheet` writes `VERIFY_WORKSHEET.md`: every null value, its
 verifier note and the source page beside it. It is generated from the config, so

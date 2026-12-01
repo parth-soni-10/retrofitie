@@ -1,11 +1,11 @@
 /**
  * Source drift watch.
  *
- * Opens every source URL referenced by the config in a real headless browser,
- * hashes the text a reader would see and compares it with the last snapshot.
- * A browser is not optional: the Irish government sites put a Cloudflare bot
- * challenge in front of plain HTTP clients, so fetch() sees only the challenge
- * page.
+ * Fetches every source URL referenced by the config over HTTP, hashes the text
+ * a reader would see and compares it with the last snapshot. Citizens
+ * Information and the PDFs answer directly. SEAI's HTML pages are behind a
+ * Cloudflare challenge, so those watches use the official SEAI PDFs that carry
+ * the same figures and rules. No browser or third-party unlocker is used.
  *
  * It never edits a figure. A change is a prompt for a human, and `--accept`
  * only records the current page text after that review.
@@ -17,10 +17,9 @@
  * fetch is rate limited, a copy less than seven days old may be used so the
  * output still shows what was compared. Every cached source is labelled CACHED
  * and the run fails, so old text can never pass as a live check. Every CI build
- * and the daily source-drift job use this default from a fresh runner IP, and a
- * 429 is never retried in a tight loop.
+ * and the daily source-drift job use this default, and a 429 is never retried
+ * in a tight loop.
  *
- * Needs Chromium: npx playwright install chromium
  * Needs pdftotext: poppler-utils
  * The scheduled run is .github/workflows/source-drift.yml.
  */
@@ -37,7 +36,7 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { chromium, type Browser, type Page } from "playwright";
+import { convert } from "html-to-text";
 import {
   costsFile,
   eligibilityFile,
@@ -69,8 +68,53 @@ const cacheDir = path.resolve(configDir, "..", ".cache", "sources");
 const accept = process.argv.includes("--accept");
 const today = new Date().toISOString().slice(0, 10);
 
-const CHALLENGE_TITLE = /just a moment|attention required|checking your browser/i;
-const RATE_LIMIT_TITLE = /access denied|rate limited|error 1015/i;
+const CHALLENGE_TITLE =
+  /just a moment|attention required|checking your browser/i;
+const RATE_LIMIT_PAGE = /access denied|rate limited|error 1015/i;
+
+const HOMEOWNER_GUIDE =
+  "https://www.seai.ie/sites/default/files/publications/Homeowner-Application-Guide.pdf";
+const SOLAR_PV_GUIDE =
+  "https://www.seai.ie/sites/default/files/2026-10/Solar-PV-Scheme-Application-Guide.pdf";
+const CITIZENS_INFORMATION_OSS =
+  "https://www.citizensinformation.ie/en/housing/housing-grants-and-schemes/grants-for-home-renovations-and-improvements/grants-for-a-home-energy-upgrade/";
+
+/**
+ * SEAI's public grant pages are protected by Cloudflare, but the official
+ * application guides and the Citizens Information summary are not. Verify the
+ * same figures and conditions against those documents instead of launching a
+ * browser or paying an unlocker. The public sourceUrl kept in config remains
+ * the page a reader should open.
+ */
+const SOURCE_MIRRORS: Readonly<Record<string, string>> = {
+  "https://www.seai.ie/grants/home-energy-grants/individual-grants/attic-insulation":
+    HOMEOWNER_GUIDE,
+  "https://www.seai.ie/grants/home-energy-grants/individual-grants/heat-pump-systems":
+    HOMEOWNER_GUIDE,
+  "https://www.seai.ie/grants/home-energy-grants/individual-grants/heating-upgrade-grants":
+    HOMEOWNER_GUIDE,
+  "https://www.seai.ie/grants/home-energy-grants/individual-grants/solar-electricity-grant":
+    SOLAR_PV_GUIDE,
+  "https://www.seai.ie/grants/home-energy-grants/individual-grants/solar-water-heating-grant":
+    HOMEOWNER_GUIDE,
+  "https://www.seai.ie/grants/home-energy-grants/individual-grants/wall-insulation":
+    HOMEOWNER_GUIDE,
+  "https://www.seai.ie/grants/home-energy-grants/individual-grants/windows-and-doors":
+    HOMEOWNER_GUIDE,
+  "https://www.seai.ie/grants/home-energy-grants/one-stop-shop/multiple-energy-upgrades":
+    CITIZENS_INFORMATION_OSS,
+};
+
+function mirrorUrl(url: string): string {
+  return SOURCE_MIRRORS[url] ?? url;
+}
+
+const BROWSER_HEADERS = {
+  "user-agent":
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+  accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+  "accept-language": "en-IE,en;q=0.9",
+} as const;
 
 function cachePath(url: string): string {
   return path.join(
@@ -198,32 +242,64 @@ function loadSnapshots(): SnapshotFile {
 }
 
 /**
- * The page text, or an error. Cloudflare's interstitial replaces itself once
- * the challenge is solved, so give it a few seconds before giving up.
+ * Convert fetched HTML to the text a reader sees. Scripts and styles are
+ * skipped; normaliseText flattens the remaining whitespace in the caller.
  */
+function htmlToText(html: string): string {
+  return convert(html, {
+    wordwrap: false,
+    selectors: [
+      { selector: "script", format: "skip" },
+      { selector: "style", format: "skip" },
+      { selector: "noscript", format: "skip" },
+      { selector: "svg", format: "skip" },
+      { selector: "a", options: { ignoreHref: true } },
+    ],
+  });
+}
+
+function isChallengePage(html: string): boolean {
+  const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? "";
+  return (
+    CHALLENGE_TITLE.test(title) ||
+    /enable javascript and cookies to continue/i.test(html)
+  );
+}
+
+function isRateLimitPage(html: string): boolean {
+  return RATE_LIMIT_PAGE.test(html);
+}
+
+async function fetchDirect(url: string): Promise<Response> {
+  return fetch(url, {
+    headers: BROWSER_HEADERS,
+    redirect: "follow",
+    signal: AbortSignal.timeout(45_000),
+  });
+}
+
 /**
  * A PDF is fetched as bytes, then read with poppler's pdftotext. The drift hash
  * uses the raw bytes because pdftotext output differs between poppler builds;
  * the extracted text is still used for sourceQuote checks.
  */
 async function readPdf(
-  page: Page,
   url: string,
 ): Promise<{ text: string | null; hash?: string; error?: string }> {
   // A 429 here is Cloudflare's rate limit, not a transient network blip.
   // Retrying in a loop only lengthens the block, so report it and let the
   // caller reuse a fresh cache copy only after a rate limit, or fail honestly.
-  const response = await page.request.get(url, { timeout: 45_000 });
+  const response = await fetchDirect(url);
 
-  if (!response.ok()) {
-    return { text: null, error: `HTTP ${response.status()} for the PDF` };
+  if (!response.ok) {
+    return { text: null, error: `HTTP ${response.status} for the PDF` };
   }
 
   const directory = mkdtempSync(path.join(tmpdir(), "retrofitie-source-"));
   const file = path.join(directory, "source.pdf");
 
   try {
-    const body = await response.body();
+    const body = Buffer.from(await response.arrayBuffer());
     writeFileSync(file, body);
     const hash = createHash("sha256").update(body).digest("hex");
     const text = execFileSync("pdftotext", ["-layout", file, "-"], {
@@ -247,71 +323,44 @@ async function readPdf(
 }
 
 async function readSource(
-  browser: Browser,
   url: string,
 ): Promise<{ text: string | null; error?: string }> {
-  const page = await browser.newPage({
-    locale: "en-IE",
-    userAgent:
-      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-  });
+  if (/\.pdf(?:$|\?)/i.test(url)) {
+    return readPdf(url);
+  }
+
+  let directError = "the source did not answer";
 
   try {
-    if (/\.pdf(?:$|\?)/i.test(url)) {
-      return await readPdf(page, url);
-    }
+    const response = await fetchDirect(url);
 
-    const response = await page.goto(url, {
-      waitUntil: "domcontentloaded",
-      timeout: 45_000,
-    });
-
-    if (response?.status() === 429) {
+    if (response.status === 429) {
       return { text: null, error: "HTTP 429 rate limit" };
     }
 
-    for (let attempt = 0; attempt < 6; attempt += 1) {
-      if (!CHALLENGE_TITLE.test(await page.title())) break;
-      await page.waitForTimeout(3_000);
-    }
+    if (!response.ok) {
+      directError = `HTTP ${response.status}`;
+    } else {
+      const html = await response.text();
 
-    if (CHALLENGE_TITLE.test(await page.title())) {
-      return { text: null, error: "the site's bot challenge did not clear" };
+      if (isRateLimitPage(html)) {
+        return { text: null, error: "the site's rate limit page was served" };
+      }
+      if (!isChallengePage(html)) {
+        const text = htmlToText(html).trim();
+        if (text.length > 0) {
+          return { text };
+        }
+        directError = "the page had no readable text";
+      } else {
+        directError = "the site's bot challenge did not clear";
+      }
     }
-    if (RATE_LIMIT_TITLE.test(await page.title())) {
-      return { text: null, error: "the site's rate limit page was served" };
-    }
-
-    // Several SEAI pages fill their grant tables after the first paint. Wait
-    // for the document to settle, scroll the whole page, then read it twice so
-    // a half-rendered table is never mistaken for a changed figure.
-    await page
-      .waitForLoadState("networkidle", { timeout: 15_000 })
-      .catch(() => undefined);
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    await page.waitForTimeout(1_200);
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await page.waitForTimeout(400);
-
-    let text = await page.evaluate(() => document.body?.innerText ?? "");
-    if (text.trim().length < 1_000) {
-      await page.waitForTimeout(3_000);
-      text = await page.evaluate(() => document.body?.innerText ?? "");
-    }
-
-    if (text.trim().length === 0) {
-      return { text: null, error: "the page had no readable text" };
-    }
-
-    return { text };
   } catch (error) {
-    return {
-      text: null,
-      error: (error as Error).message.split("\n")[0],
-    };
-  } finally {
-    await page.close();
+    directError = (error as Error).message.split("\n")[0];
   }
+
+  return { text: null, error: directError };
 }
 
 type ReadResult = {
@@ -326,11 +375,8 @@ type ReadResult = {
  * output can still be compared, but the result is stamped as cached so the run
  * cannot pass silently on old text.
  */
-async function readLiveOrCached(
-  browser: Browser,
-  url: string,
-): Promise<ReadResult> {
-  const result = await readSource(browser, url);
+async function readLiveOrCached(url: string): Promise<ReadResult> {
+  const result = await readSource(url);
 
   if (!result.text && isRateLimitError(result.error)) {
     const cached = readCache(url);
@@ -350,12 +396,15 @@ const LABELS: Record<SourceState, string> = {
   unreachable: "UNREACHABLE",
 };
 
-type CheckedSource = SourceCheck & { cachedAt?: string };
+type CheckedSource = SourceCheck & { cachedAt?: string; via?: string };
 
 function reportCheck(source: CheckedSource, entries: WatchedEntry[]) {
   const label = source.cachedAt ? "CACHED" : LABELS[source.state];
   console.log(`${label.padEnd(12)} ${source.url}`);
 
+  if (source.via) {
+    console.log(`             via ${source.via}`);
+  }
   if (source.previous) {
     console.log(`             captured ${source.previous.checkedAt}`);
   }
@@ -407,76 +456,71 @@ async function main() {
     `\nSource watch\n\n${urls.length} unique URLs, ${previous.sources.length} snapshots held.\n`,
   );
 
-  let browser: Browser;
-  try {
-    browser = await chromium.launch();
-  } catch (error) {
-    console.error(
-      "Could not start Chromium. Run: npx playwright install chromium\n",
-      (error as Error).message,
-    );
-    process.exitCode = 1;
-    return;
-  }
-
   const checks: CheckedSource[] = [];
   const quoteProblems: Array<{
     url: string;
     entry: WatchedEntry;
     missing: string[];
   }> = [];
+  const resultsByWatchUrl = new Map<string, Promise<ReadResult>>();
 
-  try {
-    for (const url of urls) {
-      const quoteProblemsFor = (text: string | null) => {
-        if (!text) return [];
-        return (sources.get(url) ?? []).flatMap((entry) => {
-          if (!entry.sourceQuote) return [];
-          const missing = missingNumbers(text, entry.sourceQuote);
-          return missing.length > 0 ? [{ url, entry, missing }] : [];
-        });
-      };
+  const readOnce = (url: string): Promise<ReadResult> => {
+    const existing = resultsByWatchUrl.get(url);
+    if (existing) return existing;
+    const pending = readLiveOrCached(url);
+    resultsByWatchUrl.set(url, pending);
+    return pending;
+  };
 
-      let result = await readLiveOrCached(browser, url);
-      let problems = result.cachedAt ? [] : quoteProblemsFor(result.text);
-
-      // A lazy table or a transient partial page gets one more chance before
-      // it is reported as a real mismatch. Do not retry when the source has
-      // already asked us to slow down, or when the result came from cache.
-      if (
-        problems.length > 0 &&
-        !result.cachedAt &&
-        !isRateLimitError(result.error) &&
-        !/\.pdf(?:$|\?)/i.test(url)
-      ) {
-        await new Promise((resolve) => setTimeout(resolve, 2_000));
-        result = await readLiveOrCached(browser, url);
-        problems = result.cachedAt ? [] : quoteProblemsFor(result.text);
-      }
-
-      quoteProblems.push(...problems);
-      const before =
-        previous.sources.find((item) => item.url === url) ?? null;
-      const hash =
-        result.hash ??
-        (result.text === null ? null : hashContent(normaliseText(result.text)));
-
-      checks.push({
-        url,
-        state: classifySource(before, hash),
-        hash,
-        previous: before,
-        error: result.error,
-        cachedAt: result.cachedAt,
+  for (const url of urls) {
+    const watchUrl = mirrorUrl(url);
+    const quoteProblemsFor = (text: string | null) => {
+      if (!text) return [];
+      return (sources.get(url) ?? []).flatMap((entry) => {
+        if (!entry.sourceQuote) return [];
+        const missing = missingNumbers(text, entry.sourceQuote);
+        return missing.length > 0 ? [{ url, entry, missing }] : [];
       });
+    };
 
-      // A small gap between pages, so the watch behaves like a polite visitor.
-      // Space requests out. SEAI starts returning Cloudflare 1015 after a
-      // burst of automated page loads, and the wait is cheap next to a ban.
+    let result = await readOnce(watchUrl);
+    let problems = result.cachedAt ? [] : quoteProblemsFor(result.text);
+
+    // A lazy table or a transient partial page gets one more chance before
+    // it is reported as a real mismatch. Do not retry when the source has
+    // already asked us to slow down, or when the result came from cache.
+    if (
+      problems.length > 0 &&
+      !result.cachedAt &&
+      !isRateLimitError(result.error) &&
+      !/\.pdf(?:$|\?)/i.test(watchUrl)
+    ) {
       await new Promise((resolve) => setTimeout(resolve, 2_000));
+      result = await readLiveOrCached(watchUrl);
+      resultsByWatchUrl.set(watchUrl, Promise.resolve(result));
+      problems = result.cachedAt ? [] : quoteProblemsFor(result.text);
     }
-  } finally {
-    await browser.close();
+
+    quoteProblems.push(...problems);
+    const before = previous.sources.find((item) => item.url === url) ?? null;
+    const hash =
+      result.hash ??
+      (result.text === null ? null : hashContent(normaliseText(result.text)));
+
+    checks.push({
+      url,
+      state: classifySource(before, hash),
+      hash,
+      previous: before,
+      error: result.error,
+      cachedAt: result.cachedAt,
+      via: watchUrl === url ? undefined : watchUrl,
+    });
+
+    // A small gap between pages, so the watch behaves like a polite visitor.
+    // Space requests out. SEAI starts returning Cloudflare 1015 after a
+    // burst of automated page loads, and the wait is cheap next to a ban.
+    await new Promise((resolve) => setTimeout(resolve, 2_000));
   }
 
   for (const check of checks) {
@@ -484,7 +528,9 @@ async function main() {
   }
 
   if (quoteProblems.length > 0) {
-    console.log("\nQUOTE MISMATCH: a stored quote contains a number the live source does not.");
+    console.log(
+      "\nQUOTE MISMATCH: a stored quote contains a number the live source does not.",
+    );
     for (const problem of quoteProblems) {
       console.log(
         `  ${problem.entry.kind}:${problem.entry.id} missing ${problem.missing.join(", ")} at ${problem.url}`,

@@ -18,17 +18,16 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Install Chromium for the live source fetch
-        run: npx playwright install --with-deps chromium
       - name: Install PDF text extractor
         run: sudo apt-get update && sudo apt-get install -y poppler-utils
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
       # This is the production gate: every build fetches every rate source
-      # live from a fresh runner IP and fails rather than shipping a stale rate.
-      # A rate-limited fetch may fall back to cache, but that run is marked and
-      # fails as well.
+      # live over HTTP and fails rather than shipping a stale rate. SEAI's
+      # Cloudflare-protected pages are checked against their official PDFs.
+      # A rate-limited fetch may fall back to cache, but that run is marked
+      # and fails as well.
       - run: npm run build:live
 
   browser:

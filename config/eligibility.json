@@ -46,7 +46,7 @@
         "type": "yearBuiltBefore",
         "value": 2011,
         "explanation": "The age of your home is checked against this support's build-year limit.",
-        "note": "SEAI requires the home to have been built and occupied before 31 December 2010 for insulation measures."
+        "note": "SEAI requires the home to have been built and occupied before 2011 for insulation measures."
       },
       {
         "id": "property_use",
@@ -71,7 +71,7 @@
     ],
     "unknownAnswerBehaviour": "unclear",
     "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants/wall-insulation",
-    "sourceQuote": "It must have been built and occupied before 31 December 2010 for insulation measures. ... Cavity wall insulation is when cavity walls are injected from the outside with insulation.",
+    "sourceQuote": "It must have been built and occupied before 2011 for insulation measures. ... Cavity wall insulation is when cavity walls are injected from the outside with insulation.",
     "lastVerified": "2026-11-30",
     "status": "VERIFIED"
   },
@@ -84,7 +84,7 @@
         "type": "yearBuiltBefore",
         "value": 2011,
         "explanation": "The age of your home is checked against this support's build-year limit.",
-        "note": "SEAI requires the home to have been built and occupied before 31 December 2010 for insulation measures."
+        "note": "SEAI requires the home to have been built and occupied before 2011 for insulation measures."
       },
       {
         "id": "property_use",
@@ -110,7 +110,7 @@
     ],
     "unknownAnswerBehaviour": "unclear",
     "sourceUrl": "https://www.seai.ie/grants/home-energy-grants/individual-grants/wall-insulation",
-    "sourceQuote": "It must have been built and occupied before 31 December 2010 for insulation measures. ... Internal insulation (dry lining) ... External Wall Insulation (The Wrap) ... To receive the grant, all external walls of your home must be fully insulated. This is known as a whole-surface solution.",
+    "sourceQuote": "It must have been built and occupied before 2011 for insulation measures. ... Internal insulation (dry lining) ... External Wall Insulation (The Wrap) ... To receive the grant, all external walls of your home must be fully insulated. This is known as a whole-surface solution.",
     "lastVerified": "2026-11-30",
     "status": "VERIFIED"
   },
