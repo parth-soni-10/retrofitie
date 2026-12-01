@@ -29,6 +29,13 @@ jobs:
       # A rate-limited fetch may fall back to cache, but that run is marked
       # and fails as well.
       - run: npm run build:live
+      - name: Upload source cache on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: source-cache
+          path: .cache/sources
+          if-no-files-found: ignore
 
   browser:
     runs-on: ubuntu-latest
