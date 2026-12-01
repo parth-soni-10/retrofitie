@@ -243,10 +243,13 @@ function loadSnapshots(): SnapshotFile {
 
 /**
  * Convert fetched HTML to the text a reader sees. Scripts and styles are
- * skipped; normaliseText flattens the remaining whitespace in the caller.
+ * skipped, and the article body is preferred over the page shell so a cookie
+ * banner or regional navigation cannot masquerade as source drift.
+ * normaliseText flattens the remaining whitespace in the caller.
  */
 function htmlToText(html: string): string {
-  return convert(html, {
+  const article = html.match(/<main[\s\S]*?<\/main>/i)?.[0] ?? html;
+  return convert(article, {
     wordwrap: false,
     selectors: [
       { selector: "script", format: "skip" },
